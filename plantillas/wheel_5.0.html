@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador &amp; Ruleta</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --accent: #cbd5e1;
+            --result-color: #ec4899;
+            --needle-color: #94a3b8;
+            --btn-preview: #2563eb;
+            --btn-save: #16a34a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px 14px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .paren-muted {
+            color: rgba(31, 41, 55, 0.65);
+        }
+
+        /* ================= GENERADOR ================= */
+        #generator-view {
+            width: 100%;
+            max-width: 980px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .gen-main-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 22px 24px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .gen-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .top-pill-badge {
+            background: #f59e0b;
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: none;
+        }
+
+        .filename-pill {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.85rem;
+            padding: 6px 14px;
+            border-radius: 999px;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .gen-row-split {
+            display: grid;
+            grid-template-columns: 1fr 220px;
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width: 780px) {
+            .gen-row-split {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #0f172a;
+            margin-bottom: 7px;
+        }
+
+        .title-and-dds {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .title-box-wrap {
+            flex: 1 1 230px;
+            min-width: 180px;
+        }
+
+        .narrow-dd-wrap {
+            position: relative;
+            width: 68px;
+            flex: 0 0 68px;
+        }
+
+        input[type="text"],
+        textarea,
+        .dd-trigger {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            color: var(--text);
+            background: #ffffff;
+            font-family: inherit;
+        }
+
+        input[type="text"]::placeholder,
+        textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        .dd-trigger:focus {
+            outline: 2px solid #93c5fd;
+            border-color: #2563eb;
+        }
+
+        .dd-trigger {
+            padding: 10px 9px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.9rem;
+        }
+
+        .dd-trigger:disabled {
+            background: #f1f5f9;
+            color: #94a3b8;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .dd-menu {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            width: 92px;
+            max-height: 220px;
+            overflow-y: auto;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+            z-index: 60;
+            padding: 4px;
+        }
+
+        .dd-option {
+            padding: 6px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+
+        .dd-option:hover,
+        .dd-option.active {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        textarea#raw-input {
+            min-height: 170px;
+            resize: vertical;
+            line-height: 1.45;
+        }
+
+        .gen-sub-tools {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+        }
+
+        .btn-mini {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 9px;
+            padding: 6px 11px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-mini:hover:not(:disabled) {
+            background: #e2e8f0;
+        }
+
+        .btn-mini:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .gen-primary-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding-top: 4px;
+        }
+
+        .btn-big-pill {
+            border: none;
+            border-radius: 999px;
+            padding: 12px 26px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #ffffff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+            transition: transform 0.12s ease, opacity 0.15s ease;
+        }
+
+        .btn-big-pill:hover {
+            transform: translateY(-1px);
+            opacity: 0.95;
+        }
+
+        .btn-preview-blue {
+            background: var(--btn-preview);
+        }
+
+        .btn-save-green {
+            background: var(--btn-save);
+        }
+
+        .sentence-selector-panel {
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 230px;
+            overflow-y: auto;
+        }
+
+        .sentence-line-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.88rem;
+        }
+
+        .btn-remove-line {
+            border: none;
+            background: transparent;
+            color: #dc2626;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 1rem;
+            line-height: 1;
+        }
+
+        .btn-remove-line:hover {
+            background: #fee2e2;
+        }
+
+        #preview-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .preview-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        /* ================= JUEGO / RULETA DIRECTA ================= */
+        .game-shell {
+            position: relative;
+            width: 100%;
+            max-width: 760px;
+            min-height: 500px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 62px 20px 36px 20px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .top-left-hud {
+            position: absolute;
+            top: 12px;
+            left: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-variant-numeric: tabular-nums;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #475569;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 5px 11px;
+            border-radius: 999px;
+        }
+
+        .top-right-hud {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 20;
+        }
+
+        .game-badge-pill {
+            border-radius: 9999px;
+            background-color: #EEF1F5;
+            border: 1px solid #E2E6EC;
+            padding: 6px 14px;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #5C6470;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            line-height: 1.1;
+            white-space: nowrap;
+        }
+
+        .info-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+            transition: transform 0.15s ease;
+        }
+
+        .info-btn:hover {
+            transform: scale(1.06);
+        }
+
+        .qr-mini-box {
+            width: 48px;
+            height: 48px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            transition: transform 0.15s ease;
+        }
+
+        .qr-mini-box:hover {
+            transform: scale(1.05);
+        }
+
+        .qr-mini-box canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .game-header-title.has-qr {
+            padding-right: 12px;
+        }
+
+        .game-header-title {
+            font-size: 1.85rem;
+            font-weight: 800;
+            margin: 0;
+            text-align: center;
+            color: var(--text);
+            line-height: 1.25;
+            transition: opacity 0.2s ease;
+        }
+
+        .result-display {
+            min-height: 92px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 6px;
+        }
+
+        .result-main-text {
+            font-size: 2.3rem;
+            font-weight: 800;
+            color: var(--result-color);
+            transition: opacity 0.25s ease;
+            line-height: 1.2;
+        }
+
+        .result-sub-text {
+            font-size: 1rem;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .wheel-wrapper {
+            position: relative;
+            margin: 6px 0;
+            cursor: pointer;
+        }
+
+        .wheel-needle {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 25px solid var(--needle-color);
+            z-index: 10;
+        }
+
+        .wheel-circle {
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            border: 8px solid var(--accent);
+            background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 3.2s cubic-bezier(0.15, 0, 0.15, 1);
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.1);
+        }
+
+        .wheel-circle::after {
+            content: "↻";
+            font-size: 2.4rem;
+            color: #ffffff;
+            opacity: 0.7;
+        }
+
+        .secret-corner-tools {
+            position: absolute;
+            bottom: -4px;
+            right: 8px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            z-index: 25;
+        }
+
+        .secret-icon-btn {
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            font-size: 0.75rem;
+            padding: 6px;
+            cursor: pointer;
+            transition: color 0.15s ease;
+            line-height: 1;
+        }
+
+        .secret-icon-btn:hover {
+            color: #475569;
+        }
+
+        /* ================= MODALES ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 16px;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            border-radius: 18px;
+            max-width: 480px;
+            width: 100%;
+            padding: 20px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-top-close {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .qr-lightbox-body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 6px;
+        }
+
+        .qr-download-tray-btn {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 8px 18px;
+            font-size: 1.25rem;
+            color: #2563eb;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .qr-download-tray-btn:hover {
+            background: #e2e8f0;
+        }
+
+        pre.visualizer-pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 12px;
+            border-radius: 9px;
+            max-height: 280px;
+            overflow: auto;
+            font-size: 0.82rem;
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= PANTALLA DE GENERADOR ================= -->
+    <div id="generator-view">
+        <div class="gen-main-card">
+            <div class="gen-top-bar">
+                <span class="top-pill-badge">RULETA</span>
+                <div id="filename-preview" class="filename-pill"></div>
+            </div>
+
+            <div class="gen-row-split">
+                <div>
+                    <label for="gen-title" class="field-label">Título &amp; prefijo de archivo</label>
+                    <div class="title-and-dds">
+                        <div class="title-box-wrap">
+                            <input id="gen-title" type="text" tabindex="1" placeholder="Ej: unit1_Verbos Irregulares (Nivel A1)" autocomplete="off">
+                        </div>
+
+                        <!-- DD1: al / in -->
+                        <div class="narrow-dd-wrap" data-dd="dd1">
+                            <button type="button" class="dd-trigger" tabindex="2" aria-haspopup="listbox" aria-expanded="false">
+                                <span class="dd-value">al</span>
+                                <span>▾</span>
+                            </button>
+                            <div class="dd-menu hidden" role="listbox"></div>
+                        </div>
+
+                        <!-- DD2: t00..t15 -->
+                        <div class="narrow-dd-wrap" data-dd="dd2">
+                            <button type="button" class="dd-trigger" tabindex="3" aria-haspopup="listbox" aria-expanded="false">
+                                <span class="dd-value">—</span>
+                                <span>▾</span>
+                            </button>
+                            <div class="dd-menu hidden" role="listbox"></div>
+                        </div>
+
+                        <!-- DD3: g1a..g1d -->
+                        <div class="narrow-dd-wrap" data-dd="dd3">
+                            <button type="button" class="dd-trigger" tabindex="4" aria-haspopup="listbox" aria-expanded="false">
+                                <span class="dd-value">—</span>
+                                <span>▾</span>
+                            </button>
+                            <div class="dd-menu hidden" role="listbox"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="gen-badge" class="field-label">Badge</label>
+                    <input id="gen-badge" type="text" tabindex="5" value="" placeholder="" autocomplete="off">
+                </div>
+            </div>
+
+            <div>
+                <label for="raw-input" class="field-label">Datos (2 columnas, CSV o hasta 6 columnas con tabuladores)</label>
+                <textarea id="raw-input" tabindex="6" placeholder="Pregunta&#9;Respuesta&#10;Pregunta&#9;Opción 1&#9;Opción 2&#9;Opción 3&#9;Opción 4&#9;Respuesta"></textarea>
+            </div>
+
+            <div class="gen-sub-tools">
+                <button type="button" id="btn-swap-cols" class="btn-mini" disabled>⇄ Intercambiar col. 1 y 2</button>
+                <button type="button" id="btn-process-content" class="btn-mini">Procesar Contenido</button>
+            </div>
+
+            <div id="selector-panel" class="sentence-selector-panel hidden"></div>
+
+            <div class="gen-primary-actions">
+                <button type="button" id="btn-preview" class="btn-big-pill btn-preview-blue" tabindex="7">👁 Preview</button>
+                <button type="button" id="btn-save-html" class="btn-big-pill btn-save-green" tabindex="8">💾 Save &amp; Generate HTML</button>
+            </div>
+        </div>
+
+        <div id="preview-container" class="hidden">
+            <div class="preview-label">Vista previa</div>
+            <div id="preview-mount"></div>
+        </div>
+    </div>
+
+    <!-- ================= CONTENEDOR DE JUEGO ================= -->
+    <div id="game-mount" class="hidden"></div>
+
+    <!-- ================= MODAL QR LIGHTBOX ================= -->
+    <div id="qr-lightbox-overlay" class="modal-overlay hidden" onclick="closeQrLightbox(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-top-close">
+                <button type="button" class="btn-remove-line" onclick="hideQrLightbox()">✕</button>
+            </div>
+            <div class="qr-lightbox-body">
+                <canvas id="qr-large-canvas" width="240" height="240"></canvas>
+                <button type="button" id="btn-download-qr" class="qr-download-tray-btn" title="Descargar QR" aria-label="Descargar QR">⤓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL INFORMACIÓN ================= -->
+    <div id="info-modal-overlay" class="modal-overlay hidden" onclick="closeInfoModal(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-top-close" style="justify-content:space-between; align-items:center;">
+                <strong id="info-modal-title">Información</strong>
+                <button type="button" class="btn-remove-line" onclick="hideInfoModal()">✕</button>
+            </div>
+            <div style="font-size:0.92rem; line-height:1.5; color:#334155;">
+                Gira la ruleta para sacar un elemento aleatorio de la lista. Cada elemento que sale se retira del contador.
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL VISUALIZADOR DE CONTENIDO (468) ================= -->
+    <div id="visualizer-modal-overlay" class="modal-overlay hidden" onclick="closeVisualizerModal(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-top-close" style="justify-content:space-between; align-items:center;">
+                <strong>Contenido</strong>
+                <button type="button" class="btn-remove-line" onclick="hideVisualizerModal()">✕</button>
+            </div>
+            <pre id="visualizer-content-pre" class="visualizer-pre"></pre>
+        </div>
+    </div>
+
+    <script>
+        const T_OPTIONS = Array.from({ length: 16 }, (_, i) => {
+            const num = String(i).padStart(2, '0');
+            return { value: `t${num}`, html: `t<strong>${num}</strong>`, text: `t${num}` };
+        });
+
+        const G_OPTIONS = ['g1a', 'g1b', 'g1c', 'g1d'].map(v => ({
+            value: v, html: v, text: v
+        }));
+
+        const DD1_OPTIONS = [
+            { value: 'al', html: 'al', text: 'al' },
+            { value: 'in', html: 'in', text: 'in' }
+        ];
+
+        const generatorState = {
+            dd1: 'al',
+            dd2: '',
+            dd3: '',
+            swapped: false,
+            curatedLines: null
+        };
+
+        window.EXPORTED_GAME_CONFIG = null;
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatTitleWithMutedParens(rawTitle) {
+            const parts = String(rawTitle || '').split(/(\([^)]*\))/g);
+            return parts.map(part => {
+                if (/^\([^)]*\)$/.test(part)) {
+                    return `<span class="paren-muted">${escapeHtml(part)}</span>`;
+                }
+                return escapeHtml(part);
+            }).join('');
+        }
+
+        function getTitleAfterUnderscore(rawTitle) {
+            let str = String(rawTitle || '');
+            const idx = str.indexOf('_');
+            if (idx !== -1) {
+                str = str.slice(idx + 1);
+            }
+            str = str.toLowerCase();
+            str = str.replace(/\s+/g, '_');
+            str = str.replace(/[^a-z0-9_]/g, '');
+            str = str.replace(/_+/g, '_').replace(/^_+|_+$/g, '');
+            return str || 'untitled';
+        }
+
+        function getBaseCompositeName() {
+            const cleaned = getTitleAfterUnderscore(document.getElementById('gen-title').value);
+            const parts = ['wheel', generatorState.dd1 || 'al'];
+            const mid = generatorState.dd2 || generatorState.dd3;
+            if (mid) parts.push(mid);
+            parts.push(cleaned);
+            return parts.join('-');
+        }
+
+        function getHtmlFilename() {
+            return `${getBaseCompositeName()}.html`;
+        }
+
+        function getQrFilename() {
+            const cleaned = getTitleAfterUnderscore(document.getElementById('gen-title').value);
+            return `qr-${cleaned}.png`;
+        }
+
+        function updateFilenamePreview() {
+            const el = document.getElementById('filename-preview');
+            if (el) el.textContent = getHtmlFilename();
+        }
+
+        function parseFlexibleInput(rawText, swapCols = false) {
+            const lines = String(rawText || '')
+                .split(/\r?\n/)
+                .map(l => l.trim())
+                .filter(l => l.length > 0);
+
+            let maxCols = 1;
+            const rows = lines.map(line => {
+                let cols;
+                if (line.includes('\t')) {
+                    cols = line.split('\t').slice(0, 6).map(c => c.trim());
+                } else if (line.includes(',')) {
+                    cols = line.split(',').slice(0, 6).map(c => c.trim());
+                } else {
+                    cols = [line];
+                }
+                if (cols.length > maxCols) maxCols = cols.length;
+                return cols;
+            });
+
+            const hasTwoCols = maxCols === 2;
+            const items = rows.map((cols, idx) => {
+                let working = [...cols];
+                if (hasTwoCols && swapCols && working.length >= 2) {
+                    const tmp = working[0];
+                    working[0] = working[1];
+                    working[1] = tmp;
+                }
+                return {
+                    id: idx,
+                    primary: working[0] || `Ítem ${idx + 1}`,
+                    secondary: working.length > 1 ? working.slice(1).join(' · ') : '',
+                    rawLine: cols.join('\t')
+                };
+            });
+
+            return { items, hasTwoCols };
+        }
+
+        function getActiveItems() {
+            const parsed = parseFlexibleInput(document.getElementById('raw-input').value, generatorState.swapped);
+            const swapBtn = document.getElementById('btn-swap-cols');
+            if (swapBtn) swapBtn.disabled = !parsed.hasTwoCols;
+
+            if (Array.isArray(generatorState.curatedLines)) {
+                const allowed = new Set(generatorState.curatedLines);
+                return parsed.items.filter(item => allowed.has(item.rawLine));
+            }
+            return parsed.items;
+        }
+
+        function initCustomDropdowns() {
+            const ddConfigs = {
+                dd1: { options: DD1_OPTIONS, allowEmpty: false },
+                dd2: { options: T_OPTIONS, allowEmpty: true },
+                dd3: { options: G_OPTIONS, allowEmpty: true }
+            };
+
+            Object.entries(ddConfigs).forEach(([ddKey, cfg]) => {
+                const wrap = document.querySelector(`.narrow-dd-wrap[data-dd="${ddKey}"]`);
+                const trigger = wrap.querySelector('.dd-trigger');
+                const menu = wrap.querySelector('.dd-menu');
+
+                let digitBuffer = '';
+                let digitTimer = null;
+
+                const allOpts = cfg.allowEmpty
+                    ? [{ value: '', html: '—', text: '' }, ...cfg.options]
+                    : cfg.options;
+
+                menu.innerHTML = '';
+                allOpts.forEach((opt, idx) => {
+                    const div = document.createElement('div');
+                    div.className = 'dd-option';
+                    div.setAttribute('role', 'option');
+                    div.dataset.value = opt.value;
+                    div.dataset.text = opt.text.toLowerCase();
+                    div.dataset.index = String(idx);
+                    div.innerHTML = opt.html;
+                    div.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        selectDropdownValue(ddKey, opt.value);
+                        closeAllDropdowns();
+                        trigger.focus();
+                    });
+                    menu.appendChild(div);
+                });
+
+                function openMenu(startIndex = 0) {
+                    if (trigger.disabled) return;
+                    closeAllDropdowns();
+                    menu.classList.remove('hidden');
+                    trigger.setAttribute('aria-expanded', 'true');
+                    highlightOption(startIndex);
+                }
+
+                function highlightOption(idx) {
+                    const opts = Array.from(menu.querySelectorAll('.dd-option'));
+                    if (!opts.length) return;
+                    const clamped = Math.max(0, Math.min(opts.length - 1, idx));
+                    opts.forEach(o => o.classList.remove('active'));
+                    opts[clamped].classList.add('active');
+                    opts[clamped].scrollIntoView({ block: 'nearest' });
+                    menu.dataset.activeIndex = String(clamped);
+                }
+
+                trigger.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (menu.classList.contains('hidden')) openMenu(0);
+                    else closeAllDropdowns();
+                });
+
+                trigger.addEventListener('keydown', (e) => {
+                    if (trigger.disabled) return;
+
+                    if (e.key === 'Tab') {
+                        closeAllDropdowns();
+                        return;
+                    }
+
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        if (menu.classList.contains('hidden')) {
+                            openMenu(0);
+                        } else {
+                            const cur = parseInt(menu.dataset.activeIndex || '0', 10);
+                            highlightOption(cur + 1);
+                        }
+                        return;
+                    }
+
+                    if (e.key === 'ArrowUp' && !menu.classList.contains('hidden')) {
+                        e.preventDefault();
+                        const cur = parseInt(menu.dataset.activeIndex || '0', 10);
+                        highlightOption(cur - 1);
+                        return;
+                    }
+
+                    if (e.key === 'Enter' && !menu.classList.contains('hidden')) {
+                        e.preventDefault();
+                        const cur = parseInt(menu.dataset.activeIndex || '0', 10);
+                        const activeOpt = menu.querySelectorAll('.dd-option')[cur];
+                        if (activeOpt) {
+                            selectDropdownValue(ddKey, activeOpt.dataset.value);
+                            closeAllDropdowns();
+                        }
+                        return;
+                    }
+
+                    if (e.key === 'Escape') {
+                        closeAllDropdowns();
+                        return;
+                    }
+
+                    if (ddKey === 'dd2' && /^[0-9]$/.test(e.key)) {
+                        e.preventDefault();
+                        clearTimeout(digitTimer);
+                        digitBuffer = (digitBuffer + e.key).slice(-2);
+
+                        const targetValue = `t${digitBuffer.padStart(2, '0')}`;
+                        const opts = Array.from(menu.querySelectorAll('.dd-option'));
+                        const matchIdx = opts.findIndex(o => o.dataset.value === targetValue);
+
+                        if (matchIdx !== -1) {
+                            if (menu.classList.contains('hidden')) openMenu(matchIdx);
+                            else highlightOption(matchIdx);
+                            selectDropdownValue(ddKey, opts[matchIdx].dataset.value);
+                        }
+
+                        digitTimer = setTimeout(() => {
+                            digitBuffer = '';
+                        }, 650);
+                        return;
+                    }
+
+                    if (e.key.length === 1 && /[a-z0-9]/i.test(e.key)) {
+                        const letter = e.key.toLowerCase();
+                        const opts = Array.from(menu.querySelectorAll('.dd-option'));
+                        const matchIdx = opts.findIndex(o => (o.dataset.text || '').startsWith(letter));
+                        if (matchIdx !== -1) {
+                            e.preventDefault();
+                            if (menu.classList.contains('hidden')) openMenu(matchIdx);
+                            else highlightOption(matchIdx);
+                            selectDropdownValue(ddKey, opts[matchIdx].dataset.value);
+                        }
+                    }
+                });
+
+                syncDropdownVisual(ddKey, generatorState[ddKey]);
+            });
+
+            document.addEventListener('click', closeAllDropdowns);
+        }
+
+        function closeAllDropdowns() {
+            document.querySelectorAll('.dd-menu').forEach(m => m.classList.add('hidden'));
+            document.querySelectorAll('.dd-trigger').forEach(t => t.setAttribute('aria-expanded', 'false'));
+        }
+
+        function syncDropdownVisual(ddKey, val) {
+            const wrap = document.querySelector(`.narrow-dd-wrap[data-dd="${ddKey}"]`);
+            if (!wrap) return;
+            const span = wrap.querySelector('.dd-value');
+            if (!val) {
+                span.textContent = '—';
+                return;
+            }
+            const tMatch = T_OPTIONS.find(o => o.value === val);
+            span.innerHTML = tMatch ? tMatch.html : val;
+        }
+
+        function selectDropdownValue(ddKey, val) {
+            generatorState[ddKey] = val;
+            syncDropdownVisual(ddKey, val);
+
+            const dd2Trigger = document.querySelector('.narrow-dd-wrap[data-dd="dd2"] .dd-trigger');
+            const dd3Trigger = document.querySelector('.narrow-dd-wrap[data-dd="dd3"] .dd-trigger');
+
+            if (ddKey === 'dd2') {
+                if (val) {
+                    generatorState.dd3 = '';
+                    syncDropdownVisual('dd3', '');
+                    dd3Trigger.disabled = true;
+                } else {
+                    dd3Trigger.disabled = false;
+                }
+            } else if (ddKey === 'dd3') {
+                if (val) {
+                    generatorState.dd2 = '';
+                    syncDropdownVisual('dd2', '');
+                    dd2Trigger.disabled = true;
+                } else {
+                    dd2Trigger.disabled = false;
+                }
+            }
+
+            updateFilenamePreview();
+        }
+
+        function renderSentenceSelectorPanel() {
+            const panel = document.getElementById('selector-panel');
+            const parsed = parseFlexibleInput(document.getElementById('raw-input').value, generatorState.swapped);
+            const lines = parsed.items.map(i => i.rawLine);
+            generatorState.curatedLines = [...lines];
+
+            panel.innerHTML = '';
+            if (!lines.length) {
+                panel.innerHTML = '<div style="color:#64748b;font-size:0.85rem;">No hay líneas.</div>';
+                panel.classList.remove('hidden');
+                return;
+            }
+
+            lines.forEach((lineText) => {
+                const row = document.createElement('div');
+                row.className = 'sentence-line-item';
+
+                const span = document.createElement('span');
+                span.textContent = lineText;
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn-remove-line';
+                delBtn.title = 'Eliminar';
+                delBtn.setAttribute('aria-label', 'Eliminar');
+                delBtn.textContent = '✕';
+                delBtn.addEventListener('click', () => {
+                    generatorState.curatedLines = generatorState.curatedLines.filter(x => x !== lineText);
+                    row.remove();
+                    if (!document.getElementById('preview-container').classList.contains('hidden')) {
+                        mountGameInto(document.getElementById('preview-mount'), buildGameConfigFromGenerator(), true);
+                    }
+                });
+
+                row.appendChild(span);
+                row.appendChild(delBtn);
+                panel.appendChild(row);
+            });
+
+            panel.classList.remove('hidden');
+        }
+
+        function drawDeterministicQrCanvas(canvas, text) {
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            const modules = 25;
+            const cell = Math.max(1, Math.floor(size / modules));
+            const offset = Math.floor((size - cell * modules) / 2);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+
+            const grid = Array.from({ length: modules }, () => Array(modules).fill(false));
+
+            const drawFinder = (r0, c0) => {
+                for (let r = 0; r < 7; r++) {
+                    for (let c = 0; c < 7; c++) {
+                        const onOuter = r === 0 || r === 6 || c === 0 || c === 6;
+                        const onInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+                        grid[r0 + r][c0 + c] = onOuter || onInner;
+                    }
+                }
+            };
+
+            const drawAlignment = (rCenter, cCenter) => {
+                for (let r = -2; r <= 2; r++) {
+                    for (let c = -2; c <= 2; c++) {
+                        const onRim = Math.abs(r) === 2 || Math.abs(c) === 2;
+                        const onDot = r === 0 && c === 0;
+                        grid[rCenter + r][cCenter + c] = onRim || onDot;
+                    }
+                }
+            };
+
+            drawFinder(0, 0);
+            drawFinder(0, modules - 7);
+            drawFinder(modules - 7, 0);
+            drawAlignment(modules - 7, modules - 7);
+
+            for (let i = 7; i < modules - 7; i++) {
+                grid[6][i] = i % 2 === 0;
+                grid[i][6] = i % 2 === 0;
+            }
+
+            let hash = 2166136261;
+            const payload = String(text || 'wheel');
+            for (let i = 0; i < payload.length; i++) {
+                hash ^= payload.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+
+            let bitCursor = 0;
+            for (let r = 0; r < modules; r++) {
+                for (let c = 0; c < modules; c++) {
+                    const inTopLeft = r < 8 && c < 8;
+                    const inTopRight = r < 8 && c >= modules - 8;
+                    const inBottomLeft = r >= modules - 8 && c < 8;
+                    const inAlign = r >= modules - 10 && r <= modules - 4 && c >= modules - 10 && c <= modules - 4;
+                    const inTiming = r === 6 || c === 6;
+                    if (inTopLeft || inTopRight || inBottomLeft || inAlign || inTiming) continue;
+
+                    const mix = (hash ^ (r * 73856093) ^ (c * 19349663) ^ (bitCursor * 83492791)) >>> 0;
+                    grid[r][c] = (mix % 100) < 54;
+                    bitCursor++;
+                }
+            }
+
+            ctx.fillStyle = '#0f172a';
+            for (let r = 0; r < modules; r++) {
+                for (let c = 0; c < modules; c++) {
+                    if (grid[r][c]) {
+                        ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+                    }
+                }
+            }
+        }
+
+        function buildGameConfigFromGenerator() {
+            const title = document.getElementById('gen-title').value.trim() || 'Ruleta';
+            const badge = document.getElementById('gen-badge').value.trim();
+            const rawInput = document.getElementById('raw-input').value;
+            const compositeName = getBaseCompositeName();
+            const qrFilename = getQrFilename();
+            const items = getActiveItems();
+
+            return {
+                title,
+                badge,
+                rawInput,
+                compositeName,
+                qrFilename,
+                items
+            };
+        }
+
+        function mountGameInto(targetEl, config, isPreview = false) {
+            const totalItems = config.items.length;
+            const uid = `${isPreview ? 'prev' : 'game'}-${Math.random().toString(36).slice(2, 7)}`;
+            const badgeHtml = config.badge
+                ? `<span class="game-badge-pill">${escapeHtml(config.badge)}</span>`
+                : '';
+
+            targetEl.innerHTML = `
+                <div class="game-shell" id="${uid}-shell">
+                    <div class="top-left-hud">
+                        <span id="${uid}-counter">${totalItems}</span>
+                        <span>·</span>
+                        <span id="${uid}-timer">00:00</span>
+                    </div>
+
+                    <div class="top-right-hud">
+                        ${badgeHtml}
+                        <button type="button" class="info-btn" id="${uid}-info-btn" title="Información" aria-label="Información">ℹ️</button>
+                        <button type="button" class="qr-mini-box" id="${uid}-qr-btn" title="QR" aria-label="QR">
+                            <canvas id="${uid}-qr-canvas" width="44" height="44"></canvas>
+                        </button>
+                    </div>
+
+                    <h2 class="game-header-title has-qr" id="${uid}-title">${formatTitleWithMutedParens(config.title)}</h2>
+
+                    <div class="result-display">
+                        <div class="result-main-text" id="${uid}-result-main">↻</div>
+                        <div class="result-sub-text" id="${uid}-result-sub"></div>
+                    </div>
+
+                    <div class="wheel-wrapper" id="${uid}-wheel-wrapper">
+                        <div class="wheel-needle"></div>
+                        <div class="wheel-circle" id="${uid}-wheel-circle"></div>
+                    </div>
+
+                    <div class="secret-corner-tools">
+                        <button type="button" class="secret-icon-btn" id="${uid}-btn-eye" title="Ver contenido" aria-label="Ver contenido">👁️</button>
+                        <button type="button" class="secret-icon-btn" id="${uid}-btn-notes" title="Descargar backup" aria-label="Descargar backup">📝</button>
+                    </div>
+                </div>
+            `;
+
+            const titleEl = document.getElementById(`${uid}-title`);
+            const counterHud = document.getElementById(`${uid}-counter`);
+            const timerHud = document.getElementById(`${uid}-timer`);
+            const resultMain = document.getElementById(`${uid}-result-main`);
+            const resultSub = document.getElementById(`${uid}-result-sub`);
+            const wheelCircle = document.getElementById(`${uid}-wheel-circle`);
+            const wheelWrapper = document.getElementById(`${uid}-wheel-wrapper`);
+
+            let remaining = config.items.map(x => ({ ...x }));
+            let angle = 0;
+            let spinning = false;
+            let elapsedSeconds = 0;
+            let timerStarted = false;
+
+            drawDeterministicQrCanvas(document.getElementById(`${uid}-qr-canvas`), `${config.compositeName}|${config.title}`);
+
+            function formatTimer(sec) {
+                const m = String(Math.floor(sec / 60)).padStart(2, '0');
+                const s = String(sec % 60).padStart(2, '0');
+                return `${m}:${s}`;
+            }
+
+            setInterval(() => {
+                if (timerStarted) {
+                    elapsedSeconds++;
+                    timerHud.textContent = formatTimer(elapsedSeconds);
+                }
+            }, 1000);
+
+            function spinRandomWheel() {
+                if (spinning) return;
+                if (!timerStarted) timerStarted = true;
+                titleEl.classList.add('hidden');
+
+                if (!remaining.length) {
+                    resultMain.textContent = '✓';
+                    resultSub.textContent = '0';
+                    return;
+                }
+
+                spinning = true;
+                resultMain.style.opacity = '0.35';
+                angle += 1080 + Math.floor(Math.random() * 1080);
+                wheelCircle.style.transform = `rotate(${angle}deg)`;
+
+                setTimeout(() => {
+                    spinning = false;
+                    const randIdx = Math.floor(Math.random() * remaining.length);
+                    const [picked] = remaining.splice(randIdx, 1);
+                    counterHud.textContent = String(remaining.length);
+
+                    resultMain.innerHTML = formatTitleWithMutedParens(picked.primary);
+                    resultSub.textContent = picked.secondary || '';
+                    resultMain.style.opacity = '1';
+                }, 850);
+            }
+
+            wheelWrapper.addEventListener('click', spinRandomWheel);
+
+            document.getElementById(`${uid}-info-btn`).addEventListener('click', () => {
+                document.getElementById('info-modal-title').textContent = config.title;
+                document.getElementById('info-modal-overlay').classList.remove('hidden');
+            });
+
+            document.getElementById(`${uid}-qr-btn`).addEventListener('click', () => {
+                const largeCanvas = document.getElementById('qr-large-canvas');
+                drawDeterministicQrCanvas(largeCanvas, `${config.compositeName}|${config.title}`);
+                document.getElementById('btn-download-qr').onclick = () => {
+                    const a = document.createElement('a');
+                    a.href = largeCanvas.toDataURL('image/png');
+                    a.download = config.qrFilename;
+                    a.click();
+                };
+                document.getElementById('qr-lightbox-overlay').classList.remove('hidden');
+            });
+
+            document.getElementById(`${uid}-btn-eye`).addEventListener('click', () => {
+                const code = prompt('');
+                if (code !== '468') return;
+                document.getElementById('visualizer-content-pre').textContent = config.rawInput;
+                document.getElementById('visualizer-modal-overlay').classList.remove('hidden');
+            });
+
+            document.getElementById(`${uid}-btn-notes`).addEventListener('click', () => {
+                const code = prompt('');
+                if (code !== '468') return;
+                const blob = new Blob([config.rawInput], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${config.compositeName}.txt`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            });
+        }
+
+        function hideQrLightbox() {
+            document.getElementById('qr-lightbox-overlay').classList.add('hidden');
+        }
+        function closeQrLightbox(e) {
+            if (e.target.id === 'qr-lightbox-overlay') hideQrLightbox();
+        }
+        function hideInfoModal() {
+            document.getElementById('info-modal-overlay').classList.add('hidden');
+        }
+        function closeInfoModal(e) {
+            if (e.target.id === 'info-modal-overlay') hideInfoModal();
+        }
+        function hideVisualizerModal() {
+            document.getElementById('visualizer-modal-overlay').classList.add('hidden');
+        }
+        function closeVisualizerModal(e) {
+            if (e.target.id === 'visualizer-modal-overlay') hideVisualizerModal();
+        }
+
+        function exportStandaloneHtml() {
+            try {
+                const config = buildGameConfigFromGenerator();
+                if (!config.items.length) {
+                    alert('Añade contenido antes de guardar.');
+                    return;
+                }
+
+                const clone = document.documentElement.cloneNode(true);
+                const titleTag = clone.querySelector('title');
+                if (titleTag) titleTag.textContent = config.title;
+
+                const genView = clone.querySelector('#generator-view');
+                if (genView) genView.remove();
+
+                const gameMount = clone.querySelector('#game-mount');
+                if (gameMount) {
+                    gameMount.classList.remove('hidden');
+                    gameMount.style.width = '100%';
+                    gameMount.style.display = 'flex';
+                    gameMount.style.justifyContent = 'center';
+                }
+
+                const serializedConfig = JSON.stringify({
+                    title: config.title,
+                    badge: config.badge,
+                    rawInput: config.rawInput,
+                    compositeName: config.compositeName,
+                    qrFilename: config.qrFilename,
+                    items: config.items
+                }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+
+                const bootScript = document.createElement('script');
+                bootScript.textContent = [
+                    'window.EXPORTED_GAME_CONFIG = ' + serializedConfig + ';',
+                    'window.addEventListener("DOMContentLoaded", function() {',
+                    '  var mount = document.getElementById("game-mount");',
+                    '  if (mount && typeof mountGameInto === "function") {',
+                    '    mountGameInto(mount, window.EXPORTED_GAME_CONFIG, false);',
+                    '  }',
+                    '});'
+                ].join('\n');
+
+                const targetBody = clone.querySelector('body') || clone;
+                targetBody.appendChild(bootScript);
+
+                const htmlStr = '<!DOCTYPE html>\n' + clone.outerHTML;
+                const filename = getHtmlFilename();
+                const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+
+                setTimeout(() => {
+                    if (a.parentNode) a.parentNode.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 2000);
+            } catch (err) {
+                alert('No se pudo generar el archivo HTML: ' + (err && err.message ? err.message : err));
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (window.EXPORTED_GAME_CONFIG) {
+                document.getElementById('generator-view').classList.add('hidden');
+                const mount = document.getElementById('game-mount');
+                mount.classList.remove('hidden');
+                mount.style.width = '100%';
+                mount.style.display = 'flex';
+                mount.style.justifyContent = 'center';
+                mountGameInto(mount, window.EXPORTED_GAME_CONFIG, false);
+                return;
+            }
+
+            initCustomDropdowns();
+            updateFilenamePreview();
+
+            document.getElementById('gen-title').addEventListener('input', updateFilenamePreview);
+
+            document.getElementById('raw-input').addEventListener('input', () => {
+                generatorState.curatedLines = null;
+                getActiveItems();
+            });
+
+            document.getElementById('btn-swap-cols').addEventListener('click', () => {
+                generatorState.swapped = !generatorState.swapped;
+                getActiveItems();
+                if (!document.getElementById('preview-container').classList.contains('hidden')) {
+                    mountGameInto(document.getElementById('preview-mount'), buildGameConfigFromGenerator(), true);
+                }
+            });
+
+            document.getElementById('btn-process-content').addEventListener('click', renderSentenceSelectorPanel);
+
+            document.getElementById('btn-preview').addEventListener('click', () => {
+                const config = buildGameConfigFromGenerator();
+                const container = document.getElementById('preview-container');
+                container.classList.remove('hidden');
+                mountGameInto(document.getElementById('preview-mount'), config, true);
+            });
+
+            document.getElementById('btn-save-html').addEventListener('click', exportStandaloneHtml);
+        });
+    </script>
+</body>
+</html>
