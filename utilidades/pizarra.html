@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Pizarra Minimalista</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #ffffff;
+      color: #111111;
+      font-family: system-ui, -apple-system, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Barra de controles ultra minimalista (aparece al pasar el ratón por arriba) */
+    #toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      background: rgba(245, 245, 245, 0.9);
+      backdrop-filter: blur(4px);
+      opacity: 0.15; /* Casi invisible para no distraer */
+      transition: opacity 0.2s ease;
+      z-index: 10;
+    }
+
+    #toolbar:hover {
+      opacity: 1;
+    }
+
+    button {
+      background: #ffffff;
+      border: 1px solid #cccccc;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #222;
+      font-weight: 500;
+    }
+
+    button:hover {
+      background: #eeeeee;
+    }
+
+    button.active {
+      background: #222222;
+      color: #ffffff;
+      border-color: #222222;
+    }
+
+    /* Área de escritura */
+    #editor {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      padding: 60px 5vw 40px 5vw;
+      outline: none;
+      overflow-y: auto;
+      font-size: 48px;       /* Tamaño inicial grande para proyectar */
+      line-height: 1.15;     /* Interlineado inicial */
+      text-align: left;      /* Alineación inicial */
+      white-space: pre-wrap;
+    }
+
+    /* Espaciado entre párrafos */
+    #editor p, #editor div {
+      margin-bottom: 0em;
+      transition: margin-bottom 0.15s ease;
+    }
+
+    #editor.espacio-parrafo p,
+    #editor.espacio-parrafo div {
+      margin-bottom: 0.8em;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toolbar">
+    <button onclick="cambiarTamano(-6)" title="Reducir letra">A−</button>
+    <button onclick="cambiarTamano(6)" title="Aumentar letra">A+</button>
+    <button id="btn-centrar" onclick="toggleCentrar()">Centrar</button>
+    <button id="btn-interlineado" onclick="toggleInterlineado()">Interlineado: 1.15</button>
+    <button id="btn-parrafo" onclick="toggleParrafo()">Espacio párrafo: No</button>
+    <button id="btn-tema" onclick="toggleTema()">Modo Oscuro</button>
+  </div>
+
+  <div id="editor" contenteditable="true" spellcheck="false" autofocus>Escribe aquí para proyectar...</div>
+
+  <script>
+    const editor = document.getElementById('editor');
+    let tamanoActual = 48;
+    let centrado = false;
+    let interlineado = 1.15;
+    let espacioParrafo = false;
+    let modoOscuro = false;
+
+    // Asegurar que al pulsar Enter se creen bloques consistentes para el espacio entre párrafos
+    document.execCommand('defaultParagraphSeparator', false, 'p');
+
+    function cambiarTamano(delta) {
+      tamanoActual = Math.max(16, Math.min(250, tamanoActual + delta));
+      editor.style.fontSize = tamanoActual + 'px';
+      editor.focus();
+    }
+
+    function toggleCentrar() {
+      centrado = !centrado;
+      editor.style.textAlign = centrado ? 'center' : 'left';
+      document.getElementById('btn-centrar').classList.toggle('active', centrado);
+      editor.focus();
+    }
+
+    function toggleInterlineado() {
+      interlineado = (interlineado === 1.15) ? 1.5 : 1.15;
+      editor.style.lineHeight = interlineado;
+      document.getElementById('btn-interlineado').textContent = 'Interlineado: ' + interlineado;
+      editor.focus();
+    }
+
+    function toggleParrafo() {
+      espacioParrafo = !espacioParrafo;
+      editor.classList.toggle('espacio-parrafo', espacioParrafo);
+      const btn = document.getElementById('btn-parrafo');
+      btn.textContent = 'Espacio párrafo: ' + (espacioParrafo ? 'Sí' : 'No');
+      btn.classList.toggle('active', espacioParrafo);
+      editor.focus();
+    }
+
+    function toggleTema() {
+      modoOscuro = !modoOscuro;
+      document.body.style.backgroundColor = modoOscuro ? '#121212' : '#ffffff';
+      document.body.style.color = modoOscuro ? '#f5f5f5' : '#111111';
+      const btn = document.getElementById('btn-tema');
+      btn.textContent = modoOscuro ? 'Modo Claro' : 'Modo Oscuro';
+      btn.classList.toggle('active', modoOscuro);
+      editor.focus();
+    }
+
+    // Borrar el texto de ejemplo al hacer clic por primera vez
+    editor.addEventListener('focus', function limpiarPlaceholder() {
+      if (editor.textContent === 'Escribe aquí para proyectar...') {
+        editor.textContent = '';
+      }
+      editor.removeEventListener('focus', limpiarPlaceholder);
+    });
+  </script>
+
+</body>
+</html>
