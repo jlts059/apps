@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wann (Ntz1L2)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #f39c12;
+            --btn-go: #16a34a;
+            --btn-shuffle: #6d28d9;
+            --btn-stop: #dc2626;
+            --btn-pass: #d97706;
+            --btn-next: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --color-ab-combo: #0284c7;
+            --color-morado: #6d28d9;
+            --color-oscuro: #2c3e50;
+            --color-ninguno: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text);
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            margin: 0;
+            min-height: 100vh;
+            padding: 20px 15px;
+            position: relative;
+        }
+
+        .container { 
+            background: var(--card-bg); 
+            padding: 28px 24px; 
+            border-radius: 20px; 
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08); 
+            width: 100%; 
+            max-width: 860px; 
+            position: relative;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Generator Setup Header & Row */
+        .setup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .title-badge { 
+            background: var(--accent); 
+            color: white; 
+            padding: 8px 16px; 
+            border-radius: 10px; 
+            font-weight: 700; 
+            font-size: 0.9rem; 
+            box-shadow: 0 4px 12px rgba(243, 156, 18, 0.25);
+            letter-spacing: 0.4px;
+            display: inline-block;
+        }
+
+        .filename-preview-pill {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            font-family: 'Courier New', monospace;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        .setup-two-col {
+            display: grid;
+            grid-template-columns: 1fr 220px;
+            gap: 14px;
+            align-items: start;
+        }
+
+        .title-row-grid {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+            width: 100%;
+        }
+
+        .title-row-grid input[type="text"] {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        /* Custom Narrow Dropdowns */
+        .custom-dd {
+            position: relative;
+            width: 68px;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .custom-dd.disabled {
+            opacity: 0.42;
+            pointer-events: none;
+        }
+
+        .custom-dd-btn {
+            width: 100%;
+            height: 100%;
+            min-height: 48px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 9px;
+            font-size: 0.9rem;
+            color: #1e293b;
+            cursor: pointer;
+            font-family: inherit;
+            transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+        }
+
+        .custom-dd-btn:hover,
+        .custom-dd-btn:focus-visible {
+            outline: none;
+            border-color: #3b82f6;
+            background: #eff6ff;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .custom-dd-arrow {
+            font-size: 0.65rem;
+            color: #64748b;
+        }
+
+        .custom-dd-menu {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            width: 100%;
+            max-height: 220px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            z-index: 300;
+            display: none;
+        }
+
+        .custom-dd-menu.open {
+            display: block;
+        }
+
+        .custom-dd-item {
+            padding: 8px 10px;
+            font-size: 0.88rem;
+            cursor: pointer;
+            text-align: center;
+            color: #1e293b;
+            transition: background 0.15s;
+        }
+
+        .custom-dd-item:hover,
+        .custom-dd-item.highlighted {
+            background: #eff6ff;
+        }
+
+        .custom-dd-item.selected {
+            background: #dbeafe;
+            font-weight: 600;
+        }
+
+        .input-group { text-align: left; margin-bottom: 20px; }
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 10px;
+        }
+
+        label { font-weight: 700; color: var(--primary); font-size: 0.88rem; margin: 0; }
+
+        .btn-swap-cols {
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        .btn-swap-cols:hover { background: #dbeafe; }
+        .btn-swap-cols.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        input[type="text"], textarea { 
+            width: 100%; 
+            padding: 12px 14px; 
+            border: 2px solid #e2e8f0; 
+            border-radius: 12px; 
+            font-size: 0.98rem; 
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+        }
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        textarea { height: 175px; font-family: 'Courier New', Courier, monospace; font-size: 0.88rem; resize: vertical; }
+        
+        .controls { 
+            margin-top: 18px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            text-align: center;
+            gap: 12px; 
+            flex-wrap: wrap; 
+            width: 100%; 
+        }
+        
+        .btn { 
+            padding: 13px 26px; 
+            border: none; 
+            border-radius: 50px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            font-size: 0.92rem; 
+            color: white;
+            transition: transform 0.18s, box-shadow 0.18s, opacity 0.18s; 
+            letter-spacing: 0.6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .btn:hover, .btn:focus-visible { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 15px -3px rgba(0,0,0,0.12); 
+        }
+        .btn:focus-visible {
+            outline: 3px solid #3b82f6;
+            outline-offset: 2px;
+        }
+        .btn:active { transform: translateY(0); }
+
+        .btn-go { background-color: var(--btn-go); }
+        .btn-shuffle { background-color: var(--btn-shuffle); }
+        .btn-stop { background-color: var(--btn-stop); }
+        .btn-pass { background-color: var(--btn-pass); }
+        .btn-next { background-color: var(--btn-next); }
+        .btn-restart-muted { background-color: #64748b; }
+
+        /* Preview Wrapper below setup */
+        #preview-section {
+            display: none;
+            width: 100%;
+            max-width: 860px;
+            margin-top: 24px;
+            border-top: 2px dashed #cbd5e1;
+            padding-top: 22px;
+        }
+
+        .preview-banner {
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        /* Game Shell Container (used in both Preview & Standalone Game) */
+        .game-shell {
+            background: var(--card-bg);
+            border-radius: 22px;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.12);
+            border: 1px solid #e2e8f0;
+            width: 100%;
+            max-width: 860px;
+            min-height: 440px;
+            padding: 24px 20px 36px 20px;
+            position: relative;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 12px auto 0 auto;
+        }
+
+        /* Top-Left Header: Tabular Counter & Timer */
+        .top-left-hud {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            height: 34px;
+            padding: 0 11px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #334155;
+            font-variant-numeric: tabular-nums;
+            z-index: 40;
+        }
+
+        .hud-divider {
+            color: #cbd5e1;
+            font-weight: 400;
+        }
+
+        /* Top-Right Corner: Pill Badge + Info Button + Compact QR Widget */
+        .top-right-widgets {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 34px;
+            z-index: 50;
+        }
+
+        .game-type-pill {
+            border-radius: 9999px;
+            background-color: #EEF1F5;
+            border: 1px solid #E2E6EC;
+            padding: 6px 14px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #5C6470;
+            letter-spacing: 0.05em;
+            line-height: 1;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .info-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            padding: 0;
+            flex-shrink: 0;
+        }
+        .info-btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .qr-mini-box {
+            width: 34px;
+            height: 34px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 3px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .qr-mini-box:hover {
+            transform: scale(1.06);
+        }
+        .qr-mini-box canvas, .qr-mini-box img {
+            width: 26px;
+            height: 26px;
+            display: block;
+            border-radius: 2px;
+        }
+
+        /* Header padding adjustment when QR is present */
+        .has-qr {
+            padding-top: 58px;
+        }
+
+        /* Title Styling with 65% Gray Parentheses (Start Screen Only) */
+        .game-main-title {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: #1f2937;
+            margin: 0 auto 10px auto;
+            text-align: center;
+            word-wrap: break-word;
+            line-height: 1.25;
+        }
+        .title-paren-gray {
+            color: rgba(31, 41, 55, 0.65);
+            font-weight: 600;
+        }
+
+        .start-item-counter {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #475569;
+            font-variant-numeric: tabular-nums;
+            margin: 0 auto 24px auto;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .start-buttons-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            max-width: 340px;
+            margin: 0 auto;
+        }
+
+        .start-buttons-stack .btn {
+            width: 100%;
+            font-size: 1.2rem;
+            padding: 15px 30px;
+        }
+
+        .welcome-options-row {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            width: 100%;
+        }
+
+        .welcome-checkbox-group { 
+            display: inline-flex; 
+            align-items: center; 
+            justify-content: center;
+            gap: 8px; 
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            padding: 9px 18px;
+            border-radius: 30px;
+            transition: background 0.2s;
+        }
+        .welcome-checkbox-group:hover { background: #e2e8f0; }
+        .welcome-checkbox-group input[type="checkbox"] { width: 17px; height: 17px; cursor: pointer; }
+        .welcome-checkbox-group label { cursor: pointer; user-select: none; font-weight: 700; color: var(--primary); font-size: 0.88rem; }
+
+        .duration-select-group {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            padding: 7px 16px;
+            border-radius: 30px;
+        }
+        .duration-select-group label {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.86rem;
+            cursor: pointer;
+        }
+        .duration-select-group select {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 4px 10px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #1e293b;
+            cursor: pointer;
+            outline: none;
+        }
+        .duration-select-group select:focus {
+            border-color: #3b82f6;
+        }
+
+        /* Modals: QR Lightbox, Info Modal, Edit Modal, Content Visualizer Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .qr-lightbox-card {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            max-width: 360px;
+            width: 100%;
+        }
+
+        .qr-lightbox-card img {
+            width: 260px;
+            height: 260px;
+            display: block;
+            border-radius: 8px;
+        }
+
+        .btn-qr-download {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 10px 22px;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            line-height: 1;
+        }
+        .btn-qr-download:hover {
+            background: #e2e8f0;
+            transform: scale(1.05);
+        }
+
+        .info-modal-card {
+            background: white;
+            padding: 26px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35);
+            max-width: 480px;
+            width: 100%;
+            text-align: left;
+            position: relative;
+        }
+        .info-modal-card h3 {
+            margin: 0 0 12px 0;
+            font-size: 1.2rem;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .info-modal-card ul {
+            margin: 0 0 18px 0;
+            padding-left: 20px;
+            color: #475569;
+            font-size: 0.94rem;
+            line-height: 1.55;
+        }
+        .info-modal-card li { margin-bottom: 6px; }
+
+        .edit-modal-card {
+            background: white;
+            padding: 26px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35);
+            max-width: 620px;
+            width: 100%;
+            text-align: left;
+        }
+        .edit-modal-card h3 {
+            margin: 0 0 12px 0;
+            font-size: 1.2rem;
+            color: #1e293b;
+        }
+        .edit-modal-card textarea {
+            height: 220px;
+            margin-bottom: 12px;
+        }
+        .edit-modal-swap-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #334155;
+        }
+        .edit-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .visualizer-table-wrap {
+            max-height: 340px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        .visualizer-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            text-align: left;
+        }
+        .visualizer-table th {
+            background: #f1f5f9;
+            color: #334155;
+            font-weight: 700;
+            padding: 9px 12px;
+            border-bottom: 1px solid #cbd5e1;
+            position: sticky;
+            top: 0;
+        }
+        .visualizer-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #1e293b;
+            word-break: break-word;
+        }
+        .visualizer-table tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+
+        /* Active Gameplay Area */
+        #quiz-area {
+            display: none;
+            width: 100%;
+        }
+
+        .question-card { 
+            background: #f8fafc; 
+            padding: 24px 20px; 
+            border-radius: 18px; 
+            border: 1px solid #e2e8f0;
+            position: relative; 
+            min-height: 250px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .question-text { 
+            font-size: 1.65rem; 
+            font-weight: 700; 
+            margin-bottom: 18px; 
+            color: var(--primary); 
+            text-align: center; 
+            word-break: break-word;
+            width: 100%;
+        }
+
+        .options-preview-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            width: 100%;
+        }
+        .option-pill {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .answer-center-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 76px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .green-answer-button {
+            background-color: #f0fdf4;
+            border: 2.5px solid #10b981;
+            color: #10b981;
+            font-weight: 700;
+            font-size: 1.65rem;
+            padding: 15px 36px;
+            border-radius: 18px;
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.14);
+            text-align: center;
+            word-break: break-word;
+            max-width: 92%;
+            animation: popIn 0.25s ease-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        #timer-bar-container { width: 100%; background: #e2e8f0; height: 9px; border-radius: 6px; margin-bottom: 18px; overflow: hidden; }
+        #timer-bar { height: 100%; background: #16a34a; width: 100%; transition: width 6s linear; } 
+
+        #mystery-overlay { 
+            position: absolute; top: 0; left: 0; font-size: 5.5rem; color: #0f172a; 
+            background: rgba(255,255,255,0.78); backdrop-filter: blur(6px); 
+            width: 100%; height: 100%; display: none; align-items: center; 
+            justify-content: center; border-radius: 18px; z-index: 10; font-weight: 800;
+        }
+
+        /* Live Score Panel when Stopped */
+        .live-score-panel {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 14px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .live-ratio-banner {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #1e293b;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 10px;
+        }
+        
+        .live-score-flex {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--color-oscuro);
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+        }
+
+        #score-buttons-area {
+            width: 100%;
+        }
+
+        .score-box {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 155px));
+            justify-content: center;
+            align-items: stretch;
+            gap: 10px;
+            margin-top: 16px;
+            width: 100%;
+        }
+
+        .score-box.three-players {
+            grid-template-columns: repeat(4, minmax(0, 135px));
+        }
+
+        @media (max-width: 520px) {
+            .score-box.three-players {
+                grid-template-columns: repeat(2, minmax(0, 155px));
+            }
+        }
+        
+        .btn-score {
+            width: 100%;
+            height: 46px;
+            padding: 0 10px;
+            font-size: 0.95rem;
+            line-height: 1;
+            border-radius: 12px;
+            border: none;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.18s, box-shadow 0.18s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+        .btn-score:hover { transform: scale(1.04); box-shadow: 0 6px 12px rgba(0,0,0,0.1); }
+        
+        .btn-score .star-container {
+            display: inline-flex;
+            align-items: center;
+            margin-right: 5px;
+            flex-shrink: 0;
+        }
+        .btn-score .star-icon {
+            filter: drop-shadow(0px 1px 1px rgba(0, 0, 0, 0.45));
+            display: inline-block;
+        }
+        .btn-score .multiple-stars .star-icon {
+            font-size: 0.82rem; 
+            letter-spacing: -2px;
+        }
+
+        .btn-purple { background-color: var(--color-morado); color: white; }
+        .btn-dark { background-color: var(--color-oscuro); color: white; }
+        .btn-ab-combo { background-color: var(--color-ab-combo); color: white; }
+        .btn-gray-light { background-color: var(--color-ninguno); color: #1e293b; font-size: 1rem; }
+
+        /* Discreet Bottom-Right Utility Bar (Visualizer, Edit Clone, Backup) */
+        .bottom-right-tools {
+            position: absolute;
+            bottom: 4px;
+            right: 8px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            z-index: 60;
+        }
+
+        .secret-tool-btn {
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            font-size: 0.75rem;
+            padding: 6px;
+            cursor: pointer;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .secret-tool-btn:hover {
+            color: #475569;
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 640px) {
+            .setup-two-col { grid-template-columns: 1fr; }
+            .title-row-grid { flex-wrap: wrap; }
+            .title-row-grid input[type="text"] { width: 100%; flex: 1 1 100%; }
+            .custom-dd { flex: 1; }
+            .game-main-title { font-size: 1.65rem; }
+            .question-text { font-size: 1.35rem; }
+            .green-answer-button { font-size: 1.35rem; padding: 12px 22px; }
+            .top-left-hud { font-size: 0.8rem; padding: 0 8px; gap: 6px; }
+            .game-type-pill { padding: 5px 10px; font-size: 0.68rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- GENERATOR SETUP VIEW -->
+    
+
+    <!-- INLINE PREVIEW BANNER (Hidden in exported HTML) -->
+    
+
+    <!-- MAIN GAME SHELL (Used both inside Preview and as Standalone Exported Game) -->
+    
+
+    <!-- QR Lightbox Modal -->
+    <div id="game-shell" class="game-shell has-qr" style="display: flex;">
+        
+        <!-- Top-Left Counter & Elapsed Timer -->
+        <div id="top-left-hud" class="top-left-hud" style="display: none;">
+            <span id="hud-counter">1 / 10</span>
+            <span class="hud-divider">|</span>
+            <span id="hud-timer">00:00</span>
+        </div>
+
+        <!-- Top-Right Pill Badge + Info Button + Compact QR Widget -->
+        <div class="top-right-widgets" id="top-right-widgets">
+            <span id="game-type-badge" class="game-type-pill">⚔️QuizVS</span>
+            <button type="button" class="info-btn" title="Instrucciones" onclick="openInfoModal()">ℹ️</button>
+            <div class="qr-mini-box" title="Ampliar código QR" onclick="openZoomQR()">
+                <img id="quizQrImg" src="" alt="QR Code">
+            </div>
+        </div>
+
+        <!-- Start Screen (Title visible ONLY here) -->
+        <div id="start-container" style="text-align: center; width: 100%; max-width: 600px; margin: 0px auto; display: block;">
+            <h1 id="final-title-display" class="game-main-title">QUIZ</h1>
+            <div id="start-item-counter" class="start-item-counter">0 / 0</div>
+            
+            <div class="start-buttons-stack">
+                <button type="button" class="btn btn-go" onclick="realStart(false)">GO</button>
+                <button type="button" class="btn btn-shuffle" onclick="realStart(true)">SHUFFLE</button>
+                
+                <div class="welcome-options-row">
+                    <div class="welcome-checkbox-group">
+                        <input type="checkbox" id="has-player-c-input">
+                        <label for="has-player-c-input">Añadir Jugador C</label>
+                    </div>
+
+                    <div class="duration-select-group">
+                        <label for="bar-duration-select">Segundos</label>
+                        <select id="bar-duration-select">
+                            <option value="6" selected="">6</option>
+                            <option value="5">5</option>
+                            <option value="4">4</option>
+                            <option value="3">3</option>
+                            <option value="2">2</option>
+                            <option value="1">1</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Gameplay Area (No title once started) -->
+        <div id="quiz-area" style="display: none;">
+            <div id="timer-bar-container"><div id="timer-bar"></div></div>
+            <div id="card-target"></div>
+            <div class="controls">
+                <button type="button" id="main-action-btn" class="btn btn-stop" onclick="togglePause()">STOP &amp; SCORE</button>
+                <button type="button" id="restart-btn" class="btn btn-restart-muted" onclick="resetToStartScreen()">RESTART</button>
+            </div>
+        </div>
+
+        <!-- Discreet Bottom-Right Tools: Content Visualizer (👁️), Edit & Save Copy (✏️), Backup (📝) -->
+        <div class="bottom-right-tools">
+            <button type="button" class="secret-tool-btn text-slate-300 hover:text-slate-600 text-xs transition p-1.5" title="Visualizar contenido" onclick="triggerContentVisualizer()">👁️</button>
+            <button type="button" class="secret-tool-btn" title="Editar y guardar copia" onclick="triggerEditModal()">✏️</button>
+            <button type="button" class="secret-tool-btn" title="Backup" onclick="triggerSecretBackup()">📝</button>
+        </div>
+    </div><div id="qr-lightbox-overlay" class="modal-overlay" onclick="closeZoomQR(event)">
+        <div class="qr-lightbox-card" onclick="event.stopPropagation()">
+            <img id="quizQrImgZoom" src="" alt="QR Code Ampliado" crossorigin="anonymous">
+            <button type="button" class="btn-qr-download" title="Descargar QR" onclick="downloadQRImage()">📥</button>
+        </div>
+    </div>
+
+    <!-- Info Instructions Modal -->
+    <div id="info-modal-overlay" class="modal-overlay" onclick="closeInfoModal(event)">
+        <div class="info-modal-card" onclick="event.stopPropagation()">
+            <h3>ℹ️ Cómo jugar a Quiz VS</h3>
+            <ul>
+                <li>Pulsa <strong>GO</strong> para iniciar en orden original o <strong>SHUFFLE</strong> para mezclar las preguntas.</li>
+                <li>Cada pregunta muestra una barra de tiempo (<strong>6 segundos</strong> por defecto, configurable en el inicio) antes de revelar la respuesta correcta.</li>
+                <li>Asigna los puntos al equipo ganador (<strong>A</strong>, <strong>B</strong>, <strong>C</strong> o combinaciones) o pulsa <strong>❌</strong> si nadie acertó.</li>
+                <li>Usa <strong>STOP &amp; SCORE</strong> en cualquier momento para pausar el cronómetro y consultar el marcador, o <strong>RESTART</strong> para volver al inicio.</li>
+            </ul>
+            <div style="text-align: center;">
+                <button type="button" class="btn btn-next" style="padding: 9px 22px; font-size: 0.85rem;" onclick="closeInfoModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit & Save a Copy Modal -->
+    <div id="edit-modal-overlay" class="modal-overlay" onclick="closeEditModal(event)">
+        <div class="edit-modal-card" onclick="event.stopPropagation()">
+            <h3>✏️ Editar y guardar copia</h3>
+            <textarea id="edit-raw-textarea" placeholder="Pregunta	Respuesta"></textarea>
+            <div class="edit-modal-swap-row">
+                <input type="checkbox" id="edit-swap-checkbox">
+                <label for="edit-swap-checkbox" style="cursor:pointer;">Intercambiar columnas (Swap Columns)</label>
+            </div>
+            <div class="edit-modal-actions">
+                <button type="button" class="btn btn-restart-muted" style="padding: 10px 20px; font-size: 0.85rem;" onclick="closeEditModal()">Cancel</button>
+                <button type="button" class="btn btn-go" style="padding: 10px 20px; font-size: 0.85rem;" onclick="saveEditedClone()">Save Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Visualizer Modal -->
+    <div id="visualizer-modal-overlay" class="modal-overlay" onclick="closeVisualizerModal(event)">
+        <div class="edit-modal-card" onclick="event.stopPropagation()">
+            <h3>👁️ Contenido del Juego (<span id="visualizer-count">0</span>)</h3>
+            <div id="visualizer-body" class="visualizer-table-wrap"></div>
+            <div style="text-align: center;">
+                <button type="button" class="btn btn-next" style="padding: 9px 22px; font-size: 0.85rem;" onclick="closeVisualizerModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* Persistent Config for Exported Standalone Game */
+        const GAME_CONFIG = {"rawInput":"los lunes (m_)\tmontags\nlunes\tMontag\nmartes\tDienstag\nmiércoles\tMittwoch\njueves\tDonnerstag\nviernes\tFreitag\nsábado\tSamstag\ndomingo\tSonntag\nanteayer\tvorgestern\nayer\tgestern\nhoy\theute\nmañana\tmorgen\npasado mañana\tübermorgen\nen tres días\tin drei Tagen\nen cuatro días\tin vier Tagen\n¿qué día es hoy?\tWelchen Tag haben wir heute?\nel día\tder Tage, -e\nla semana\tdie Woche, -en\nel año\tdas Jahr, -e\nel mes\tder Monat, -e\nel fin de semana\tdas Wochenende, n\npor la mañana\tam Morgen\npor la tarde-noche\tam Abend\ndespués de las 12h\tam Nachmittag\npor las mañanas (m_)\tmorgens\npor las tardes (a_)\tabends\nde noche\tnachts\nde lunes a viernes\tvon Montag bis Freitag\na las 8\tum 8 Uhr\ndos veces por semana\tzweimal pro Woche","compositeName":"quizvs-al-t00-wann_ntz1l2","swapColumns":false,"titleText":"Wann (Ntz1L2)","badgeText":"⚔️QuizVS"};
+
+        let dd1Value = "al";
+        let dd2Value = "";
+        let dd3Value = "";
+        let swapColumns = false;
+        let typeBuffer = "";
+        let typeBufferTimer = null;
+
+        let questions = [];
+        let currentIdx = 0;
+        let isPaused = false;
+        let t1 = null;
+        let countdownTimers = [];
+        let barDurationSeconds = 6;
+        
+        let scoreA = 0;
+        let scoreB = 0;
+        let scoreC = 0;
+        let hasPlayerC = false;
+
+        let elapsedSeconds = 0;
+        let elapsedInterval = null;
+
+        const SETUP_TAB_ORDER = ['quiz-title-input', 'dd1-btn', 'dd2-btn', 'dd3-btn', 'badge-input', 'data-input', 'preview-btn', 'save-btn'];
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.custom-dd')) {
+                document.querySelectorAll('.custom-dd-menu').forEach(m => m.classList.remove('open'));
+            }
+        });
+
+        function handleBadgeChange() {
+            const badgeInput = document.getElementById('badge-input');
+            const badgePill = document.getElementById('game-type-badge');
+            const val = (badgeInput && badgeInput.value.trim()) ? badgeInput.value.trim() : "⚔️QuizVS";
+            GAME_CONFIG.badgeText = val;
+            if (badgePill) badgePill.textContent = val;
+        }
+
+        function handleSetupTabOrder(e, nextId) {
+            if (e.key === 'Tab' && !e.shiftKey) {
+                document.querySelectorAll('.custom-dd-menu').forEach(m => m.classList.remove('open'));
+                const currentIdxInOrder = SETUP_TAB_ORDER.indexOf(e.currentTarget.id);
+                let targetEl = null;
+
+                for (let i = currentIdxInOrder + 1; i < SETUP_TAB_ORDER.length; i++) {
+                    const candidate = document.getElementById(SETUP_TAB_ORDER[i]);
+                    if (candidate && !candidate.closest('.disabled')) {
+                        targetEl = candidate;
+                        break;
+                    }
+                }
+                if (!targetEl && nextId) {
+                    targetEl = document.getElementById(nextId);
+                }
+                if (targetEl) {
+                    e.preventDefault();
+                    targetEl.focus();
+                }
+            }
+        }
+
+        function applyDDSelection(ddKey, val) {
+            if (ddKey === 'dd1') selectDD1(val);
+            else if (ddKey === 'dd2') selectDD2(val);
+            else if (ddKey === 'dd3') selectDD3(val);
+        }
+
+        function highlightItem(menuEl, itemEl) {
+            menuEl.querySelectorAll('.custom-dd-item').forEach(el => el.classList.remove('highlighted'));
+            if (itemEl) {
+                itemEl.classList.add('highlighted');
+                itemEl.scrollIntoView({ block: 'nearest' });
+            }
+        }
+
+        function handleDropdownKeyDown(e, ddKey, nextTabId) {
+            const wrapper = document.getElementById(`${ddKey}-wrapper`);
+            if (!wrapper || wrapper.classList.contains('disabled')) return;
+
+            const menuEl = document.getElementById(`${ddKey}-menu`);
+            const items = Array.from(menuEl.querySelectorAll('.custom-dd-item'));
+            if (items.length === 0) return;
+
+            if (e.key === 'Tab' && !e.shiftKey) {
+                handleSetupTabOrder(e, nextTabId);
+                return;
+            }
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (!menuEl.classList.contains('open')) {
+                    menuEl.classList.add('open');
+                    const selIdx = Math.max(0, items.findIndex(el => el.classList.contains('selected')));
+                    highlightItem(menuEl, items[selIdx]);
+                    applyDDSelection(ddKey, items[selIdx].getAttribute('data-val') || '');
+                    return;
+                }
+                let curIdx = items.findIndex(el => el.classList.contains('highlighted'));
+                if (curIdx === -1) curIdx = items.findIndex(el => el.classList.contains('selected'));
+                const nextIdx = Math.min(items.length - 1, curIdx + 1);
+                highlightItem(menuEl, items[nextIdx]);
+                applyDDSelection(ddKey, items[nextIdx].getAttribute('data-val') || '');
+                return;
+            }
+
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (!menuEl.classList.contains('open')) {
+                    menuEl.classList.add('open');
+                }
+                let curIdx = items.findIndex(el => el.classList.contains('highlighted'));
+                if (curIdx === -1) curIdx = items.findIndex(el => el.classList.contains('selected'));
+                const prevIdx = Math.max(0, curIdx - 1);
+                highlightItem(menuEl, items[prevIdx]);
+                applyDDSelection(ddKey, items[prevIdx].getAttribute('data-val') || '');
+                return;
+            }
+
+            if (e.key === 'Enter' || e.key === ' ') {
+                if (menuEl.classList.contains('open')) {
+                    e.preventDefault();
+                    const active = menuEl.querySelector('.custom-dd-item.highlighted') || menuEl.querySelector('.custom-dd-item.selected');
+                    if (active) {
+                        applyDDSelection(ddKey, active.getAttribute('data-val') || '');
+                    }
+                    menuEl.classList.remove('open');
+                }
+                return;
+            }
+
+            if (e.key === 'Escape') {
+                menuEl.classList.remove('open');
+                return;
+            }
+
+            if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                e.preventDefault();
+                clearTimeout(typeBufferTimer);
+                typeBuffer += e.key.toLowerCase();
+                typeBufferTimer = setTimeout(() => { typeBuffer = ""; }, 650);
+
+                if (!menuEl.classList.contains('open')) {
+                    menuEl.classList.add('open');
+                }
+
+                let match = items.find(el => (el.getAttribute('data-val') || '').toLowerCase().startsWith(typeBuffer));
+                if (!match && typeBuffer.length > 1) {
+                    const lastChar = typeBuffer.slice(-1);
+                    match = items.find(el => (el.getAttribute('data-val') || '').toLowerCase().startsWith(lastChar));
+                }
+                if (!match) {
+                    match = items.find(el => (el.getAttribute('data-val') || '').toLowerCase().includes(e.key.toLowerCase()));
+                }
+
+                if (match) {
+                    highlightItem(menuEl, match);
+                    applyDDSelection(ddKey, match.getAttribute('data-val') || '');
+                }
+            }
+        }
+
+        window.onload = () => {
+            const setupView = document.getElementById('setup');
+            const gameShell = document.getElementById('game-shell');
+
+            if (!setupView && GAME_CONFIG.rawInput && GAME_CONFIG.rawInput.trim() !== "") {
+                swapColumns = !!GAME_CONFIG.swapColumns;
+                questions = parseData(GAME_CONFIG.rawInput, swapColumns);
+                
+                if (gameShell) {
+                    gameShell.style.display = 'flex';
+                }
+                document.getElementById('start-container').style.display = 'block';
+                document.getElementById('quiz-area').style.display = 'none';
+                document.getElementById('top-left-hud').style.display = 'none';
+
+                const badgePill = document.getElementById('game-type-badge');
+                if (badgePill) badgePill.textContent = GAME_CONFIG.badgeText || "⚔️QuizVS";
+
+                const formattedTitleHtml = formatTitleWithGrayParens(GAME_CONFIG.titleText || "QUIZ");
+                document.getElementById('final-title-display').innerHTML = formattedTitleHtml;
+                document.getElementById('start-item-counter').innerText = `0 / ${questions.length}`;
+                
+                generateQuizQR();
+            } else if (setupView) {
+                handleBadgeChange();
+                updateFilenamePreview();
+            }
+        };
+
+        /* Dropdown Controls */
+        function toggleDropdown(menuId) {
+            const target = document.getElementById(menuId);
+            const isOpen = target.classList.contains('open');
+            document.querySelectorAll('.custom-dd-menu').forEach(m => m.classList.remove('open'));
+            if (!isOpen) {
+                target.classList.add('open');
+                const sel = target.querySelector('.custom-dd-item.selected');
+                if (sel) highlightItem(target, sel);
+            }
+        }
+
+        function selectDD1(val) {
+            dd1Value = val;
+            document.getElementById('dd1-label').innerText = val;
+            document.querySelectorAll('#dd1-menu .custom-dd-item').forEach(el => {
+                el.classList.toggle('selected', (el.getAttribute('data-val') || '') === val);
+            });
+            updateFilenamePreview();
+        }
+
+        function selectDD2(val) {
+            dd2Value = val;
+            const labelEl = document.getElementById('dd2-label');
+            if (val) {
+                labelEl.innerHTML = `t<b>${val.slice(1)}</b>`;
+                document.getElementById('dd3-wrapper').classList.add('disabled');
+            } else {
+                labelEl.innerText = '—';
+                document.getElementById('dd3-wrapper').classList.remove('disabled');
+            }
+            document.querySelectorAll('#dd2-menu .custom-dd-item').forEach(el => {
+                el.classList.toggle('selected', (el.getAttribute('data-val') || '') === val);
+            });
+            updateFilenamePreview();
+        }
+
+        function selectDD3(val) {
+            dd3Value = val;
+            const labelEl = document.getElementById('dd3-label');
+            if (val) {
+                labelEl.innerHTML = `g<b>1</b>${val.slice(2)}`;
+                document.getElementById('dd2-wrapper').classList.add('disabled');
+            } else {
+                labelEl.innerText = '—';
+                document.getElementById('dd2-wrapper').classList.remove('disabled');
+            }
+            document.querySelectorAll('#dd3-menu .custom-dd-item').forEach(el => {
+                el.classList.toggle('selected', (el.getAttribute('data-val') || '') === val);
+            });
+            updateFilenamePreview();
+        }
+
+        /* Title Cleaning & Composite Filename Logic */
+        function getTitleAfterUnderscore(rawTitle) {
+            if (!rawTitle) return "untitled";
+            let str = rawTitle;
+            const underscoreIdx = str.indexOf('_');
+            if (underscoreIdx !== -1) {
+                str = str.slice(underscoreIdx + 1);
+            }
+            str = str.toLowerCase();
+            str = str.replace(/\s+/g, '_');
+            str = str.replace(/[^a-z0-9_]/g, '');
+            return str.length > 0 ? str : "untitled";
+        }
+
+        function buildCompositeName() {
+            const rawTitle = document.getElementById('quiz-title-input') 
+                ? document.getElementById('quiz-title-input').value 
+                : GAME_CONFIG.titleText;
+            const cleanedTitle = getTitleAfterUnderscore(rawTitle);
+            const middleTag = dd2Value || dd3Value;
+            const parts = ['quizvs', dd1Value];
+            if (middleTag) parts.push(middleTag);
+            parts.push(cleanedTitle);
+            return parts.join('-');
+        }
+
+        function updateFilenamePreview() {
+            const composite = buildCompositeName();
+            const previewPill = document.getElementById('filename-preview');
+            if (previewPill) {
+                previewPill.innerText = `${composite}.html`;
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatTitleWithGrayParens(rawTitle) {
+            const safe = escapeHtml(rawTitle || "QUIZ");
+            return safe.replace(/\(([^)]+)\)/g, '<span class="title-paren-gray">($1)</span>');
+        }
+
+        function handleTitleChange() {
+            const val = document.getElementById('quiz-title-input').value;
+            const badge = document.getElementById('live-title-badge');
+            if (badge) {
+                badge.innerHTML = val.trim() ? formatTitleWithGrayParens(val) : "NUEVO QUIZ";
+            }
+            updateFilenamePreview();
+        }
+
+        /* Flexible Data Input Parser & 2-Column Swap Detection */
+        function detectColumnCount(text) {
+            const lines = text.trim().split('\n').map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) return 0;
+            const firstLine = lines[0];
+            if (firstLine.includes('\t')) {
+                return firstLine.split('\t').length;
+            }
+            if (firstLine.includes(',')) {
+                return firstLine.split(',').length;
+            }
+            return 1;
+        }
+
+        function handleDataInput() {
+            const raw = document.getElementById('data-input').value;
+            const colCount = detectColumnCount(raw);
+            const swapBtn = document.getElementById('swap-cols-btn');
+            if (colCount === 2) {
+                swapBtn.style.display = 'inline-flex';
+            } else {
+                swapBtn.style.display = 'none';
+                swapColumns = false;
+                swapBtn.classList.remove('active');
+            }
+        }
+
+        function toggleSwapColumns() {
+            swapColumns = !swapColumns;
+            const btn = document.getElementById('swap-cols-btn');
+            btn.classList.toggle('active', swapColumns);
+            btn.innerText = swapColumns ? '⇄ Columns Swapped (2 ↔ 1)' : '⇄ Swap Columns';
+            if (document.getElementById('preview-section').style.display === 'block') {
+                previewGame();
+            }
+        }
+
+        function parseData(text, shouldSwap = false) {
+            const lines = text.trim().split('\n').map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) return [];
+
+            const result = [];
+            const headerLower = lines[0].toLowerCase();
+            const startIdx = (headerLower.includes('pregunta') || headerLower.includes('question')) ? 1 : 0;
+
+            for (let i = startIdx; i < lines.length; i++) {
+                const line = lines[i];
+                let cols = [];
+                if (line.includes('\t')) {
+                    cols = line.split('\t').map(c => c.trim());
+                } else if (line.includes(',')) {
+                    cols = line.split(',').map(c => c.trim());
+                } else {
+                    continue;
+                }
+
+                if (cols.length === 2) {
+                    const qText = shouldSwap ? cols[1] : cols[0];
+                    const aText = shouldSwap ? cols[0] : cols[1];
+                    if (qText && aText) {
+                        result.push({ q: qText, correctText: aText, options: [] });
+                    }
+                } else if (cols.length >= 3 && cols.length <= 6) {
+                    const qText = cols[0];
+                    const correctText = cols[cols.length - 1];
+                    const options = cols.slice(1, cols.length - 1).filter(Boolean);
+                    if (qText && correctText) {
+                        result.push({ q: qText, correctText: correctText, options: options });
+                    }
+                } else if (cols.length > 6) {
+                    const trimmed = cols.slice(0, 6);
+                    result.push({
+                        q: trimmed[0],
+                        correctText: trimmed[5],
+                        options: trimmed.slice(1, 5).filter(Boolean)
+                    });
+                }
+            }
+            return result;
+        }
+
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /* Inline Preview Below Input Boxes */
+        function previewGame() {
+            const raw = document.getElementById('data-input').value;
+            const parsed = parseData(raw, swapColumns);
+            if (parsed.length === 0) {
+                return alert("Introduce datos válidos (2 columnas separadas por tabulador/coma, o hasta 6 columnas por tabulador).");
+            }
+
+            clearAllTimers();
+            stopElapsedTimer();
+            isPaused = false;
+            currentIdx = 0;
+            questions = parsed;
+
+            const rawTitle = document.getElementById('quiz-title-input').value.trim() || "QUIZ";
+            const badgeInputEl = document.getElementById('badge-input');
+            const badgeVal = (badgeInputEl && badgeInputEl.value.trim()) ? badgeInputEl.value.trim() : "⚔️QuizVS";
+
+            GAME_CONFIG.rawInput = raw;
+            GAME_CONFIG.compositeName = buildCompositeName();
+            GAME_CONFIG.swapColumns = swapColumns;
+            GAME_CONFIG.titleText = rawTitle;
+            GAME_CONFIG.badgeText = badgeVal;
+
+            const badgePill = document.getElementById('game-type-badge');
+            if (badgePill) badgePill.textContent = badgeVal;
+
+            const previewSec = document.getElementById('preview-section');
+            const gameShell = document.getElementById('game-shell');
+            previewSec.style.display = 'block';
+            previewSec.appendChild(gameShell);
+            gameShell.style.display = 'flex';
+
+            document.getElementById('start-container').style.display = 'block';
+            document.getElementById('quiz-area').style.display = 'none';
+            document.getElementById('top-left-hud').style.display = 'none';
+
+            const formattedTitle = formatTitleWithGrayParens(rawTitle);
+            document.getElementById('final-title-display').innerHTML = formattedTitle;
+            document.getElementById('start-item-counter').innerText = `0 / ${questions.length}`;
+
+            generateQuizQR();
+            previewSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        /* QR Code & Modals */
+        function generateQuizQR() {
+            let currentUrl = window.location.href;
+            if (currentUrl.startsWith("file://") || currentUrl.startsWith("about:") || currentUrl.startsWith("blob:")) {
+                currentUrl = `https://quizvs.app/${GAME_CONFIG.compositeName}.html`;
+            }
+            const apiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(currentUrl)}`;
+            document.getElementById('quizQrImg').src = apiUrl;
+            document.getElementById('quizQrImgZoom').src = apiUrl;
+        }
+
+        function openZoomQR() {
+            document.getElementById('qr-lightbox-overlay').style.display = 'flex';
+        }
+        function closeZoomQR() {
+            document.getElementById('qr-lightbox-overlay').style.display = 'none';
+        }
+
+        async function downloadQRImage() {
+            const imgEl = document.getElementById('quizQrImgZoom');
+            const filename = `qr-${GAME_CONFIG.compositeName || 'untitled'}.png`;
+            try {
+                const response = await fetch(imgEl.src);
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                const a = document.createElement('a');
+                a.href = imgEl.src;
+                a.download = filename;
+                a.target = '_blank';
+                a.click();
+            }
+        }
+
+        function openInfoModal() {
+            document.getElementById('info-modal-overlay').style.display = 'flex';
+        }
+        function closeInfoModal() {
+            document.getElementById('info-modal-overlay').style.display = 'none';
+        }
+
+        /* Password-Protected Backup ("468") */
+        function triggerSecretBackup() {
+            const code = window.prompt("Passcode:");
+            if (code !== "468") return;
+
+            const rawText = GAME_CONFIG.rawInput || (document.getElementById('data-input') ? document.getElementById('data-input').value : "");
+            const baseName = GAME_CONFIG.compositeName || "quizvs-al-untitled";
+            const blob = new Blob([rawText], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${baseName}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 500);
+        }
+
+        /* Password-Protected Content Visualizer ("468") */
+        function triggerContentVisualizer() {
+            const code = window.prompt("Passcode:");
+            if (code !== "468") return;
+
+            const activeRaw = GAME_CONFIG.rawInput || (document.getElementById('data-input') ? document.getElementById('data-input').value : "");
+            const activeSwap = GAME_CONFIG.rawInput ? !!GAME_CONFIG.swapColumns : swapColumns;
+            const items = parseData(activeRaw, activeSwap);
+
+            document.getElementById('visualizer-count').innerText = items.length;
+            const bodyEl = document.getElementById('visualizer-body');
+
+            if (items.length === 0) {
+                bodyEl.innerHTML = `<div style="padding:16px; color:#64748b; text-align:center;">No hay datos cargados.</div>`;
+            } else {
+                let rowsHtml = items.map((item, idx) => {
+                    const optsText = (item.options && item.options.length > 0)
+                        ? `<div style="font-size:0.78rem; color:#64748b; margin-top:2px;">Opciones: ${item.options.map(escapeHtml).join(' · ')}</div>`
+                        : '';
+                    return `<tr>
+                        <td style="width:42px; color:#64748b; font-weight:700;">${idx + 1}</td>
+                        <td>${escapeHtml(item.q)}${optsText}</td>
+                        <td style="font-weight:700; color:#10b981;">${escapeHtml(item.correctText)}</td>
+                    </tr>`;
+                }).join('');
+
+                bodyEl.innerHTML = `
+                    <table class="visualizer-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Pregunta</th>
+                                <th>Respuesta</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>`;
+            }
+
+            document.getElementById('visualizer-modal-overlay').style.display = 'flex';
+        }
+
+        function closeVisualizerModal() {
+            document.getElementById('visualizer-modal-overlay').style.display = 'none';
+        }
+
+        /* Password-Protected Edit & Save a Copy ("468") */
+        function triggerEditModal() {
+            const code = window.prompt("Passcode:");
+            if (code !== "468") return;
+
+            const textarea = document.getElementById('edit-raw-textarea');
+            const checkbox = document.getElementById('edit-swap-checkbox');
+            textarea.value = GAME_CONFIG.rawInput || (document.getElementById('data-input') ? document.getElementById('data-input').value : "");
+            checkbox.checked = !!GAME_CONFIG.swapColumns;
+
+            document.getElementById('edit-modal-overlay').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal-overlay').style.display = 'none';
+        }
+
+        function saveEditedClone() {
+            const newRaw = document.getElementById('edit-raw-textarea').value;
+            const newSwap = document.getElementById('edit-swap-checkbox').checked;
+            const validated = parseData(newRaw, newSwap);
+
+            if (validated.length === 0) {
+                return alert("Introduce filas válidas antes de guardar la copia.");
+            }
+
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(document.documentElement.outerHTML, 'text/html');
+
+            // Ensure clean standalone start screen state in cloned DOM
+            const setupNode = doc.querySelector('#setup');
+            if (setupNode) setupNode.remove();
+
+            const previewNode = doc.querySelector('#preview-section');
+            if (previewNode) previewNode.remove();
+
+            const exportedShell = doc.querySelector('#game-shell');
+            const qrOverlay = doc.querySelector('#qr-lightbox-overlay');
+            if (exportedShell && qrOverlay && qrOverlay.parentNode && exportedShell.parentNode !== qrOverlay.parentNode) {
+                qrOverlay.parentNode.insertBefore(exportedShell, qrOverlay);
+            }
+            if (exportedShell) {
+                exportedShell.style.display = 'flex';
+            }
+
+            const startContainer = doc.querySelector('#start-container');
+            if (startContainer) startContainer.style.display = 'block';
+
+            const quizArea = doc.querySelector('#quiz-area');
+            if (quizArea) quizArea.style.display = 'none';
+
+            const hud = doc.querySelector('#top-left-hud');
+            if (hud) hud.style.display = 'none';
+
+            doc.querySelectorAll('.modal-overlay').forEach(m => {
+                m.style.display = 'none';
+            });
+
+            const clonedTextarea = doc.querySelector('#edit-raw-textarea');
+            if (clonedTextarea) {
+                clonedTextarea.value = '';
+                clonedTextarea.textContent = '';
+            }
+
+            const startCounter = doc.querySelector('#start-item-counter');
+            if (startCounter) {
+                startCounter.textContent = `0 / ${validated.length}`;
+            }
+
+            const clonedDurationSelect = doc.querySelector('#bar-duration-select');
+            if (clonedDurationSelect) {
+                clonedDurationSelect.value = '6';
+            }
+
+            const configPayload = JSON.stringify({
+                rawInput: newRaw,
+                compositeName: GAME_CONFIG.compositeName,
+                swapColumns: newSwap,
+                titleText: GAME_CONFIG.titleText,
+                badgeText: GAME_CONFIG.badgeText
+            });
+
+            doc.querySelectorAll('script').forEach(s => {
+                if (s.textContent.includes('const GAME_CONFIG =')) {
+                    s.textContent = s.textContent.replace(
+                        /const GAME_CONFIG = \{[\s\S]*?\};/,
+                        `const GAME_CONFIG = ${configPayload};`
+                    );
+                }
+            });
+
+            const finalHtml = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+            const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${GAME_CONFIG.compositeName}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 500);
+
+            closeEditModal();
+        }
+
+        /* Elapsed Timer & HUD */
+        function formatTime(totalSecs) {
+            const mins = Math.floor(totalSecs / 60);
+            const secs = totalSecs % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function startElapsedTimer() {
+            stopElapsedTimer();
+            elapsedInterval = setInterval(() => {
+                if (!isPaused) {
+                    elapsedSeconds++;
+                    document.getElementById('hud-timer').innerText = formatTime(elapsedSeconds);
+                }
+            }, 1000);
+        }
+
+        function stopElapsedTimer() {
+            if (elapsedInterval) {
+                clearInterval(elapsedInterval);
+                elapsedInterval = null;
+            }
+        }
+
+        function updateHUD() {
+            const hud = document.getElementById('top-left-hud');
+            hud.style.display = 'flex';
+            const displayIdx = Math.min(currentIdx + 1, questions.length);
+            document.getElementById('hud-counter').innerText = `${displayIdx} / ${questions.length}`;
+            document.getElementById('hud-timer').innerText = formatTime(elapsedSeconds);
+        }
+
+        /* Gameplay Flow */
+        function realStart(shouldShuffle) {
+            const rawSource = GAME_CONFIG.rawInput || (document.getElementById('data-input') ? document.getElementById('data-input').value : "");
+            questions = parseData(rawSource, swapColumns);
+            if (shouldShuffle) {
+                questions = shuffleArray(questions);
+            }
+            
+            hasPlayerC = document.getElementById('has-player-c-input').checked;
+            const durationSel = document.getElementById('bar-duration-select');
+            barDurationSeconds = durationSel ? (parseInt(durationSel.value, 10) || 6) : 6;
+
+            document.getElementById('start-container').style.display = 'none';
+            document.getElementById('quiz-area').style.display = 'block';
+            
+            scoreA = 0; scoreB = 0; scoreC = 0;
+            currentIdx = 0;
+            elapsedSeconds = 0;
+            isPaused = false;
+
+            updateHUD();
+            startElapsedTimer();
+            render();
+        }
+
+        function render() {
+            if (currentIdx >= questions.length) {
+                stopElapsedTimer();
+                document.getElementById('top-left-hud').style.display = 'none';
+
+                let maxScore = Math.max(scoreA, scoreB, hasPlayerC ? scoreC : 0);
+                let badgeA = scoreA === maxScore ? "🏆" : "";
+                let badgeB = scoreB === maxScore ? "🏆" : "";
+                let badgeC = (hasPlayerC && scoreC === maxScore) ? "🏆" : "";
+                
+                let scoresHtml = `<div style='color:var(--color-oscuro);'>A: ${scoreA} ${badgeA}</div>
+                                  <div style='color:var(--color-oscuro);'>B: ${scoreB} ${badgeB}</div>`;
+                
+                if (hasPlayerC) {
+                    scoresHtml += `<div style='color:var(--color-oscuro);'>C: ${scoreC} ${badgeC}</div>`;
+                }
+
+                let winnersCount = (scoreA === maxScore ? 1 : 0) + (scoreB === maxScore ? 1 : 0) + ((hasPlayerC && scoreC === maxScore) ? 1 : 0);
+                let endStatusText = winnersCount > 1 ? "<h3 style='font-size:1.5rem; margin-bottom:20px; color:var(--color-morado);'>¡EMPATE! 🤝</h3>" : "";
+
+                document.getElementById('quiz-area').innerHTML = `
+                    <div class='question-card' style='text-align:center;'>
+                        <h2 style='font-size:2rem; margin:0 0 8px 0;'>¡FIN DEL JUEGO!</h2>
+                        <div style='font-size:1.15rem; font-weight:700; color:#475569; margin-bottom:16px; font-variant-numeric:tabular-nums;'>
+                            ${questions.length} / ${questions.length} 🏆(${formatTime(elapsedSeconds)})
+                        </div>
+                        <hr style='border:1px solid #e2e8f0; width:100%; margin-bottom:22px;'>
+                        <div style='display:flex; justify-content:space-around; margin-bottom:24px; font-size:1.55rem; font-weight:bold; flex-wrap:wrap; gap:20px;'>
+                            ${scoresHtml}
+                        </div>
+                        ${endStatusText}
+                        <div class='controls' style='margin-top:0;'>
+                            <button type='button' class='btn btn-go' onclick='resetToStartScreen()'>REINICIAR</button>
+                        </div>
+                    </div>`;
+                return;
+            }
+
+            updateHUD();
+            const item = questions[currentIdx];
+
+            let optionsHtml = '';
+            if (item.options && item.options.length > 0) {
+                optionsHtml = `<div class="options-preview-grid">` +
+                    item.options.map(opt => `<span class="option-pill">${escapeHtml(opt)}</span>`).join('') +
+                    `</div>`;
+            }
+
+            document.getElementById('card-target').innerHTML = 
+                '<div class="question-card"><div id="mystery-overlay">?</div><div class="question-text">' + escapeHtml(item.q) + '</div>' +
+                optionsHtml +
+                '<div class="answer-center-container" id="answer-wrapper"></div>' +
+                '<div id="score-buttons-area"></div>' +
+                '</div>';
+            if (!isPaused) startFlow();
+        }
+
+        function resetToStartScreen() {
+            clearAllTimers();
+            stopElapsedTimer();
+            isPaused = false;
+            currentIdx = 0;
+            elapsedSeconds = 0;
+            document.getElementById('top-left-hud').style.display = 'none';
+            document.getElementById('quiz-area').style.display = 'none';
+            document.getElementById('quiz-area').innerHTML = `
+                <div id="timer-bar-container"><div id="timer-bar"></div></div>
+                <div id="card-target"></div>
+                <div class="controls">
+                    <button type="button" id="main-action-btn" class="btn btn-stop" onclick="togglePause()">STOP & SCORE</button>
+                    <button type="button" id="restart-btn" class="btn btn-restart-muted" onclick="resetToStartScreen()">RESTART</button>
+                </div>`;
+            document.getElementById('start-container').style.display = 'block';
+            document.getElementById('start-item-counter').innerText = `0 / ${questions.length}`;
+        }
+
+        function startFlow() {
+            const mainBtn = document.getElementById('main-action-btn');
+            mainBtn.style.display = 'inline-flex';
+            mainBtn.innerText = "STOP & SCORE";
+            mainBtn.className = "btn btn-stop";
+            
+            const bar = document.getElementById('timer-bar');
+            bar.style.transition = 'none';
+            bar.style.width = '100%';
+            
+            setTimeout(() => {
+                bar.style.transition = `width ${barDurationSeconds}s linear`;
+                bar.style.width = '0%';
+            }, 50);
+            
+            t1 = setTimeout(() => {
+                const overlay = document.getElementById('mystery-overlay');
+                if (overlay) {
+                    overlay.innerText = "?";
+                    overlay.style.display = 'flex';
+                }
+                countdownTimers.push(setTimeout(revealAnswer, 1000)); 
+            }, barDurationSeconds * 1000); 
+        }
+
+        function revealAnswer() {
+            const overlay = document.getElementById('mystery-overlay');
+            if (overlay) overlay.style.display = 'none';
+            
+            const correctText = questions[currentIdx].correctText;
+            const wrapper = document.getElementById('answer-wrapper');
+            if (wrapper) {
+                wrapper.innerHTML = '<button type="button" class="green-answer-button">' + escapeHtml(correctText) + '</button>';
+            }
+
+            if (isPaused) return;
+
+            document.getElementById('main-action-btn').style.display = 'none';
+            
+            let buttonsHtml = '';
+            if (hasPlayerC) {
+                buttonsHtml = `
+                    <div class="score-box three-players">
+                        <button type="button" class="btn-score btn-purple" onclick="addScore('A')"><span class="star-container"><span class="star-icon">⭐</span></span>A</button>
+                        <button type="button" class="btn-score btn-purple" onclick="addScore('B')"><span class="star-container"><span class="star-icon">⭐</span></span>B</button>
+                        <button type="button" class="btn-score btn-purple" onclick="addScore('C')"><span class="star-container"><span class="star-icon">⭐</span></span>C</button>
+                        <button type="button" class="btn-score btn-dark" onclick="addScore('AB')"><span class="star-container multiple-stars"><span class="star-icon">⭐</span><span class="star-icon">⭐</span></span>AB</button>
+                        <button type="button" class="btn-score btn-dark" onclick="addScore('AC')"><span class="star-container multiple-stars"><span class="star-icon">⭐</span><span class="star-icon">⭐</span></span>AC</button>
+                        <button type="button" class="btn-score btn-dark" onclick="addScore('BC')"><span class="star-container multiple-stars"><span class="star-icon">⭐</span><span class="star-icon">⭐</span></span>BC</button>
+                        <button type="button" class="btn-score btn-ab-combo" onclick="addScore('ABC')"><span class="star-container multiple-stars"><span class="star-icon">⭐</span><span class="star-icon">⭐</span><span class="star-icon">⭐</span></span>ABC</button>
+                        <button type="button" class="btn-score btn-gray-light" onclick="addScore('NONE')">❌</button>
+                    </div>`;
+            } else {
+                buttonsHtml = `
+                    <div class="score-box">
+                        <button type="button" class="btn-score btn-purple" onclick="addScore('A')"><span class="star-container"><span class="star-icon">⭐</span></span>A</button>
+                        <button type="button" class="btn-score btn-dark" onclick="addScore('B')"><span class="star-container"><span class="star-icon">⭐</span></span>B</button>
+                        <button type="button" class="btn-score btn-ab-combo" onclick="addScore('AB')"><span class="star-container multiple-stars"><span class="star-icon">⭐</span><span class="star-icon">⭐</span></span>AB</button>
+                        <button type="button" class="btn-score btn-gray-light" onclick="addScore('NONE')">❌</button>
+                    </div>`;
+            }
+            
+            document.getElementById('score-buttons-area').innerHTML = buttonsHtml;
+        }
+
+        function addScore(team) {
+            if (team === 'A') scoreA++;
+            else if (team === 'B') scoreB++;
+            else if (team === 'C') scoreC++;
+            else if (team === 'AB') { scoreA++; scoreB++; }
+            else if (team === 'AC') { scoreA++; scoreC++; }
+            else if (team === 'BC') { scoreB++; scoreC++; }
+            else if (team === 'ABC') { scoreA++; scoreB++; scoreC++; }
+            
+            currentIdx++;
+            render();
+        }
+
+        function clearAllTimers() {
+            clearTimeout(t1);
+            countdownTimers.forEach(t => clearTimeout(t));
+            countdownTimers = [];
+        }
+
+        function togglePause() {
+            const btn = document.getElementById('main-action-btn');
+            if (!isPaused) {
+                isPaused = true; 
+                btn.innerText = "NEXT"; 
+                btn.className = "btn btn-next";
+                
+                clearAllTimers();
+
+                const overlay = document.getElementById('mystery-overlay');
+                if (overlay) overlay.style.display = 'none';
+                const wrapper = document.getElementById('answer-wrapper');
+                if (wrapper) wrapper.innerHTML = '';
+                
+                document.getElementById('timer-bar').style.transition = 'none';
+                document.getElementById('timer-bar').style.width = '0%';
+
+                const answeredCount = currentIdx + 1;
+                const totalCount = questions.length;
+                const timeStr = formatTime(elapsedSeconds);
+
+                let maxScore = Math.max(scoreA, scoreB, hasPlayerC ? scoreC : 0);
+                let liveBadgeA = scoreA === maxScore ? "🏆" : "";
+                let liveBadgeB = scoreB === maxScore ? "🏆" : "";
+                let liveBadgeC = (hasPlayerC && scoreC === maxScore) ? "🏆" : "";
+                
+                let liveFlexHtml = `<div>A: ${scoreA} ${liveBadgeA}</div>
+                                    <div>B: ${scoreB} ${liveBadgeB}</div>`;
+                if (hasPlayerC) {
+                    liveFlexHtml += `<div>C: ${scoreC} ${liveBadgeC}</div>`;
+                }
+
+                document.getElementById('score-buttons-area').innerHTML = `
+                    <div class="live-score-panel">
+                        <div class="live-ratio-banner">${answeredCount} / ${totalCount} (${timeStr})</div>
+                        <div class="live-score-flex">
+                            ${liveFlexHtml}
+                        </div>
+                    </div>`;
+            } else {
+                isPaused = false;
+                currentIdx++;
+                render(); 
+            }
+        }
+
+        /* Export Clean Standalone HTML */
+        function downloadHTML() {
+            const rawTitle = document.getElementById('quiz-title-input').value.trim() || "QUIZ";
+            const badgeInputEl = document.getElementById('badge-input');
+            const badgeVal = (badgeInputEl && badgeInputEl.value.trim()) ? badgeInputEl.value.trim() : "⚔️QuizVS";
+            const rawData = document.getElementById('data-input').value;
+            const parsed = parseData(rawData, swapColumns);
+            if (parsed.length === 0) {
+                return alert("¡Por favor, añade preguntas válidas antes de guardar!");
+            }
+
+            const compositeName = buildCompositeName();
+
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(document.documentElement.outerHTML, 'text/html');
+
+            const exportedShell = doc.querySelector('#game-shell');
+            const qrOverlay = doc.querySelector('#qr-lightbox-overlay');
+            if (exportedShell && qrOverlay && qrOverlay.parentNode) {
+                qrOverlay.parentNode.insertBefore(exportedShell, qrOverlay);
+                exportedShell.style.display = 'flex';
+            }
+
+            const setupNode = doc.querySelector('#setup');
+            if (setupNode) setupNode.remove();
+
+            const previewNode = doc.querySelector('#preview-section');
+            if (previewNode) previewNode.remove();
+
+            const startContainer = doc.querySelector('#start-container');
+            if (startContainer) startContainer.style.display = 'block';
+
+            const quizArea = doc.querySelector('#quiz-area');
+            if (quizArea) quizArea.style.display = 'none';
+
+            const hud = doc.querySelector('#top-left-hud');
+            if (hud) hud.style.display = 'none';
+
+            const badgePill = doc.querySelector('#game-type-badge');
+            if (badgePill) badgePill.textContent = badgeVal;
+
+            const configPayload = JSON.stringify({
+                rawInput: rawData,
+                compositeName: compositeName,
+                swapColumns: swapColumns,
+                titleText: rawTitle,
+                badgeText: badgeVal
+            });
+
+            doc.querySelectorAll('script').forEach(s => {
+                if (s.textContent.includes('const GAME_CONFIG =')) {
+                    s.textContent = s.textContent.replace(
+                        /const GAME_CONFIG = \{[\s\S]*?\};/,
+                        `const GAME_CONFIG = ${configPayload};`
+                    );
+                }
+            });
+
+            doc.title = rawTitle;
+
+            const finalHtml = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+            const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${compositeName}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 500);
+        }
+    </script>
+
+</body></html>

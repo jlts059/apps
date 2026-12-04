@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Match - shopping</title>
+<title>Match - Shopping (efB2.1)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <style>
         :root {
@@ -15,7 +15,6 @@
             --go-btn: #16a34a;
             --shuffle-btn: #7c3aed;
             --stop-btn: #dc2626;
-            --pass-btn: #d97706;
             --next-btn: #2563eb;
             --gray-text: #6b7280;
             --bg-color: #f9fafb;
@@ -238,6 +237,7 @@
             flex-direction: column;
             align-items: center;
             gap: 8px;
+            padding-bottom: 14px;
         }
 
         .checkbox-inline-row {
@@ -511,35 +511,42 @@
             gap: 10px;
             position: relative;
             z-index: 10;
-            padding-bottom: 10px;
+            padding-bottom: 14px;
         }
 
-        #btn-pass { background-color: var(--pass-btn); }
         #btn-stop { background-color: var(--stop-btn); }
 
-        /* SECRET NOTEPAD BACKUP BUTTON */
-        .secret-backup-btn {
+        /* SECRET BOTTOM-RIGHT TOOLS (VISUALIZER, QUICK-EDIT, BACKUP) */
+        .secret-tools-bar {
             position: absolute;
-            bottom: -4px;
+            bottom: 2px;
             right: 8px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            z-index: 30;
+        }
+
+        .secret-tool-btn {
             background: transparent;
             border: none;
             color: #cbd5e1;
             font-size: 12px;
+            line-height: 1;
             padding: 6px;
             cursor: pointer;
             transition: color 0.2s ease;
             flex: none;
             width: auto;
-            z-index: 30;
         }
 
-        .secret-backup-btn:hover {
+        .secret-tool-btn:hover {
             color: #475569;
         }
 
-        /* POPUPS & QR LIGHTBOX */
-        .popup-overlay {
+        /* POPUPS, MODALS & QR LIGHTBOX */
+        .popup-overlay,
+        .modal-overlay {
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -550,17 +557,85 @@
             padding: 20px;
         }
 
-        .popup-content {
+        .popup-content,
+        .modal-box {
             background: white;
             padding: 24px;
             border-radius: 14px;
             text-align: center;
-            max-width: 90%;
+            max-width: 92%;
+            width: 480px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.2);
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 14px;
+        }
+
+        .popup-content {
+            width: auto;
+        }
+
+        .modal-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #111827;
+            width: 100%;
+            text-align: left;
+        }
+
+        .modal-textarea {
+            width: 100%;
+            height: 210px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.45;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 10px 12px;
+            resize: vertical;
+            color: #111827;
+            background: #f8fafc;
+        }
+
+        .modal-textarea:focus {
+            border-color: #2563eb;
+            background: #ffffff;
+        }
+
+        .visualizer-list {
+            width: 100%;
+            max-height: 300px;
+            overflow-y: auto;
+            text-align: left;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #1e293b;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn-modal-cancel {
+            background-color: #6b7280;
+            padding: 10px 14px;
+            font-size: 15px;
+        }
+
+        .btn-modal-save {
+            background-color: var(--go-btn);
+            padding: 10px 14px;
+            font-size: 15px;
         }
 
         .qr-download-btn {
@@ -648,9 +723,15 @@
                 <span><i>pro mode</i>: sólo un intento</span>
             </label>
         </div>
+
+        <div class="secret-tools-bar">
+            <button type="button" class="secret-tool-btn" onclick="openContentVisualizer()" title="View Content">👁️</button>
+            <button type="button" class="secret-tool-btn" onclick="openQuickEditModal()" title="Edit &amp; Save Copy">✏️</button>
+            <button type="button" class="secret-tool-btn" onclick="triggerSecretBackup()" title="Backup">📝</button>
+        </div>
     </div>
 <div id="screen-game" class="screen">
-        <div class="game-top-bar">
+        <div id="top-left-hud" class="game-top-bar">
             <div class="top-left-inline">
                 <div id="counter">0 / 0</div>
                 <div id="timer">00:00</div>
@@ -664,18 +745,23 @@
             </div>
         </div>
 
-        <div id="clue-container"></div>
+        <div id="quiz-area" style="display: flex; flex-direction: column; gap: 14px;">
+            <div id="clue-container"></div>
 
-        <div class="options-wrapper" id="options-wrapper">
-            <div class="row-middle" id="options-container"></div>
+            <div class="options-wrapper" id="options-wrapper">
+                <div class="row-middle" id="options-container"></div>
+            </div>
+
+            <div class="row-bottom">
+                <button type="button" id="btn-stop" onclick="endGame()">STOP &amp; SCORE</button>
+            </div>
         </div>
 
-        <div class="row-bottom">
-            <button type="button" id="btn-pass" onclick="handlePass()">PASS</button>
-            <button type="button" id="btn-stop" onclick="endGame()">STOP &amp; SCORE</button>
+        <div class="secret-tools-bar">
+            <button type="button" class="secret-tool-btn" onclick="openContentVisualizer()" title="View Content">👁️</button>
+            <button type="button" class="secret-tool-btn" onclick="openQuickEditModal()" title="Edit &amp; Save Copy">✏️</button>
+            <button type="button" class="secret-tool-btn" onclick="triggerSecretBackup()" title="Backup">📝</button>
         </div>
-
-        <button type="button" class="secret-backup-btn" onclick="triggerSecretBackup()" title="Backup">📝</button>
     </div>
 <div id="screen-results" class="screen">
         <div id="results-summary">
@@ -687,11 +773,34 @@
 <div id="popup-overlay" class="popup-overlay" onclick="closePopup()">
         <div class="popup-content" id="popup-content" onclick="event.stopPropagation()"></div>
     </div>
+<div id="visualizer-modal" class="modal-overlay" onclick="closeVisualizerModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-title">Contenido del juego</div>
+            <div id="visualizer-content" class="visualizer-list"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-modal-cancel" onclick="closeVisualizerModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+<div id="quick-edit-modal" class="modal-overlay" onclick="closeQuickEditModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-title">Editar y guardar copia</div>
+            <textarea id="quick-edit-textarea" class="modal-textarea" placeholder="Term A, Term B (one per line)"></textarea>
+            <label class="checkbox-container" style="align-self: flex-start;">
+                <input type="checkbox" id="quick-edit-swap">
+                <span>Swap Columns (intercambiar columnas)</span>
+            </label>
+            <div class="modal-actions">
+                <button type="button" class="btn-modal-cancel" onclick="closeQuickEditModal()">Cancel</button>
+                <button type="button" class="btn-modal-save" onclick="saveQuickEditCopy()">Save Copy</button>
+            </div>
+        </div>
+    </div>
 <script>
 
-        let GAME_CONFIG = {"rawInput":"probar (un producto o aparato)\ttry out\ncomparar precios\tshop around\nojear / mirar sin compromiso\tbrowse\nser entregado / entregarse\tbe delivered\nobtener un reembolso\tget a refund\ncambiar (un artículo)\texchange\nhacer un pedido\tplace an order\nhacer cola\tqueue\nhacer fila\tstand in line\ndevolver (por correo) (s_)\tsend back\ndevolver (r_)\treturn\ngastos de entrega (d_)\tdelivery fee\ngastos de envío (s_)\tshipping\natención al cliente\tcustomer service\nreseñas / opiniones\treviews\nque lleva mucho tiempo\ttime-consuming\nagotado\tout of stock\npráctico / conveniente\tconvenient\nfiable\treliable\ndefectuoso\tfaulty\ndañado\tdamaged","compositeName":"match-in-t08-shopping","safeTitle":"shopping","displayTitle":"shopping","swapColumns":false,"proModeDefault":false};
+        let GAME_CONFIG = {"rawInput":"panadería \tbaker’s \nno tener algo en la tienda / no nos queda\tbe out of \ncarnicería \tbutcher’s \ncadena \tchain store \ncerrar \tclose down \ntienda de bricolaje \tDIY store  \ninmobiliaria \testate agent’s  \npescadería \tfishmonger’s \nverdulería \tgreengrocer’s  \npeluquería \thairdresser’s \njoyería \tjeweller’s \nlavandería \tlaunderette  \nbuscar (l_ f_)\tlook for \nechar un vistazo (l_ a_) \tlook around  \nquiosco \tnewsagent’s  \nagotarse (s_ o_)\tsell out  \npapelería \tstationer’s \nagencia de viajes \ttravel agent’s  \nprobarse (ropa) \ttry on \nprobar (un producto o aparato)\ttry out\ncomparar precios (s_ a_)\tshop around\nmirar cosas (en una tienda) (b_)\tbrowse\nser entregado / entregarse\tbe delivered\nobtener un reembolso\tget a refund\ncambiar (un artículo) (e_)\texchange\nhacer un pedido\tplace an order\nhacer cola\tqueue\nhacer / estar en la cola (s_)\tstand in line\ndevolver (por correo) (s_)\tsend back\ndevolver (r_)\treturn\ngastos de entrega (d_)\tdelivery fee\ngastos de envío (s_)\tshipping\natención al cliente\tcustomer service\nreseñas / opiniones\treviews\nque lleva mucho tiempo\ttime-consuming\nestar agotado\tbe out of stock\npráctico / conveniente\tconvenient\nfiable\treliable\ndefectuoso\tfaulty\ndañado (d_)\tdamaged\nganga\tbargain","compositeName":"match-in-t08-shopping_efb21","safeTitle":"shopping_efb21","displayTitle":"Shopping (efB2.1)","swapColumns":false,"proModeDefault":false};
 
-        let rawItems = [{"a":"probar (un producto o aparato)","b":"try out","id":0,"status":"pending"},{"a":"comparar precios","b":"shop around","id":1,"status":"pending"},{"a":"ojear / mirar sin compromiso","b":"browse","id":2,"status":"pending"},{"a":"ser entregado / entregarse","b":"be delivered","id":3,"status":"pending"},{"a":"obtener un reembolso","b":"get a refund","id":4,"status":"pending"},{"a":"cambiar (un artículo)","b":"exchange","id":5,"status":"pending"},{"a":"hacer un pedido","b":"place an order","id":6,"status":"pending"},{"a":"hacer cola","b":"queue","id":7,"status":"pending"},{"a":"hacer fila","b":"stand in line","id":8,"status":"pending"},{"a":"devolver (por correo) (s_)","b":"send back","id":9,"status":"pending"},{"a":"devolver (r_)","b":"return","id":10,"status":"pending"},{"a":"gastos de entrega (d_)","b":"delivery fee","id":11,"status":"pending"},{"a":"gastos de envío (s_)","b":"shipping","id":12,"status":"pending"},{"a":"atención al cliente","b":"customer service","id":13,"status":"pending"},{"a":"reseñas / opiniones","b":"reviews","id":14,"status":"pending"},{"a":"que lleva mucho tiempo","b":"time-consuming","id":15,"status":"pending"},{"a":"agotado","b":"out of stock","id":16,"status":"pending"},{"a":"práctico / conveniente","b":"convenient","id":17,"status":"pending"},{"a":"fiable","b":"reliable","id":18,"status":"pending"},{"a":"defectuoso","b":"faulty","id":19,"status":"pending"},{"a":"dañado","b":"damaged","id":20,"status":"pending"}];
+        let rawItems = [{"a":"panadería","b":"baker’s","id":0,"status":"pending"},{"a":"no tener algo en la tienda / no nos queda","b":"be out of","id":1,"status":"pending"},{"a":"carnicería","b":"butcher’s","id":2,"status":"pending"},{"a":"cadena","b":"chain store","id":3,"status":"pending"},{"a":"cerrar","b":"close down","id":4,"status":"pending"},{"a":"tienda de bricolaje","b":"DIY store","id":5,"status":"pending"},{"a":"inmobiliaria","b":"estate agent’s","id":6,"status":"pending"},{"a":"pescadería","b":"fishmonger’s","id":7,"status":"pending"},{"a":"verdulería","b":"greengrocer’s","id":8,"status":"pending"},{"a":"peluquería","b":"hairdresser’s","id":9,"status":"pending"},{"a":"joyería","b":"jeweller’s","id":10,"status":"pending"},{"a":"lavandería","b":"launderette","id":11,"status":"pending"},{"a":"buscar (l_ f_)","b":"look for","id":12,"status":"pending"},{"a":"echar un vistazo (l_ a_)","b":"look around","id":13,"status":"pending"},{"a":"quiosco","b":"newsagent’s","id":14,"status":"pending"},{"a":"agotarse (s_ o_)","b":"sell out","id":15,"status":"pending"},{"a":"papelería","b":"stationer’s","id":16,"status":"pending"},{"a":"agencia de viajes","b":"travel agent’s","id":17,"status":"pending"},{"a":"probarse (ropa)","b":"try on","id":18,"status":"pending"},{"a":"probar (un producto o aparato)","b":"try out","id":19,"status":"pending"},{"a":"comparar precios (s_ a_)","b":"shop around","id":20,"status":"pending"},{"a":"mirar cosas (en una tienda) (b_)","b":"browse","id":21,"status":"pending"},{"a":"ser entregado / entregarse","b":"be delivered","id":22,"status":"pending"},{"a":"obtener un reembolso","b":"get a refund","id":23,"status":"pending"},{"a":"cambiar (un artículo) (e_)","b":"exchange","id":24,"status":"pending"},{"a":"hacer un pedido","b":"place an order","id":25,"status":"pending"},{"a":"hacer cola","b":"queue","id":26,"status":"pending"},{"a":"hacer / estar en la cola (s_)","b":"stand in line","id":27,"status":"pending"},{"a":"devolver (por correo) (s_)","b":"send back","id":28,"status":"pending"},{"a":"devolver (r_)","b":"return","id":29,"status":"pending"},{"a":"gastos de entrega (d_)","b":"delivery fee","id":30,"status":"pending"},{"a":"gastos de envío (s_)","b":"shipping","id":31,"status":"pending"},{"a":"atención al cliente","b":"customer service","id":32,"status":"pending"},{"a":"reseñas / opiniones","b":"reviews","id":33,"status":"pending"},{"a":"que lleva mucho tiempo","b":"time-consuming","id":34,"status":"pending"},{"a":"estar agotado","b":"be out of stock","id":35,"status":"pending"},{"a":"práctico / conveniente","b":"convenient","id":36,"status":"pending"},{"a":"fiable","b":"reliable","id":37,"status":"pending"},{"a":"defectuoso","b":"faulty","id":38,"status":"pending"},{"a":"dañado (d_)","b":"damaged","id":39,"status":"pending"},{"a":"ganga","b":"bargain","id":40,"status":"pending"}];
         let activeItems = [];
         let originalTotal = 0;
         let gameQueue = [];
@@ -903,7 +1012,7 @@
             btn.textContent = GAME_CONFIG.swapColumns ? '⇄ Swap Columns: ON' : '⇄ Swap Columns: OFF';
         }
 
-        function parseInput(rawText, swapCols) {
+        function parseData(rawText, swapCols) {
             const text = (rawText || '').trim();
             if (!text) return [];
 
@@ -930,6 +1039,10 @@
                 }
             });
             return pairs;
+        }
+
+        function parseInput(rawText, swapCols) {
+            return parseData(rawText, swapCols);
         }
 
         function renderQRCodes() {
@@ -978,7 +1091,7 @@
         function previewGame() {
             const rawText = document.getElementById('input-data').value;
             const swapCols = GAME_CONFIG.swapColumns;
-            const items = parseInput(rawText, swapCols);
+            const items = parseData(rawText, swapCols);
             if (items.length === 0) {
                 alert('Please enter valid pairs (Column A, Column B).');
                 return;
@@ -1010,7 +1123,7 @@
 
             if (!isStandalone) {
                 const rawText = document.getElementById('input-data').value;
-                rawItems = parseInput(rawText, GAME_CONFIG.swapColumns);
+                rawItems = parseData(rawText, GAME_CONFIG.swapColumns);
                 if (rawItems.length === 0) {
                     alert('Please enter valid pairs.');
                     return;
@@ -1031,6 +1144,11 @@
             if (shuffleMode) {
                 gameQueue.sort(() => Math.random() - 0.5);
             }
+
+            const hud = document.getElementById('top-left-hud');
+            const quizArea = document.getElementById('quiz-area');
+            if (hud) hud.style.display = '';
+            if (quizArea) quizArea.style.display = 'flex';
 
             if (isStandalone) {
                 switchScreen('screen-game');
@@ -1185,15 +1303,6 @@
             }
         }
 
-        function handlePass() {
-            if (isLocked) return;
-            if (gameQueue.length > 1) {
-                const passed = gameQueue.shift();
-                gameQueue.push(passed);
-                nextTurn();
-            }
-        }
-
         function endGame() {
             clearInterval(timerInterval);
             if (isStandalone) {
@@ -1296,9 +1405,131 @@
             }
         }
 
+        /* CONTENT VISUALIZER (👁️) */
+        function openContentVisualizer() {
+            const code = prompt('');
+            if (code !== '468') return;
+
+            const box = document.getElementById('visualizer-content');
+            box.textContent = (GAME_CONFIG.rawInput || '').trim() || '(Sin contenido)';
+            document.getElementById('visualizer-modal').style.display = 'flex';
+        }
+
+        function closeVisualizerModal() {
+            document.getElementById('visualizer-modal').style.display = 'none';
+        }
+
+        /* QUICK-EDIT & SAVE A COPY (✏️) */
+        function openQuickEditModal() {
+            const code = prompt('');
+            if (code !== '468') return;
+
+            const textarea = document.getElementById('quick-edit-textarea');
+            const swapCheck = document.getElementById('quick-edit-swap');
+            textarea.value = GAME_CONFIG.rawInput || '';
+            swapCheck.checked = !!GAME_CONFIG.swapColumns;
+            document.getElementById('quick-edit-modal').style.display = 'flex';
+        }
+
+        function closeQuickEditModal() {
+            document.getElementById('quick-edit-modal').style.display = 'none';
+        }
+
+        function saveQuickEditCopy() {
+            const newRaw = document.getElementById('quick-edit-textarea').value;
+            const newSwap = document.getElementById('quick-edit-swap').checked;
+            const parsed = parseData(newRaw, newSwap);
+
+            if (parsed.length === 0) {
+                alert('Por favor, introduce pares válidos (Columna A, Columna B).');
+                return;
+            }
+
+            const parser = new DOMParser();
+            const clonedDoc = parser.parseFromString(document.documentElement.outerHTML, 'text/html');
+
+            // Reset cloned DOM to clean start screen
+            const generatorEl = clonedDoc.getElementById('screen-generator');
+            if (generatorEl) generatorEl.remove();
+
+            const startEl = clonedDoc.getElementById('screen-start');
+            if (startEl) startEl.classList.add('active');
+
+            const gameEl = clonedDoc.getElementById('screen-game');
+            if (gameEl) gameEl.classList.remove('active');
+
+            const resultsEl = clonedDoc.getElementById('screen-results');
+            if (resultsEl) resultsEl.classList.remove('active');
+
+            const quizAreaEl = clonedDoc.getElementById('quiz-area');
+            if (quizAreaEl) quizAreaEl.style.display = 'none';
+
+            const hudEl = clonedDoc.getElementById('top-left-hud');
+            if (hudEl) hudEl.style.display = 'none';
+
+            clonedDoc.querySelectorAll('.modal-overlay, .popup-overlay').forEach(el => {
+                el.style.display = 'none';
+            });
+
+            const clonedTextarea = clonedDoc.getElementById('quick-edit-textarea');
+            if (clonedTextarea) {
+                clonedTextarea.value = '';
+                clonedTextarea.textContent = '';
+            }
+
+            const clonedVisualizer = clonedDoc.getElementById('visualizer-content');
+            if (clonedVisualizer) {
+                clonedVisualizer.textContent = '';
+            }
+
+            const clonedStartCounter = clonedDoc.getElementById('start-item-counter');
+            if (clonedStartCounter) {
+                clonedStartCounter.textContent = '0 / ' + parsed.length;
+            }
+
+            // Update GAME_CONFIG inside the inline script while keeping compositeName, displayTitle, and badgeText unchanged
+            const updatedConfig = Object.assign({}, GAME_CONFIG, {
+                rawInput: newRaw,
+                swapColumns: newSwap
+            });
+
+            const inlineScripts = clonedDoc.querySelectorAll('script:not([src])');
+            inlineScripts.forEach(scriptEl => {
+                let code = scriptEl.textContent;
+                if (code.includes('let GAME_CONFIG =')) {
+                    code = code.replace(
+                        /let GAME_CONFIG = \{[\s\S]*?\};/,
+                        'let GAME_CONFIG = ' + JSON.stringify(updatedConfig) + ';'
+                    );
+                    code = code.replace(
+                        /let rawItems = \[[\s\S]*?\];/,
+                        'let rawItems = ' + JSON.stringify(parsed) + ';'
+                    );
+                    code = code.replace(
+                        /let isStandalone = (?:false|true);/,
+                        'let isStandalone = true;'
+                    );
+                    scriptEl.textContent = code;
+                }
+            });
+
+            const finalHTML = '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML;
+            const blob = new Blob([finalHTML], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = GAME_CONFIG.compositeName + '.html';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 100);
+
+            closeQuickEditModal();
+        }
+
         function generateHTML() {
             const rawText = document.getElementById('input-data').value;
-            const itemsData = parseInput(rawText, GAME_CONFIG.swapColumns);
+            const itemsData = parseData(rawText, GAME_CONFIG.swapColumns);
             if (itemsData.length === 0) {
                 alert('Please add valid pairs before exporting.');
                 return;
@@ -1350,6 +1581,8 @@
                 gameClone.outerHTML + '\n' +
                 resultsClone.outerHTML + '\n' +
                 document.getElementById('popup-overlay').outerHTML + '\n' +
+                document.getElementById('visualizer-modal').outerHTML + '\n' +
+                document.getElementById('quick-edit-modal').outerHTML + '\n' +
                 '<script>\n' + currentScript + '\n<\/script>\n</body>\n</html>';
 
             const blob = new Blob([standaloneHTML], { type: 'text/html;charset=utf-8' });

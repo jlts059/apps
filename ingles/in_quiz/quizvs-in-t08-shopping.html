@@ -2,7 +2,7 @@
 <html lang="es"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>shopping</title>
+    <title>Shopping (efB2.1)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
     <style>
@@ -10,15 +10,15 @@
             --primary: #1e293b;
             --accent: #f39c12;
             --btn-go: #16a34a;
-            --btn-shuffle: #7c3aed;
+            --btn-shuffle: #6d28d9;
             --btn-stop: #dc2626;
             --btn-pass: #d97706;
             --btn-next: #2563eb;
             --bg: #f8fafc;
             --card-bg: #ffffff;
             --text: #1e293b;
-            --color-naranja-claro: #ffb067;
-            --color-morado: #7c3aed;
+            --color-ab-combo: #0284c7;
+            --color-morado: #6d28d9;
             --color-oscuro: #2c3e50;
             --color-ninguno: #e2e8f0;
         }
@@ -273,6 +273,7 @@
         .btn-stop { background-color: var(--btn-stop); }
         .btn-pass { background-color: var(--btn-pass); }
         .btn-next { background-color: var(--btn-next); }
+        .btn-restart-muted { background-color: #64748b; }
 
         /* Preview Wrapper below setup */
         #preview-section {
@@ -303,7 +304,7 @@
             width: 100%;
             max-width: 860px;
             min-height: 440px;
-            padding: 24px 20px 32px 20px;
+            padding: 24px 20px 36px 20px;
             position: relative;
             display: none;
             flex-direction: column;
@@ -359,7 +360,6 @@
             font-weight: 600;
             color: #5C6470;
             letter-spacing: 0.05em;
-            text-transform: uppercase;
             line-height: 1;
             user-select: none;
             display: inline-flex;
@@ -451,7 +451,7 @@
             justify-content: center;
             gap: 12px;
             width: 100%;
-            max-width: 320px;
+            max-width: 340px;
             margin: 0 auto;
         }
 
@@ -461,12 +461,20 @@
             padding: 15px 30px;
         }
 
+        .welcome-options-row {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            width: 100%;
+        }
+
         .welcome-checkbox-group { 
             display: inline-flex; 
             align-items: center; 
             justify-content: center;
             gap: 8px; 
-            margin-top: 10px;
             background: #f1f5f9;
             border: 1px solid #e2e8f0;
             padding: 9px 18px;
@@ -477,7 +485,39 @@
         .welcome-checkbox-group input[type="checkbox"] { width: 17px; height: 17px; cursor: pointer; }
         .welcome-checkbox-group label { cursor: pointer; user-select: none; font-weight: 700; color: var(--primary); font-size: 0.88rem; }
 
-        /* Modals: QR Lightbox & Info Modal */
+        .duration-select-group {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            padding: 7px 16px;
+            border-radius: 30px;
+        }
+        .duration-select-group label {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.86rem;
+            cursor: pointer;
+        }
+        .duration-select-group select {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 4px 10px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #1e293b;
+            cursor: pointer;
+            outline: none;
+        }
+        .duration-select-group select:focus {
+            border-color: #3b82f6;
+        }
+
+        /* Modals: QR Lightbox, Info Modal, Edit Modal, Content Visualizer Modal */
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -552,6 +592,71 @@
         }
         .info-modal-card li { margin-bottom: 6px; }
 
+        .edit-modal-card {
+            background: white;
+            padding: 26px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35);
+            max-width: 620px;
+            width: 100%;
+            text-align: left;
+        }
+        .edit-modal-card h3 {
+            margin: 0 0 12px 0;
+            font-size: 1.2rem;
+            color: #1e293b;
+        }
+        .edit-modal-card textarea {
+            height: 220px;
+            margin-bottom: 12px;
+        }
+        .edit-modal-swap-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #334155;
+        }
+        .edit-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .visualizer-table-wrap {
+            max-height: 340px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        .visualizer-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            text-align: left;
+        }
+        .visualizer-table th {
+            background: #f1f5f9;
+            color: #334155;
+            font-weight: 700;
+            padding: 9px 12px;
+            border-bottom: 1px solid #cbd5e1;
+            position: sticky;
+            top: 0;
+        }
+        .visualizer-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #1e293b;
+            word-break: break-word;
+        }
+        .visualizer-table tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+
         /* Active Gameplay Area */
         #quiz-area {
             display: none;
@@ -610,14 +715,14 @@
         }
 
         .green-answer-button {
-            background-color: #16a34a;
-            color: white;
+            background-color: #f0fdf4;
+            border: 2.5px solid #10b981;
+            color: #10b981;
             font-weight: 700;
-            font-size: 1.35rem;
-            padding: 15px 32px;
-            border-radius: 14px;
-            border: none;
-            box-shadow: 0 8px 18px rgba(22, 163, 74, 0.25);
+            font-size: 1.65rem;
+            padding: 15px 36px;
+            border-radius: 18px;
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.14);
             text-align: center;
             word-break: break-word;
             max-width: 92%;
@@ -669,29 +774,43 @@
             padding-top: 10px;
         }
 
+        #score-buttons-area {
+            width: 100%;
+        }
+
         .score-box {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 155px));
             justify-content: center;
-            align-items: center;
-            gap: 8px;
+            align-items: stretch;
+            gap: 10px;
             margin-top: 16px;
             width: 100%;
-            flex-wrap: wrap;
+        }
+
+        .score-box.three-players {
+            grid-template-columns: repeat(4, minmax(0, 135px));
+        }
+
+        @media (max-width: 520px) {
+            .score-box.three-players {
+                grid-template-columns: repeat(2, minmax(0, 155px));
+            }
         }
         
         .btn-score {
-            flex: 1;
-            min-width: 92px;
-            max-width: 150px;
-            padding: 12px 8px;
+            width: 100%;
+            height: 46px;
+            padding: 0 10px;
             font-size: 0.95rem;
+            line-height: 1;
             border-radius: 12px;
             border: none;
             color: white;
             font-weight: 700;
             cursor: pointer;
             transition: transform 0.18s, box-shadow 0.18s;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             white-space: nowrap;
@@ -715,14 +834,21 @@
 
         .btn-purple { background-color: var(--color-morado); color: white; }
         .btn-dark { background-color: var(--color-oscuro); color: white; }
-        .btn-orange-light { background-color: var(--color-naranja-claro); color: white; }
-        .btn-gray-light { background-color: var(--color-ninguno); color: #1e293b; font-size: 1.1rem; padding: 12px 16px; }
+        .btn-ab-combo { background-color: var(--color-ab-combo); color: white; }
+        .btn-gray-light { background-color: var(--color-ninguno); color: #1e293b; font-size: 1rem; }
 
-        /* Password-Protected Backup Button */
-        .secret-backup-btn {
+        /* Discreet Bottom-Right Utility Bar (Visualizer, Edit Clone, Backup) */
+        .bottom-right-tools {
             position: absolute;
-            bottom: -4px;
+            bottom: 4px;
             right: 8px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            z-index: 60;
+        }
+
+        .secret-tool-btn {
             background: transparent;
             border: none;
             color: #cbd5e1;
@@ -730,10 +856,9 @@
             padding: 6px;
             cursor: pointer;
             transition: color 0.2s;
-            z-index: 60;
             line-height: 1;
         }
-        .secret-backup-btn:hover {
+        .secret-tool-btn:hover {
             color: #475569;
         }
 
@@ -746,7 +871,7 @@
             .custom-dd { flex: 1; }
             .game-main-title { font-size: 1.65rem; }
             .question-text { font-size: 1.35rem; }
-            .green-answer-button { font-size: 1.1rem; padding: 12px 20px; }
+            .green-answer-button { font-size: 1.35rem; padding: 12px 22px; }
             .top-left-hud { font-size: 0.8rem; padding: 0 8px; gap: 6px; }
             .game-type-pill { padding: 5px 10px; font-size: 0.68rem; }
         }
@@ -775,25 +900,39 @@
 
         <!-- Top-Right Pill Badge + Info Button + Compact QR Widget -->
         <div class="top-right-widgets" id="top-right-widgets">
-            <span id="game-type-badge" class="game-type-pill">⚔️QUIZVS</span>
+            <span id="game-type-badge" class="game-type-pill">⚔️QuizVS</span>
             <button type="button" class="info-btn" title="Instrucciones" onclick="openInfoModal()">ℹ️</button>
             <div class="qr-mini-box" title="Ampliar código QR" onclick="openZoomQR()">
-                <img id="quizQrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&amp;data=https%3A%2F%2Fquizvs.app%2Fquizvs-in-t08-shopping.html" alt="QR Code">
+                <img id="quizQrImg" src="" alt="QR Code">
             </div>
         </div>
 
         <!-- Start Screen (Title visible ONLY here) -->
         <div id="start-container" style="text-align: center; width: 100%; max-width: 600px; margin: 0px auto; display: block;">
-            <h1 id="final-title-display" class="game-main-title">shopping</h1>
-            <div id="start-item-counter" class="start-item-counter">0 / 40</div>
+            <h1 id="final-title-display" class="game-main-title">QUIZ</h1>
+            <div id="start-item-counter" class="start-item-counter">0 / 0</div>
             
             <div class="start-buttons-stack">
                 <button type="button" class="btn btn-go" onclick="realStart(false)">GO</button>
                 <button type="button" class="btn btn-shuffle" onclick="realStart(true)">SHUFFLE</button>
                 
-                <div class="welcome-checkbox-group">
-                    <input type="checkbox" id="has-player-c-input">
-                    <label for="has-player-c-input">Añadir el Jugador "C"</label>
+                <div class="welcome-options-row">
+                    <div class="welcome-checkbox-group">
+                        <input type="checkbox" id="has-player-c-input">
+                        <label for="has-player-c-input">Añadir Jugador C</label>
+                    </div>
+
+                    <div class="duration-select-group">
+                        <label for="bar-duration-select">Segundos</label>
+                        <select id="bar-duration-select">
+                            <option value="6" selected="">6</option>
+                            <option value="5">5</option>
+                            <option value="4">4</option>
+                            <option value="3">3</option>
+                            <option value="2">2</option>
+                            <option value="1">1</option>
+                        </select>
+                    </div>
                 </div>
             </div>
         </div>
@@ -804,14 +943,19 @@
             <div id="card-target"></div>
             <div class="controls">
                 <button type="button" id="main-action-btn" class="btn btn-stop" onclick="togglePause()">STOP &amp; SCORE</button>
+                <button type="button" id="restart-btn" class="btn btn-restart-muted" onclick="resetToStartScreen()">RESTART</button>
             </div>
         </div>
 
-        <!-- Discreet Password-Protected Backup Button -->
-        <button type="button" class="secret-backup-btn" title="Backup" onclick="triggerSecretBackup()">📝</button>
+        <!-- Discreet Bottom-Right Tools: Content Visualizer (👁️), Edit & Save Copy (✏️), Backup (📝) -->
+        <div class="bottom-right-tools">
+            <button type="button" class="secret-tool-btn text-slate-300 hover:text-slate-600 text-xs transition p-1.5" title="Visualizar contenido" onclick="triggerContentVisualizer()">👁️</button>
+            <button type="button" class="secret-tool-btn" title="Editar y guardar copia" onclick="triggerEditModal()">✏️</button>
+            <button type="button" class="secret-tool-btn" title="Backup" onclick="triggerSecretBackup()">📝</button>
+        </div>
     </div><div id="qr-lightbox-overlay" class="modal-overlay" onclick="closeZoomQR(event)">
         <div class="qr-lightbox-card" onclick="event.stopPropagation()">
-            <img id="quizQrImgZoom" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&amp;data=https%3A%2F%2Fquizvs.app%2Fquizvs-in-t08-shopping.html" alt="QR Code Ampliado" crossorigin="anonymous">
+            <img id="quizQrImgZoom" src="" alt="QR Code Ampliado" crossorigin="anonymous">
             <button type="button" class="btn-qr-download" title="Descargar QR" onclick="downloadQRImage()">📥</button>
         </div>
     </div>
@@ -822,9 +966,9 @@
             <h3>ℹ️ Cómo jugar a Quiz VS</h3>
             <ul>
                 <li>Pulsa <strong>GO</strong> para iniciar en orden original o <strong>SHUFFLE</strong> para mezclar las preguntas.</li>
-                <li>Cada pregunta muestra una barra de tiempo de <strong>6 segundos</strong> antes de revelar la respuesta correcta.</li>
+                <li>Cada pregunta muestra una barra de tiempo (<strong>6 segundos</strong> por defecto, configurable en el inicio) antes de revelar la respuesta correcta.</li>
                 <li>Asigna los puntos al equipo ganador (<strong>A</strong>, <strong>B</strong>, <strong>C</strong> o combinaciones) o pulsa <strong>❌</strong> si nadie acertó.</li>
-                <li>Usa <strong>STOP &amp; SCORE</strong> en cualquier momento para pausar el cronómetro y consultar el marcador.</li>
+                <li>Usa <strong>STOP &amp; SCORE</strong> en cualquier momento para pausar el cronómetro y consultar el marcador, o <strong>RESTART</strong> para volver al inicio.</li>
             </ul>
             <div style="text-align: center;">
                 <button type="button" class="btn btn-next" style="padding: 9px 22px; font-size: 0.85rem;" onclick="closeInfoModal()">Cerrar</button>
@@ -832,9 +976,36 @@
         </div>
     </div>
 
+    <!-- Edit & Save a Copy Modal -->
+    <div id="edit-modal-overlay" class="modal-overlay" onclick="closeEditModal(event)">
+        <div class="edit-modal-card" onclick="event.stopPropagation()">
+            <h3>✏️ Editar y guardar copia</h3>
+            <textarea id="edit-raw-textarea" placeholder="Pregunta	Respuesta"></textarea>
+            <div class="edit-modal-swap-row">
+                <input type="checkbox" id="edit-swap-checkbox">
+                <label for="edit-swap-checkbox" style="cursor:pointer;">Intercambiar columnas (Swap Columns)</label>
+            </div>
+            <div class="edit-modal-actions">
+                <button type="button" class="btn btn-restart-muted" style="padding: 10px 20px; font-size: 0.85rem;" onclick="closeEditModal()">Cancel</button>
+                <button type="button" class="btn btn-go" style="padding: 10px 20px; font-size: 0.85rem;" onclick="saveEditedClone()">Save Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Visualizer Modal -->
+    <div id="visualizer-modal-overlay" class="modal-overlay" onclick="closeVisualizerModal(event)">
+        <div class="edit-modal-card" onclick="event.stopPropagation()">
+            <h3>👁️ Contenido del Juego (<span id="visualizer-count">0</span>)</h3>
+            <div id="visualizer-body" class="visualizer-table-wrap"></div>
+            <div style="text-align: center;">
+                <button type="button" class="btn btn-next" style="padding: 9px 22px; font-size: 0.85rem;" onclick="closeVisualizerModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         /* Persistent Config for Exported Standalone Game */
-        const GAME_CONFIG = {"rawInput":"panadería \tbaker’s \nno tener algo en la tienda / no nos queda\tbe out of \ncarnicería \tbutcher’s \ncadena \tchain store \ncerrar \tclose down \ntienda de bricolaje \tDIY store  \ninmobiliaria \testate agent’s  \npescadería \tfishmonger’s \nverdulería \tgreengrocer’s  \npeluquería \thairdresser’s \njoyería \tjeweller’s \nlavandería \tlaunderette  \nbuscar\tlook for \nechar un vistazo (l_ a_) \tlook around  \nquiosco \tnewsagent’s  \nagotarse \tsell out  \npapelería \tstationer’s \nagencia de viajes \ttravel agent’s  \nprobarse (ropa) \ttry on \nprobar (un producto o aparato)\ttry out\ncomparar precios (s_ a_)\tshop around\nojear / mirar sin compromiso\tbrowse\nser entregado / entregarse\tbe delivered\nobtener un reembolso\tget a refund\ncambiar (un artículo) (e_)\texchange\nhacer un pedido\tplace an order\nhacer cola\tqueue\nhacer / estar en la cola (s_)\tstand in line\ndevolver (por correo) (s_)\tsend back\ndevolver (r_)\treturn\ngastos de entrega (d_)\tdelivery fee\ngastos de envío (s_)\tshipping\natención al cliente\tcustomer service\nreseñas / opiniones\treviews\nque lleva mucho tiempo\ttime-consuming\nagotado\tout of stock\npráctico / conveniente\tconvenient\nfiable\treliable\ndefectuoso\tfaulty\ndañado\tdamaged","compositeName":"quizvs-in-t08-shopping","swapColumns":false,"titleText":"shopping","badgeText":"⚔️QUIZVS"};
+        const GAME_CONFIG = {"rawInput":"panadería \tbaker’s \nno tener algo en la tienda / no nos queda\tbe out of \ncarnicería \tbutcher’s \ncadena \tchain store \ncerrar \tclose down \ntienda de bricolaje \tDIY store  \ninmobiliaria \testate agent’s  \npescadería \tfishmonger’s \nverdulería \tgreengrocer’s  \npeluquería \thairdresser’s \njoyería \tjeweller’s \nlavandería \tlaunderette  \nbuscar (l_ f_)\tlook for \nechar un vistazo (l_ a_) \tlook around  \nquiosco \tnewsagent’s  \nagotarse (s_ o_)\tsell out  \npapelería \tstationer’s \nagencia de viajes \ttravel agent’s  \nprobarse (ropa) \ttry on \nprobar (un producto o aparato)\ttry out\ncomparar precios (s_ a_)\tshop around\nmirar cosas (en una tienda) (b_)\tbrowse\nser entregado / entregarse\tbe delivered\nobtener un reembolso\tget a refund\ncambiar (un artículo) (e_)\texchange\nhacer un pedido\tplace an order\nhacer cola\tqueue\nhacer / estar en la cola (s_)\tstand in line\ndevolver (por correo) (s_)\tsend back\ndevolver (r_)\treturn\ngastos de entrega (d_)\tdelivery fee\ngastos de envío (s_)\tshipping\natención al cliente\tcustomer service\nreseñas / opiniones\treviews\nque lleva mucho tiempo\ttime-consuming\nestar agotado\tbe out of stock\npráctico / conveniente\tconvenient\nfiable\treliable\ndefectuoso\tfaulty\ndañado (d_)\tdamaged\nganga\tbargain","compositeName":"quizvs-in-t08-shopping_efb21","swapColumns":false,"titleText":"Shopping (efB2.1)","badgeText":"⚔️QuizVS"};
 
         let dd1Value = "al";
         let dd2Value = "";
@@ -848,6 +1019,7 @@
         let isPaused = false;
         let t1 = null;
         let countdownTimers = [];
+        let barDurationSeconds = 6;
         
         let scoreA = 0;
         let scoreB = 0;
@@ -868,7 +1040,7 @@
         function handleBadgeChange() {
             const badgeInput = document.getElementById('badge-input');
             const badgePill = document.getElementById('game-type-badge');
-            const val = (badgeInput && badgeInput.value.trim()) ? badgeInput.value.trim().toUpperCase() : "MATCH";
+            const val = (badgeInput && badgeInput.value.trim()) ? badgeInput.value.trim() : "⚔️QuizVS";
             GAME_CONFIG.badgeText = val;
             if (badgePill) badgePill.textContent = val;
         }
@@ -1012,7 +1184,7 @@
                 document.getElementById('top-left-hud').style.display = 'none';
 
                 const badgePill = document.getElementById('game-type-badge');
-                if (badgePill) badgePill.textContent = (GAME_CONFIG.badgeText || "MATCH").toUpperCase();
+                if (badgePill) badgePill.textContent = GAME_CONFIG.badgeText || "⚔️QuizVS";
 
                 const formattedTitleHtml = formatTitleWithGrayParens(GAME_CONFIG.titleText || "QUIZ");
                 document.getElementById('final-title-display').innerHTML = formattedTitleHtml;
@@ -1240,7 +1412,7 @@
 
             const rawTitle = document.getElementById('quiz-title-input').value.trim() || "QUIZ";
             const badgeInputEl = document.getElementById('badge-input');
-            const badgeVal = (badgeInputEl && badgeInputEl.value.trim()) ? badgeInputEl.value.trim().toUpperCase() : "MATCH";
+            const badgeVal = (badgeInputEl && badgeInputEl.value.trim()) ? badgeInputEl.value.trim() : "⚔️QuizVS";
 
             GAME_CONFIG.rawInput = raw;
             GAME_CONFIG.compositeName = buildCompositeName();
@@ -1335,6 +1507,157 @@
             setTimeout(() => URL.revokeObjectURL(url), 500);
         }
 
+        /* Password-Protected Content Visualizer ("468") */
+        function triggerContentVisualizer() {
+            const code = window.prompt("Passcode:");
+            if (code !== "468") return;
+
+            const activeRaw = GAME_CONFIG.rawInput || (document.getElementById('data-input') ? document.getElementById('data-input').value : "");
+            const activeSwap = GAME_CONFIG.rawInput ? !!GAME_CONFIG.swapColumns : swapColumns;
+            const items = parseData(activeRaw, activeSwap);
+
+            document.getElementById('visualizer-count').innerText = items.length;
+            const bodyEl = document.getElementById('visualizer-body');
+
+            if (items.length === 0) {
+                bodyEl.innerHTML = `<div style="padding:16px; color:#64748b; text-align:center;">No hay datos cargados.</div>`;
+            } else {
+                let rowsHtml = items.map((item, idx) => {
+                    const optsText = (item.options && item.options.length > 0)
+                        ? `<div style="font-size:0.78rem; color:#64748b; margin-top:2px;">Opciones: ${item.options.map(escapeHtml).join(' · ')}</div>`
+                        : '';
+                    return `<tr>
+                        <td style="width:42px; color:#64748b; font-weight:700;">${idx + 1}</td>
+                        <td>${escapeHtml(item.q)}${optsText}</td>
+                        <td style="font-weight:700; color:#10b981;">${escapeHtml(item.correctText)}</td>
+                    </tr>`;
+                }).join('');
+
+                bodyEl.innerHTML = `
+                    <table class="visualizer-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Pregunta</th>
+                                <th>Respuesta</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>`;
+            }
+
+            document.getElementById('visualizer-modal-overlay').style.display = 'flex';
+        }
+
+        function closeVisualizerModal() {
+            document.getElementById('visualizer-modal-overlay').style.display = 'none';
+        }
+
+        /* Password-Protected Edit & Save a Copy ("468") */
+        function triggerEditModal() {
+            const code = window.prompt("Passcode:");
+            if (code !== "468") return;
+
+            const textarea = document.getElementById('edit-raw-textarea');
+            const checkbox = document.getElementById('edit-swap-checkbox');
+            textarea.value = GAME_CONFIG.rawInput || (document.getElementById('data-input') ? document.getElementById('data-input').value : "");
+            checkbox.checked = !!GAME_CONFIG.swapColumns;
+
+            document.getElementById('edit-modal-overlay').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal-overlay').style.display = 'none';
+        }
+
+        function saveEditedClone() {
+            const newRaw = document.getElementById('edit-raw-textarea').value;
+            const newSwap = document.getElementById('edit-swap-checkbox').checked;
+            const validated = parseData(newRaw, newSwap);
+
+            if (validated.length === 0) {
+                return alert("Introduce filas válidas antes de guardar la copia.");
+            }
+
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(document.documentElement.outerHTML, 'text/html');
+
+            // Ensure clean standalone start screen state in cloned DOM
+            const setupNode = doc.querySelector('#setup');
+            if (setupNode) setupNode.remove();
+
+            const previewNode = doc.querySelector('#preview-section');
+            if (previewNode) previewNode.remove();
+
+            const exportedShell = doc.querySelector('#game-shell');
+            const qrOverlay = doc.querySelector('#qr-lightbox-overlay');
+            if (exportedShell && qrOverlay && qrOverlay.parentNode && exportedShell.parentNode !== qrOverlay.parentNode) {
+                qrOverlay.parentNode.insertBefore(exportedShell, qrOverlay);
+            }
+            if (exportedShell) {
+                exportedShell.style.display = 'flex';
+            }
+
+            const startContainer = doc.querySelector('#start-container');
+            if (startContainer) startContainer.style.display = 'block';
+
+            const quizArea = doc.querySelector('#quiz-area');
+            if (quizArea) quizArea.style.display = 'none';
+
+            const hud = doc.querySelector('#top-left-hud');
+            if (hud) hud.style.display = 'none';
+
+            doc.querySelectorAll('.modal-overlay').forEach(m => {
+                m.style.display = 'none';
+            });
+
+            const clonedTextarea = doc.querySelector('#edit-raw-textarea');
+            if (clonedTextarea) {
+                clonedTextarea.value = '';
+                clonedTextarea.textContent = '';
+            }
+
+            const startCounter = doc.querySelector('#start-item-counter');
+            if (startCounter) {
+                startCounter.textContent = `0 / ${validated.length}`;
+            }
+
+            const clonedDurationSelect = doc.querySelector('#bar-duration-select');
+            if (clonedDurationSelect) {
+                clonedDurationSelect.value = '6';
+            }
+
+            const configPayload = JSON.stringify({
+                rawInput: newRaw,
+                compositeName: GAME_CONFIG.compositeName,
+                swapColumns: newSwap,
+                titleText: GAME_CONFIG.titleText,
+                badgeText: GAME_CONFIG.badgeText
+            });
+
+            doc.querySelectorAll('script').forEach(s => {
+                if (s.textContent.includes('const GAME_CONFIG =')) {
+                    s.textContent = s.textContent.replace(
+                        /const GAME_CONFIG = \{[\s\S]*?\};/,
+                        `const GAME_CONFIG = ${configPayload};`
+                    );
+                }
+            });
+
+            const finalHtml = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+            const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${GAME_CONFIG.compositeName}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 500);
+
+            closeEditModal();
+        }
+
         /* Elapsed Timer & HUD */
         function formatTime(totalSecs) {
             const mins = Math.floor(totalSecs / 60);
@@ -1376,6 +1699,8 @@
             }
             
             hasPlayerC = document.getElementById('has-player-c-input').checked;
+            const durationSel = document.getElementById('bar-duration-select');
+            barDurationSeconds = durationSel ? (parseInt(durationSel.value, 10) || 6) : 6;
 
             document.getElementById('start-container').style.display = 'none';
             document.getElementById('quiz-area').style.display = 'block';
@@ -1460,6 +1785,7 @@
                 <div id="card-target"></div>
                 <div class="controls">
                     <button type="button" id="main-action-btn" class="btn btn-stop" onclick="togglePause()">STOP & SCORE</button>
+                    <button type="button" id="restart-btn" class="btn btn-restart-muted" onclick="resetToStartScreen()">RESTART</button>
                 </div>`;
             document.getElementById('start-container').style.display = 'block';
             document.getElementById('start-item-counter').innerText = `0 / ${questions.length}`;
@@ -1472,9 +1798,13 @@
             mainBtn.className = "btn btn-stop";
             
             const bar = document.getElementById('timer-bar');
-            bar.style.transition = 'none'; bar.style.width = '100%';
+            bar.style.transition = 'none';
+            bar.style.width = '100%';
             
-            setTimeout(() => { bar.style.transition = 'width 6s linear'; bar.style.width = '0%'; }, 50);
+            setTimeout(() => {
+                bar.style.transition = `width ${barDurationSeconds}s linear`;
+                bar.style.width = '0%';
+            }, 50);
             
             t1 = setTimeout(() => {
                 const overlay = document.getElementById('mystery-overlay');
@@ -1483,7 +1813,7 @@
                     overlay.style.display = 'flex';
                 }
                 countdownTimers.push(setTimeout(revealAnswer, 1000)); 
-            }, 6000); 
+            }, barDurationSeconds * 1000); 
         }
 
         function revealAnswer() {
@@ -1503,14 +1833,14 @@
             let buttonsHtml = '';
             if (hasPlayerC) {
                 buttonsHtml = `
-                    <div class="score-box">
+                    <div class="score-box three-players">
                         <button type="button" class="btn-score btn-purple" onclick="addScore('A')"><span class="star-container"><span class="star-icon">⭐</span></span>A</button>
                         <button type="button" class="btn-score btn-purple" onclick="addScore('B')"><span class="star-container"><span class="star-icon">⭐</span></span>B</button>
                         <button type="button" class="btn-score btn-purple" onclick="addScore('C')"><span class="star-container"><span class="star-icon">⭐</span></span>C</button>
                         <button type="button" class="btn-score btn-dark" onclick="addScore('AB')"><span class="star-container multiple-stars"><span class="star-icon">⭐</span><span class="star-icon">⭐</span></span>AB</button>
                         <button type="button" class="btn-score btn-dark" onclick="addScore('AC')"><span class="star-container multiple-stars"><span class="star-icon">⭐</span><span class="star-icon">⭐</span></span>AC</button>
                         <button type="button" class="btn-score btn-dark" onclick="addScore('BC')"><span class="star-container multiple-stars"><span class="star-icon">⭐</span><span class="star-icon">⭐</span></span>BC</button>
-                        <button type="button" class="btn-score btn-orange-light" onclick="addScore('ABC')"><span class="star-container multiple-stars"><span class="star-icon">⭐</span><span class="star-icon">⭐</span><span class="star-icon">⭐</span></span>ABC</button>
+                        <button type="button" class="btn-score btn-ab-combo" onclick="addScore('ABC')"><span class="star-container multiple-stars"><span class="star-icon">⭐</span><span class="star-icon">⭐</span><span class="star-icon">⭐</span></span>ABC</button>
                         <button type="button" class="btn-score btn-gray-light" onclick="addScore('NONE')">❌</button>
                     </div>`;
             } else {
@@ -1518,7 +1848,7 @@
                     <div class="score-box">
                         <button type="button" class="btn-score btn-purple" onclick="addScore('A')"><span class="star-container"><span class="star-icon">⭐</span></span>A</button>
                         <button type="button" class="btn-score btn-dark" onclick="addScore('B')"><span class="star-container"><span class="star-icon">⭐</span></span>B</button>
-                        <button type="button" class="btn-score btn-orange-light" onclick="addScore('AB')"><span class="star-container multiple-stars"><span class="star-icon">⭐</span><span class="star-icon">⭐</span></span>A&B</button>
+                        <button type="button" class="btn-score btn-ab-combo" onclick="addScore('AB')"><span class="star-container multiple-stars"><span class="star-icon">⭐</span><span class="star-icon">⭐</span></span>AB</button>
                         <button type="button" class="btn-score btn-gray-light" onclick="addScore('NONE')">❌</button>
                     </div>`;
             }
@@ -1595,7 +1925,7 @@
         function downloadHTML() {
             const rawTitle = document.getElementById('quiz-title-input').value.trim() || "QUIZ";
             const badgeInputEl = document.getElementById('badge-input');
-            const badgeVal = (badgeInputEl && badgeInputEl.value.trim()) ? badgeInputEl.value.trim().toUpperCase() : "MATCH";
+            const badgeVal = (badgeInputEl && badgeInputEl.value.trim()) ? badgeInputEl.value.trim() : "⚔️QuizVS";
             const rawData = document.getElementById('data-input').value;
             const parsed = parseData(rawData, swapColumns);
             if (parsed.length === 0) {
