@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
+<html lang="es"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>👯match - declinaciones dat akk</title>
@@ -821,7 +820,7 @@
             <div id="start-title-display" class="standalone-title home-title">declinaciones dat akk</div>
         </div>
 
-        <div id="start-item-counter" class="start-counter-box">0 / 29</div>
+        <div id="start-item-counter" class="start-counter-box">0 / 35</div>
 
         <div class="btn-group" style="margin-top: 6px;">
             <button type="button" id="btn-go" onclick="startGame(false)">GO</button>
@@ -852,7 +851,7 @@
         </div>
     </div>
 <div id="screen-game" class="screen">
-        <div id="top-left-hud" class="game-top-bar">
+        <div id="top-left-hud" class="game-top-bar" style="display: none;">
             <div class="top-left-inline">
                 <div id="counter">1 / 29</div>
                 <div id="timer">02:42</div>
@@ -866,7 +865,7 @@
             </div>
         </div>
 
-        <div id="quiz-area" style="display: flex; flex-direction: column; gap: 14px;">
+        <div id="quiz-area" style="display: none; flex-direction: column; gap: 14px;">
             <div id="clue-container">Wir kaufen ___ Jacke.</div>
 
             <div class="options-wrapper" id="options-wrapper">
@@ -894,7 +893,7 @@
 <div id="popup-overlay" class="popup-overlay" onclick="closePopup()" style="display: none;">
         <div class="popup-content" id="popup-content" onclick="event.stopPropagation()"><canvas id="qr-lightbox-canvas" height="260" width="260"></canvas><button type="button" class="qr-download-btn">📥</button></div>
     </div>
-<div id="visualizer-modal" class="modal-overlay" onclick="closeVisualizerModal()">
+<div id="visualizer-modal" class="modal-overlay" onclick="closeVisualizerModal()" style="display: none;">
         <div class="modal-box" onclick="event.stopPropagation()">
             <div class="modal-title">Contenido del juego</div>
             <div id="visualizer-content" class="visualizer-list"></div>
@@ -903,7 +902,7 @@
             </div>
         </div>
     </div>
-<div id="quick-edit-modal" class="modal-overlay" onclick="closeQuickEditModal()">
+<div id="quick-edit-modal" class="modal-overlay" onclick="closeQuickEditModal()" style="display: none;">
         <div class="modal-box" onclick="event.stopPropagation()">
             <div class="modal-title">Editar y guardar copia</div>
             <textarea id="quick-edit-textarea" class="modal-textarea" placeholder="Term A, Term B (one per line)"></textarea>
@@ -919,9 +918,9 @@
     </div>
 <script>
 
-        let GAME_CONFIG = {"rawInput":"einen\tIch habe ___ Hund.\ndie\tWir kaufen ___ Jacke.\ndas\tEr sieht ___ Kind im Park.\neinen\tHier gibt es ___ Supermarkt.\nder\tIch helfe ___ Frau mit den Taschen.\ndem\tDer Lehrer gibt ___ Schüler ein Buch.\nkeine\tSie hat ___ Zeit heute. (no tiene tiempo)\nein\tMein Vater kauft ___ Auto.\ndem\tKannst du ___ Mann bitte helfen?\nden\tOma gibt ___ Kindern Schokolade.\ndem\tWir fahren mit ___ Bus zur Schule.\ndie\tDas Geschenk ist für ___ Mutter.\nmeinen\tIch wohne noch bei ___ Eltern.\ndem\tEr kommt gerade aus ___ Haus.\ndem\tNach ___ Unterricht gehen wir essen.\neinem\tSie arbeitet seit ___ Monat hier.\nzum\tIch gehe heute ___ Arzt.\nmeiner\tDas ist das Fahrrad von ___ Schwester.\neinen\tIch kaufe Blumen für ___ Freund.\nder\tWir fahren nach ___ Arbeit nach Hause.\nins\tIch gehe heute Abend ___ Kino.\nim\tWir sind gerade ___ Kino.\nden\tIch stelle die Flasche auf ___ Tisch.\ndem\tDie Flasche steht auf ___ Tisch.\ndas\tEr legt das Buch unter ___ Bett.\ndem\tDas Buch liegt unter ___ Bett.\nans\tWir fahren im Sommer ___ Meer.\ndas\tDer Hund läuft hinter ___ Sofa.\nam\tWir sitzen ___ Tisch.","compositeName":"match-al-g1b-declinaciones_dat_akk","safeTitle":"declinaciones_dat_akk","displayTitle":"declinaciones dat akk","badgeText":"👯match","swapColumns":true,"proModeDefault":false};
+        let GAME_CONFIG = {"rawInput":"einen\tIch habe ___ Hund.\ndie\tWir kaufen ___ Jacke.\ndas\tEr sieht ___ Kind im Park.\neinen\tHier gibt es ___ Supermarkt.\nder\tIch helfe ___ Frau mit den Taschen.\ndem\tDer Lehrer gibt ___ Schüler ein Buch.\nkeine\tSie hat ___ Zeit heute. (no tiene tiempo)\nein\tMein Vater kauft ___ Auto.\ndem\tKannst du ___ Mann bitte helfen?\nden\tOma gibt ___ Kindern Schokolade.\ndem\tWir fahren mit ___ Bus zur Schule.\ndie\tDas Geschenk ist für ___ Mutter.\nmeinen\tIch wohne noch bei ___ Eltern.\ndem\tEr kommt gerade aus ___ Haus.\ndem\tNach ___ Unterricht gehen wir essen.\neinem\tSie arbeitet seit ___ Monat hier.\nzum\tIch gehe heute ___ Arzt.\nmeiner\tDas ist das Fahrrad von ___ Schwester.\neinen\tIch kaufe Blumen für ___ Freund.\nder\tWir fahren nach ___ Arbeit nach Hause.\nins\tIch gehe heute Abend ___ Kino.\nim\tWir sind gerade ___ Kino.\nden\tIch stelle die Flasche auf ___ Tisch.\ndem\tDie Flasche steht auf ___ Tisch.\ndas\tEr legt das Buch unter ___ Bett.\ndem\tDas Buch liegt unter ___ Bett.\nans\tWir fahren im Sommer ___ Meer.\ndas\tDer Hund läuft hinter ___ Sofa.\nam\tWir sitzen ___ Tisch.\nmich\tLiebst du ___ nicht ...🥺?? (ich)\ndich\tDas Geschenk ist für ___. (du)\nmir\tKannst du ___ bitte helfen? (ich)\ndir\tIch gehe heute mit ___ ins Kino. (du)\nsie\tWir besuchen ___ morgen. (Pronomen: meine Oma)\nihr\tIch gebe ___ das Buch. (Pronomen: meine Mutter)","compositeName":"match-al-g1b-declinaciones_dat_akk","safeTitle":"declinaciones_dat_akk","displayTitle":"declinaciones dat akk","badgeText":"👯match","swapColumns":true,"proModeDefault":false};
 
-        let rawItems = [{"a":"Ich habe ___ Hund.","b":"einen","id":0,"status":"pending"},{"a":"Wir kaufen ___ Jacke.","b":"die","id":1,"status":"pending"},{"a":"Er sieht ___ Kind im Park.","b":"das","id":2,"status":"pending"},{"a":"Hier gibt es ___ Supermarkt.","b":"einen","id":3,"status":"pending"},{"a":"Ich helfe ___ Frau mit den Taschen.","b":"der","id":4,"status":"pending"},{"a":"Der Lehrer gibt ___ Schüler ein Buch.","b":"dem","id":5,"status":"pending"},{"a":"Sie hat ___ Zeit heute. (no tiene tiempo)","b":"keine","id":6,"status":"pending"},{"a":"Mein Vater kauft ___ Auto.","b":"ein","id":7,"status":"pending"},{"a":"Kannst du ___ Mann bitte helfen?","b":"dem","id":8,"status":"pending"},{"a":"Oma gibt ___ Kindern Schokolade.","b":"den","id":9,"status":"pending"},{"a":"Wir fahren mit ___ Bus zur Schule.","b":"dem","id":10,"status":"pending"},{"a":"Das Geschenk ist für ___ Mutter.","b":"die","id":11,"status":"pending"},{"a":"Ich wohne noch bei ___ Eltern.","b":"meinen","id":12,"status":"pending"},{"a":"Er kommt gerade aus ___ Haus.","b":"dem","id":13,"status":"pending"},{"a":"Nach ___ Unterricht gehen wir essen.","b":"dem","id":14,"status":"pending"},{"a":"Sie arbeitet seit ___ Monat hier.","b":"einem","id":15,"status":"pending"},{"a":"Ich gehe heute ___ Arzt.","b":"zum","id":16,"status":"pending"},{"a":"Das ist das Fahrrad von ___ Schwester.","b":"meiner","id":17,"status":"pending"},{"a":"Ich kaufe Blumen für ___ Freund.","b":"einen","id":18,"status":"pending"},{"a":"Wir fahren nach ___ Arbeit nach Hause.","b":"der","id":19,"status":"pending"},{"a":"Ich gehe heute Abend ___ Kino.","b":"ins","id":20,"status":"pending"},{"a":"Wir sind gerade ___ Kino.","b":"im","id":21,"status":"pending"},{"a":"Ich stelle die Flasche auf ___ Tisch.","b":"den","id":22,"status":"pending"},{"a":"Die Flasche steht auf ___ Tisch.","b":"dem","id":23,"status":"pending"},{"a":"Er legt das Buch unter ___ Bett.","b":"das","id":24,"status":"pending"},{"a":"Das Buch liegt unter ___ Bett.","b":"dem","id":25,"status":"pending"},{"a":"Wir fahren im Sommer ___ Meer.","b":"ans","id":26,"status":"pending"},{"a":"Der Hund läuft hinter ___ Sofa.","b":"das","id":27,"status":"pending"},{"a":"Wir sitzen ___ Tisch.","b":"am","id":28,"status":"pending"}];
+        let rawItems = [{"a":"Ich habe ___ Hund.","b":"einen","id":0,"status":"pending"},{"a":"Wir kaufen ___ Jacke.","b":"die","id":1,"status":"pending"},{"a":"Er sieht ___ Kind im Park.","b":"das","id":2,"status":"pending"},{"a":"Hier gibt es ___ Supermarkt.","b":"einen","id":3,"status":"pending"},{"a":"Ich helfe ___ Frau mit den Taschen.","b":"der","id":4,"status":"pending"},{"a":"Der Lehrer gibt ___ Schüler ein Buch.","b":"dem","id":5,"status":"pending"},{"a":"Sie hat ___ Zeit heute. (no tiene tiempo)","b":"keine","id":6,"status":"pending"},{"a":"Mein Vater kauft ___ Auto.","b":"ein","id":7,"status":"pending"},{"a":"Kannst du ___ Mann bitte helfen?","b":"dem","id":8,"status":"pending"},{"a":"Oma gibt ___ Kindern Schokolade.","b":"den","id":9,"status":"pending"},{"a":"Wir fahren mit ___ Bus zur Schule.","b":"dem","id":10,"status":"pending"},{"a":"Das Geschenk ist für ___ Mutter.","b":"die","id":11,"status":"pending"},{"a":"Ich wohne noch bei ___ Eltern.","b":"meinen","id":12,"status":"pending"},{"a":"Er kommt gerade aus ___ Haus.","b":"dem","id":13,"status":"pending"},{"a":"Nach ___ Unterricht gehen wir essen.","b":"dem","id":14,"status":"pending"},{"a":"Sie arbeitet seit ___ Monat hier.","b":"einem","id":15,"status":"pending"},{"a":"Ich gehe heute ___ Arzt.","b":"zum","id":16,"status":"pending"},{"a":"Das ist das Fahrrad von ___ Schwester.","b":"meiner","id":17,"status":"pending"},{"a":"Ich kaufe Blumen für ___ Freund.","b":"einen","id":18,"status":"pending"},{"a":"Wir fahren nach ___ Arbeit nach Hause.","b":"der","id":19,"status":"pending"},{"a":"Ich gehe heute Abend ___ Kino.","b":"ins","id":20,"status":"pending"},{"a":"Wir sind gerade ___ Kino.","b":"im","id":21,"status":"pending"},{"a":"Ich stelle die Flasche auf ___ Tisch.","b":"den","id":22,"status":"pending"},{"a":"Die Flasche steht auf ___ Tisch.","b":"dem","id":23,"status":"pending"},{"a":"Er legt das Buch unter ___ Bett.","b":"das","id":24,"status":"pending"},{"a":"Das Buch liegt unter ___ Bett.","b":"dem","id":25,"status":"pending"},{"a":"Wir fahren im Sommer ___ Meer.","b":"ans","id":26,"status":"pending"},{"a":"Der Hund läuft hinter ___ Sofa.","b":"das","id":27,"status":"pending"},{"a":"Wir sitzen ___ Tisch.","b":"am","id":28,"status":"pending"},{"a":"Liebst du ___ nicht ...🥺?? (ich)","b":"mich","id":29,"status":"pending"},{"a":"Das Geschenk ist für ___. (du)","b":"dich","id":30,"status":"pending"},{"a":"Kannst du ___ bitte helfen? (ich)","b":"mir","id":31,"status":"pending"},{"a":"Ich gehe heute mit ___ ins Kino. (du)","b":"dir","id":32,"status":"pending"},{"a":"Wir besuchen ___ morgen. (Pronomen: meine Oma)","b":"sie","id":33,"status":"pending"},{"a":"Ich gebe ___ das Buch. (Pronomen: meine Mutter)","b":"ihr","id":34,"status":"pending"}];
         let activeItems = [];
         let originalTotal = 0;
         let gameQueue = [];
@@ -1812,5 +1811,5 @@
         });
     
 </script>
-</body>
-</html>
+
+</body></html>
