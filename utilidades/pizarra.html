@@ -18,61 +18,75 @@
       height: 100vh;
       height: 100dvh;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       overflow: hidden;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Barra de controles ampliada y cómoda para móvil y escritorio */
+    /* Barra lateral izquierda en una sola columna vertical */
     #toolbar {
       position: fixed;
       top: 0;
+      bottom: 0;
       left: 0;
-      right: 0;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      padding: 14px 16px;
-      background: rgba(245, 245, 245, 0.94);
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      padding: 10px 8px;
+      width: 116px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      background: rgba(245, 245, 245, 0.92);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-      opacity: 0.25; /* Discreta en modo escritura hasta pasar el ratón o tocar */
-      transition: opacity 0.2s ease, background-color 0.2s ease;
+      border-right: 1px solid rgba(0, 0, 0, 0.08);
+      opacity: 0.22;
+      transition: opacity 0.28s ease, background-color 0.2s ease, filter 0.28s ease;
       z-index: 30;
     }
 
-    /* Visible por completo al pasar el cursor, enfocar o cuando el modo dibujo está activo */
-    #toolbar:hover,
-    #toolbar:focus-within,
-    #toolbar.drawing-active {
+    #toolbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Visible por completo al pasar el cursor, tocar o cuando el modo dibujo está activo (salvo que esté atenuada tras seleccionar) */
+    #toolbar:hover:not(.faded),
+    #toolbar.drawing-active:not(.faded) {
       opacity: 1;
     }
 
+    /* Estado atenuado tras pulsar un botón o elegir color */
+    #toolbar.faded {
+      opacity: 0.16;
+      filter: saturate(0.45);
+    }
+
     body.dark-mode #toolbar {
-      background: rgba(30, 30, 30, 0.94);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(30, 30, 30, 0.92);
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     button {
       background: #ffffff;
       border: 1px solid #cccccc;
       border-radius: 10px;
-      padding: 12px 18px;
-      min-height: 48px;
-      font-size: 17px;
+      padding: 8px 6px;
+      min-height: 40px;
+      font-size: 13px;
+      line-height: 1.2;
       cursor: pointer;
       color: #222222;
       font-weight: 600;
-      display: inline-flex;
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      text-align: center;
+      gap: 5px;
+      width: 100%;
       touch-action: manipulation;
       user-select: none;
-      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease, opacity 0.25s ease;
     }
 
     button:hover {
@@ -106,57 +120,57 @@
     }
 
     button:disabled {
-      opacity: 0.4;
+      opacity: 0.35;
       cursor: not-allowed;
       transform: none;
     }
 
-    /* Separador visual en la barra */
+    /* Separador horizontal en la barra lateral */
     .toolbar-divider {
-      width: 2px;
-      height: 32px;
-      background: rgba(0, 0, 0, 0.15);
-      margin: 0 2px;
+      height: 1px;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.14);
+      margin: 2px 0;
+      flex-shrink: 0;
     }
 
     body.dark-mode .toolbar-divider {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.18);
     }
 
-    /* Contenedor de los 3 controles contextuales de dibujo */
+    /* Contenedor de los controles contextuales de dibujo en una sola columna */
     #drawing-controls {
       display: none;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
       animation: fadeIn 0.18s ease-out;
     }
 
     #drawing-controls.visible {
-      display: inline-flex;
+      display: flex;
     }
 
     @keyframes fadeIn {
       from {
         opacity: 0;
-        transform: translateY(-4px);
+        transform: translateX(-4px);
       }
       to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateX(0);
       }
     }
 
-    /* Selector de colores (Negro, Verde, Azul, Rojo) */
+    /* Selector de colores en una sola columna vertical */
     .color-picker-group {
-      display: inline-flex;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       gap: 8px;
       background: rgba(0, 0, 0, 0.05);
-      padding: 6px 12px;
+      padding: 8px 6px;
       border-radius: 10px;
-      min-height: 48px;
       border: 1px solid rgba(0, 0, 0, 0.1);
     }
 
@@ -166,14 +180,14 @@
     }
 
     .color-swatch {
-      width: 34px;
-      height: 34px;
-      min-height: 34px;
+      width: 30px;
+      height: 30px;
+      min-height: 30px;
       padding: 0;
       border-radius: 50%;
       border: 3px solid transparent;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease, opacity 0.25s ease;
     }
 
     .color-swatch:hover {
@@ -181,7 +195,7 @@
     }
 
     .color-swatch.selected {
-      transform: scale(1.16);
+      transform: scale(1.14);
       border-color: #ffffff;
       outline: 2px solid #222222;
     }
@@ -191,12 +205,12 @@
       outline: 2px solid #ffffff;
     }
 
-    /* Área de escritura */
+    /* Área de escritura dejando margen a la izquierda para la barra estrecha */
     #editor {
       flex: 1;
       width: 100%;
       height: 100%;
-      padding: 96px 5vw 40px 5vw;
+      padding: 36px 4vw 40px 138px;
       outline: none;
       overflow-y: auto;
       font-size: 48px;       /* Tamaño inicial grande para proyectar */
@@ -231,11 +245,10 @@
       margin-bottom: 0;
     }
 
-    /* Botón de icono cuadrado y cómodo para controles de dibujo */
+    /* Botón de icono cómodo para controles de dibujo */
     .icon-btn {
-      padding: 12px;
-      min-width: 48px;
-      min-height: 48px;
+      padding: 8px;
+      min-height: 40px;
     }
 
     /* Lienzo de dibujo a mano alzada */
@@ -262,23 +275,29 @@
     /* Adaptación responsiva en pantallas móviles estrechas */
     @media (max-width: 640px) {
       #toolbar {
-        padding: 10px 8px;
+        width: 96px;
+        padding: 8px 6px;
         gap: 6px;
       }
 
       button {
-        padding: 10px 12px;
-        min-height: 44px;
-        font-size: 15px;
-        gap: 6px;
+        padding: 7px 4px;
+        min-height: 36px;
+        font-size: 12px;
       }
 
-      .toolbar-divider {
-        display: none;
+      .icon-btn {
+        min-height: 36px;
+      }
+
+      .color-swatch {
+        width: 26px;
+        height: 26px;
+        min-height: 26px;
       }
 
       #editor {
-        padding-top: 125px;
+        padding: 24px 16px 32px 110px;
       }
     }
   </style>
@@ -289,7 +308,7 @@
     <button onclick="cambiarTamano(-6)" title="Reducir letra">A−</button>
     <button onclick="cambiarTamano(6)" title="Aumentar letra">A+</button>
     <button id="btn-centrar" onclick="toggleCentrar()">Centrar</button>
-    <button id="btn-interlineado" onclick="toggleInterlineado()">Interlineado: 1.15</button>
+    <button id="btn-interlineado" onclick="toggleInterlineado()">Interl.: 1.15</button>
     <button id="btn-parrafo" onclick="toggleParrafo()">Párrafo: No</button>
     <button id="btn-tema" onclick="toggleTema()">Modo Oscuro</button>
 
@@ -297,7 +316,7 @@
 
     <!-- Botón principal de modo dibujo a mano alzada (solo icono, bloquea teclado) -->
     <button id="btn-dibujo" class="icon-btn" onclick="toggleModoDibujo()" title="Dibujar (bloquea teclado)" aria-label="Dibujar">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
         <path d="m15 5 4 4"/>
       </svg>
@@ -305,15 +324,7 @@
 
     <!-- Controles contextuales que aparecen al activar el botón del lápiz -->
     <div id="drawing-controls">
-      <!-- 1. Deshacer último trazo (solo icono) -->
-      <button id="btn-deshacer" class="icon-btn" onclick="deshacerTrazo()" title="Deshacer" aria-label="Deshacer" disabled>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 7v6h6"/>
-          <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
-        </svg>
-      </button>
-
-      <!-- 2. Selector de color: Negro, Verde, Azul, Rojo -->
+      <!-- 1. Selector de color: Negro, Verde, Azul, Rojo -->
       <div class="color-picker-group" role="group" aria-label="Color del lápiz">
         <button class="color-swatch selected" data-color="#111111" style="background-color: #111111;" onclick="seleccionarColor('#111111', this)" title="Negro" aria-label="Negro"></button>
         <button class="color-swatch" data-color="#16a34a" style="background-color: #16a34a;" onclick="seleccionarColor('#16a34a', this)" title="Verde" aria-label="Verde"></button>
@@ -321,9 +332,17 @@
         <button class="color-swatch" data-color="#dc2626" style="background-color: #dc2626;" onclick="seleccionarColor('#dc2626', this)" title="Rojo" aria-label="Rojo"></button>
       </div>
 
-      <!-- 3. Borrador / Volver al lápiz (solo icono) -->
+      <!-- 2. Deshacer último trazo -->
+      <button id="btn-deshacer" class="icon-btn" onclick="deshacerTrazo()" title="Deshacer" aria-label="Deshacer" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 7v6h6"/>
+          <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+        </svg>
+      </button>
+
+      <!-- 3. Borrador / Volver al lápiz -->
       <button id="btn-borrador" class="icon-btn" onclick="toggleBorrador()" title="Borrador" aria-label="Borrador">
-        <svg id="icon-borrador" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg id="icon-borrador" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/>
           <path d="M22 21H7"/>
           <path d="m5 11 9 9"/>
@@ -362,13 +381,29 @@
     let modoBorrador = false;
     let colorActual = '#111111';
     let dibujando = false;
-    let trazos = []; // Historial de trazos para deshacer y redimensionar
+    let trazos = [];
     let trazoActual = null;
+    let temporizadorAtenuar = null;
+
+    // Atenuar la barra tras seleccionar cualquier opción para que los botones queden discretos
+    function atenuarBarra() {
+      clearTimeout(temporizadorAtenuar);
+      temporizadorAtenuar = setTimeout(() => {
+        toolbar.classList.add('faded');
+      }, 280);
+    }
+
+    function restaurarBarra() {
+      clearTimeout(temporizadorAtenuar);
+      toolbar.classList.remove('faded');
+    }
+
+    toolbar.addEventListener('pointerenter', restaurarBarra);
+    toolbar.addEventListener('pointerdown', restaurarBarra);
 
     // Asegurar que al pulsar Enter se creen bloques <p> consistentes
     document.execCommand('defaultParagraphSeparator', false, 'p');
 
-    // Garantizar que los nodos de texto sueltos o saltos <br> se envuelvan en <p> para que el espacio de párrafo funcione siempre
     function normalizarParrafos() {
       let huboCambios = false;
       const hijos = Array.from(editor.childNodes);
@@ -382,7 +417,6 @@
         }
       });
 
-      // Si el editor quedó completamente vacío, mantener un <p><br></p> limpio
       if (editor.children.length === 0 && editor.textContent === '') {
         const p = document.createElement('p');
         p.appendChild(document.createElement('br'));
@@ -393,7 +427,6 @@
     }
 
     editor.addEventListener('input', () => {
-      // Convertir cualquier nodo de texto raíz en <p> manteniendo el cursor
       const sel = window.getSelection();
       if (sel && sel.rangeCount > 0) {
         const range = sel.getRangeAt(0);
@@ -423,6 +456,7 @@
       tamanoActual = Math.max(16, Math.min(250, tamanoActual + delta));
       editor.style.fontSize = tamanoActual + 'px';
       enfocarEditorSiCorresponde();
+      atenuarBarra();
     }
 
     function toggleCentrar() {
@@ -430,14 +464,16 @@
       editor.style.textAlign = centrado ? 'center' : 'left';
       document.getElementById('btn-centrar').classList.toggle('active', centrado);
       enfocarEditorSiCorresponde();
+      atenuarBarra();
     }
 
     function toggleInterlineado() {
       indiceInterlineado = (indiceInterlineado + 1) % opcionesInterlineado.length;
       interlineado = opcionesInterlineado[indiceInterlineado];
       editor.style.lineHeight = interlineado;
-      document.getElementById('btn-interlineado').textContent = 'Interlineado: ' + interlineado;
+      document.getElementById('btn-interlineado').textContent = 'Interl.: ' + interlineado;
       enfocarEditorSiCorresponde();
+      atenuarBarra();
     }
 
     function toggleParrafo() {
@@ -448,6 +484,7 @@
       btn.textContent = 'Párrafo: ' + (espacioParrafo ? 'Sí' : 'No');
       btn.classList.toggle('active', espacioParrafo);
       enfocarEditorSiCorresponde();
+      atenuarBarra();
     }
 
     function toggleTema() {
@@ -460,6 +497,7 @@
       btn.classList.toggle('active', modoOscuro);
       redibujarCanvas();
       enfocarEditorSiCorresponde();
+      atenuarBarra();
     }
 
     // Borrar el texto de ejemplo al hacer clic por primera vez dejando un <p> listo
@@ -509,7 +547,6 @@
       canvas.classList.toggle('interactive', modoDibujo);
 
       if (modoDibujo) {
-        // Bloquear teclado y edición de texto
         editor.blur();
         if (document.activeElement) {
           document.activeElement.blur();
@@ -517,26 +554,25 @@
         editor.setAttribute('contenteditable', 'false');
         editor.classList.add('locked');
       } else {
-        // Restaurar edición de texto (los dibujos permanecen visibles encima)
         editor.setAttribute('contenteditable', 'true');
         editor.classList.remove('locked');
         editor.focus();
       }
+      atenuarBarra();
     }
 
     function seleccionarColor(color, elementoBtn) {
       colorActual = color;
 
-      // Actualizar estado visual de las muestras de color
       document.querySelectorAll('.color-swatch').forEach(btn => {
         btn.classList.remove('selected');
       });
       elementoBtn.classList.add('selected');
 
-      // Si estaba en modo borrador, volver automáticamente al lápiz al elegir un color
       if (modoBorrador) {
         toggleBorrador(false);
       }
+      atenuarBarra();
     }
 
     function toggleBorrador(forzarEstado) {
@@ -564,6 +600,7 @@
           <path d="m5 11 9 9"/>
         `;
       }
+      atenuarBarra();
     }
 
     function actualizarControlesHistorial() {
@@ -577,6 +614,7 @@
       trazos.pop();
       actualizarControlesHistorial();
       redibujarCanvas();
+      atenuarBarra();
     }
 
     function resetearDibujo() {
@@ -587,10 +625,10 @@
       if (modoBorrador) {
         toggleBorrador(false);
       }
+      atenuarBarra();
     }
 
     function obtenerColorVisible(color) {
-      // Si se dibujó en negro y se activa el modo oscuro, adaptarlo para que siga siendo legible
       if (color === '#111111' && modoOscuro) {
         return '#f5f5f5';
       }
@@ -618,7 +656,6 @@
       }
 
       if (trazo.puntos.length === 1) {
-        // Dibujar un punto si solo hubo un toque sin arrastrar
         ctx.beginPath();
         ctx.arc(trazo.puntos[0].x, trazo.puntos[0].y, trazo.grosor / 2, 0, Math.PI * 2);
         ctx.fill();
@@ -649,11 +686,14 @@
       };
     }
 
-    // Eventos Pointer (soportan dedo en móvil, lápiz óptico y ratón de forma unificada)
     canvas.addEventListener('pointerdown', (e) => {
       if (!modoDibujo) return;
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
+
+      // Atenuar al instante si empiezas a dibujar en la pizarra
+      clearTimeout(temporizadorAtenuar);
+      toolbar.classList.add('faded');
 
       dibujando = true;
       const punto = obtenerCoordenadas(e);
@@ -680,7 +720,6 @@
 
       puntos.push(punto);
 
-      // Dibujo incremental fluido del nuevo segmento
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
