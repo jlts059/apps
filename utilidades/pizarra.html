@@ -125,6 +125,18 @@
       transform: none;
     }
 
+    /* Fila doble compacta para los botones de exportación */
+    .export-group {
+      display: flex;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .export-group button {
+      padding: 8px 4px;
+      font-size: 12px;
+    }
+
     /* Separador horizontal en la barra lateral */
     .toolbar-divider {
       height: 1px;
@@ -311,6 +323,11 @@
     <button id="btn-interlineado" onclick="toggleInterlineado()">Interl.: 1.15</button>
     <button id="btn-parrafo" onclick="toggleParrafo()">Párrafo: No</button>
     <button id="btn-tema" onclick="toggleTema()">Modo Oscuro</button>
+
+    <div class="export-group">
+      <button onclick="guardarTXT()" title="Guardar texto como TXT">TXT</button>
+      <button onclick="guardarJPG()" title="Guardar pizarra como imagen JPG">JPG</button>
+    </div>
 
     <div class="toolbar-divider"></div>
 
@@ -514,6 +531,153 @@
       }
       editor.removeEventListener('focus', limpiarPlaceholder);
     });
+
+    /* =========================================================================
+       EXPORTAR A TXT Y JPG
+       ========================================================================= */
+
+    function generarMarcaTiempo() {
+      const ahora = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${ahora.getFullYear()}-${pad(ahora.getMonth() + 1)}-${pad(ahora.getDate())}_${pad(ahora.getHours())}-${pad(ahora.getMinutes())}`;
+    }
+
+    function obtenerTextoLimpio() {
+      const bloques = editor.querySelectorAll('p, div');
+      if (bloques.length > 0) {
+        return Array.from(bloques)
+          .map(b => b.innerText.replace(/\r?\n$/, ''))
+          .join(espacioParrafo ? '\n\n' : '\n');
+      }
+      return editor.innerText;
+    }
+
+    function guardarTXT() {
+      const contenido = obtenerTextoLimpio();
+      const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const enlace = document.createElement('a');
+      enlace.href = url;
+      enlace.download = `pizarra_${generarMarcaTiempo()}.txt`;
+      document.body.appendChild(enlace);
+      enlace.click();
+      document.body.removeChild(enlace);
+      URL.revokeObjectURL(url);
+      enfocarEditorSiCorresponde();
+      atenuarBarra();
+    }
+
+    function dividirLineaPorAncho(contexto, texto, anchoMaximo) {
+      if (texto === '') return [''];
+      const lineas = [];
+      let lineaActual = '';
+
+      // Separar manteniendo espacios para respetar el ajuste de palabra exacto
+      const tokens = texto.split(/(\s+)/);
+
+      for (const token of tokens) {
+        if (token === '') continue;
+        const prueba = lineaActual + token;
+
+        if (contexto.measureText(prueba).width <= anchoMaximo) {
+          lineaActual = prueba;
+        } else {
+          if (lineaActual.trim() !== '') {
+            lineas.push(lineaActual.replace(/\s+$/, ''));
+            lineaActual = token.replace(/^\s+/, '');
+          } else {
+            // Palabra más larga que el ancho disponible: dividir carácter a carácter
+            for (const char of token) {
+              if (contexto.measureText(lineaActual + char).width > anchoMaximo && lineaActual !== '') {
+                lineas.push(lineaActual);
+                lineaActual = char;
+              } else {
+                lineaActual += char;
+              }
+            }
+          }
+        }
+      }
+
+      if (lineaActual !== '' || lineas.length === 0) {
+        lineas.push(lineaActual.replace(/\s+$/, ''));
+      }
+
+      return lineas;
+    }
+
+    function guardarJPG() {
+      const dpr = window.devicePixelRatio || 1;
+      const ancho = window.innerWidth;
+      const alto = window.innerHeight;
+
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = ancho * dpr;
+      exportCanvas.height = alto * dpr;
+      const eCtx = exportCanvas.getContext('2d');
+      eCtx.scale(dpr, dpr);
+
+      // 1. Fondo de la pizarra (blanco o modo oscuro)
+      eCtx.fillStyle = modoOscuro ? '#121212' : '#ffffff';
+      eCtx.fillRect(0, 0, ancho, alto);
+
+      // 2. Renderizar el texto tecleado replicando los estilos actuales del editor
+      const estilos = window.getComputedStyle(editor);
+      const padLeft = parseFloat(estilos.paddingLeft) || 138;
+      const padRight = parseFloat(estilos.paddingRight) || 40;
+      const padTop = parseFloat(estilos.paddingTop) || 36;
+      const fontSize = parseFloat(estilos.fontSize) || tamanoActual;
+      const fontFamily = estilos.fontFamily || 'system-ui, -apple-system, sans-serif';
+      const lineHeightPx = fontSize * interlineado;
+      const espacioExtraParrafo = espacioParrafo ? 20 : 0; // 15pt ≈ 20px
+      const anchoDisponible = Math.max(50, ancho - padLeft - padRight);
+
+      eCtx.save();
+      eCtx.font = `${fontSize}px ${fontFamily}`;
+      eCtx.fillStyle = modoOscuro ? '#f5f5f5' : '#111111';
+      eCtx.textBaseline = 'middle';
+      eCtx.textAlign = centrado ? 'center' : 'left';
+
+      const xTexto = centrado ? padLeft + anchoDisponible / 2 : padLeft;
+      let yActual = padTop - editor.scrollTop + lineHeightPx / 2;
+
+      const textoCompleto = obtenerTextoLimpio();
+      const parrafos = textoCompleto.split(espacioParrafo ? '\n\n' : '\n');
+
+      parrafos.forEach((parrafo, idx) => {
+        const sublineas = parrafo.split('\n');
+        sublineas.forEach(sub => {
+          const lineasEnvueltas = dividirLineaPorAncho(eCtx, sub, anchoDisponible);
+          lineasEnvueltas.forEach(linea => {
+            if (yActual + lineHeightPx >= 0 && yActual - lineHeightPx <= alto) {
+              eCtx.fillText(linea, xTexto, yActual);
+            }
+            yActual += lineHeightPx;
+          });
+        });
+
+        if (idx < parrafos.length - 1) {
+          yActual += espacioExtraParrafo;
+        }
+      });
+
+      eCtx.restore();
+
+      // 3. Superponer la capa de dibujo a mano alzada
+      eCtx.drawImage(canvas, 0, 0, ancho, alto);
+
+      // 4. Descargar como archivo JPG
+      const dataUrl = exportCanvas.toDataURL('image/jpeg', 0.94);
+      const enlace = document.createElement('a');
+      enlace.href = dataUrl;
+      enlace.download = `pizarra_${generarMarcaTiempo()}.jpg`;
+      document.body.appendChild(enlace);
+      enlace.click();
+      document.body.removeChild(enlace);
+
+      enfocarEditorSiCorresponde();
+      atenuarBarra();
+    }
 
     /* =========================================================================
        LÓGICA DE DIBUJO A MANO ALZADA, BORRADOR, DESHACER Y RESET
