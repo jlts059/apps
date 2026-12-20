@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>👯match - almania S01E06 S02E01</title>
+<title>👯match - s02e01_5.7</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <style>
         :root {
@@ -636,6 +636,16 @@
             line-height: 1.2;
         }
 
+        .letter-block-inner {
+            display: inline;
+            white-space: normal;
+        }
+
+        .letter-block b,
+        .letter-block strong {
+            font-weight: 800;
+        }
+
         .size-short {
             flex-basis: calc(33.33% - 8px);
             min-width: 130px;
@@ -856,12 +866,12 @@
             <span class="game-type-badge">👯match</span>
             <div class="info-btn" onclick="showInfo()" title="Instructions">ℹ️</div>
             <div class="qr-widget" onclick="expandQR()" title="Expand QR">
-                <canvas id="qr-canvas-start" height="120" width="120"></canvas>
+                <canvas id="qr-canvas-start"></canvas>
             </div>
         </div>
 
         <div id="start-title-wrapper" style="margin-top: 32px; width: 100%;">
-            <div id="start-title-display" class="standalone-title home-title">almania S01E06 S02E01</div>
+            <div id="start-title-display" class="standalone-title home-title">s02e01_5.7</div>
         </div><img id="cover-image-display" class="cover-image" src="https://d17w4eeuz4ndfn.cloudfront.net/image/images/cms-assets/ardplus-studiohamburg/Almania-studiohamburg-Almania/Almania-studiohamburg-Almania-artwork_vertical-de-DE.jpg" alt="" onerror="this.style.display='none'">
 
         <div id="start-item-counter" class="start-counter-box">0 / 50</div>
@@ -965,9 +975,9 @@
     </div>
 <script>
 
-        let GAME_CONFIG = {"rawInput":"tie!\tunentschieden!\nsoy el favorito de los alumnos / soy la favorita de los alumnos\tich bin der Liebling der Schüler (für Manner & Frauen)\nchorradas, ¡revancha!\tQuatsch, Revanche!\n¡valía la pena intentarlo!\tVersuch war wert!\nmi taza\tmein Becher (mug)\n¡hacía siglos que no oía eso!\t<b>Das habe ich schon ewig nicht mehr gehört!</b>\nen un círculo está la nota\tim Kreis steht die Note\nsigue hablando\tRed weiter...\nexamen de capacitación docente\tLehrerprüfung\nla sexta hora se cancela\tdie sechste Stunde <b>fällt aus</b>\nen pocos segundos sabremos quién es el profesor más guay de esta escuela\t<b>in wenigen Sekunden</b> werden wir wissen, wer <b>an</b> dieser Schule der coolste Lehrer ist\nhe evaluado estrictamente según el rendimiento, pero me lo he vuelto a mirar: si no evalúo la ortografía, entonces es un 5 pelado\tich hab' exakt <b>nach Leistung bewertet</b>, aber ich hab mir das noch mal <b>angesehen</b>, wenn ich <b>Rechtschreibung nicht bewerte</b>, dann ist das 'ne glatte 5\neso estaba en la parte trasera / parte delantera\tdas <b>stand auf der Rückseite / Vorderseite</b>\ntodos súper alto, a voz en cuello\talle superlaut, aus voller Stimme\ntengo un oído entrenado\t(ich hab) <b> ein geschultes Ohr</b> (hört)\nno sea usted modesto\tseien Sie doch nicht <b>bescheiden</b>\ngracias de corazón\tDanke von Herzen\n¿me das un abrazo?\tkannst du mich mal <b>drücken</b>?\n¿pasa algo?\tist da was?\nla mejor inversión de mi vida\tdie beste Investition meines Lebens\nesto te va a gustar, dilara\tdas wird dir schmecken, Dilara\n¡mantener la calma!\tRuhe bewahren!\n¡corred por vuestras vidas!\tRennt um euer Leben!!!!\nahora tendremos que hacernos algo de comer nosotros mismos\twir <b>werden uns</b> jetzt selbst was zum Essen <b>machen müssen</b> (sich etwas machen)\nruidos en la tripa\tRumoren im Bauch\nla pizza estaba templada\tPizza war <b>lauwarm</b>\ntenía tanto miedo por ti\tich hatte so Angst <b>um</b> dich\nesto sí que ha sido emocionante, ¿eh?\tdas war aber jetzt aufregend, was?\ntodo saldrá bien\talles wird gut\nel aullido de los lobos atrae a los lobos\tWolfsgeheul <b>lockt</b> Wölfe <b>an</b>\nlo hemos ahuyentado\twir haben ihn verscheucht\nle he dicho al lobo: hasta aquí, pero ni un paso más\tich hab dem Wolf gesagt: Bis hierhin, <b>aber nicht weiter</b>\n¿por dónde se va? which way is it?\two geht's lang?\nquisquilloso\tkleinlich\n¿qué aspecto tiene stimpel?\twie sieht Stimpel aus??\n¡estos son los momentos que hacen que la vida valga la pena!\tdas sind die Momente, die das Leben lebenswert machen!\nno idea (k_ P_)\tkein Plan!\nlista de pros y contras\tPro-und-Kontra Liste\nvideos porno, tal vez... aunque de eso me veo como mucho de 2 a 5 horas al día\tPornos, vielleicht... wobei, davon schau ich höchstens so 2 bis 5 Stunden am Tag\nhasta aquí, pero ni un paso más\tbis hierhin, aber nicht weiter\n¡ni idea!\tzählt LSD?\nsígame\tfolgen Sie mir\nestás durmiendo? (estructura verbal coloquial)\tbist du am Schlafen? (ugs.)\nse ha <b>aprendido</b> used mi nombre!\tSie haben sich meinen Namen gemerkt\n<b>significa mucho para mí</b> que le guste a usted\tdas bedeutet mir viel, dass Sie mich jetzt mögen\n\t\ndiga usted otra vez qué edad me ha echado\tsagen Sie doch noch mal wie alt sie micht geschätzt haben\nLisa no debería <b>enterarse de</b> eso nuestro\tLisa sollte das mit uns nicht <b>mitbekommen</b>\nquien querría apuntarse?\twer möchte sich eintragen?\nvoy a echarle un vistazo (i_ s_ m_ v_ d_ m_ a_)\tich schau's mir vielleicht doch mal an!\nel que sepa leer obviamente <b>tiene ventaja</b> (i_ V_ s_)\twer lesen kann, <b>ist</b> klar im <b>Vorteil</b>","compositeName":"match-al-almania_s01e06_s02e01","safeTitle":"almania_s01e06_s02e01","displayTitle":"almania S01E06 S02E01","badgeText":"👯match","coverUrl":"https://d17w4eeuz4ndfn.cloudfront.net/image/images/cms-assets/ardplus-studiohamburg/Almania-studiohamburg-Almania/Almania-studiohamburg-Almania-artwork_vertical-de-DE.jpg","swapColumns":false,"proModeDefault":false};
+        let GAME_CONFIG = {"rawInput":"tie!\tunentschieden!\nsoy el favorito de los alumnos / soy la favorita de los alumnos\tich bin der Liebling der Schüler (für Manner & Frauen)\nchorradas, ¡revancha!\tQuatsch, Revanche!\n¡valía la pena intentarlo!\tVersuch war wert!\nmi taza\tmein Becher (mug)\n¡hacía siglos que no oía eso!\t<b>Das habe ich schon ewig nicht mehr gehört!</b>\nen un círculo está la nota\tim Kreis steht die Note\nsigue hablando\tRed weiter...\nexamen de capacitación docente\tLehrerprüfung\nla sexta hora se cancela\tdie sechste Stunde <b>fällt aus</b>\nen pocos segundos sabremos quién es el profesor más guay de esta escuela\t<b>in wenigen Sekunden</b> werden wir wissen, wer <b>an</b> dieser Schule der coolste Lehrer ist\nhe evaluado estrictamente según el rendimiento, pero me lo he vuelto a mirar: si no evalúo la ortografía, entonces es un 5 pelado\tich hab' exakt <b>nach Leistung bewertet</b>, aber ich hab mir das noch mal <b>angesehen</b>, wenn ich <b>Rechtschreibung nicht bewerte</b>, dann ist das 'ne glatte 5\neso estaba en la parte trasera / parte delantera\tdas <b>stand auf der Rückseite / Vorderseite</b>\ntodos súper alto, a voz en cuello\talle superlaut, aus voller Stimme\ntengo un oído entrenado\t(ich hab) <b> ein geschultes Ohr</b> (hört)\nno sea usted modesto\tseien Sie doch nicht <b>bescheiden</b>\ngracias de corazón\tDanke von Herzen\n¿me das un abrazo?\tkannst du mich mal <b>drücken</b>?\n¿pasa algo?\tist da was?\nla mejor inversión de mi vida\tdie beste Investition meines Lebens\nesto te va a gustar, dilara\tdas wird dir schmecken, Dilara\n¡mantener la calma!\tRuhe bewahren!\n¡corred por vuestras vidas!\tRennt um euer Leben!!!!\nahora tendremos que hacernos algo de comer nosotros mismos\twir <b>werden uns</b> jetzt selbst was zum Essen <b>machen müssen</b> (sich etwas machen)\nruidos en la tripa\tRumoren im Bauch\nla pizza estaba templada\tPizza war <b>lauwarm</b>\ntenía tanto miedo por ti\tich hatte so Angst <b>um</b> dich\nesto sí que ha sido emocionante, ¿eh?\tdas war aber jetzt aufregend, was?\ntodo saldrá bien\talles wird gut\nel aullido de los lobos atrae a los lobos\tWolfsgeheul <b>lockt</b> Wölfe <b>an</b>\nlo hemos ahuyentado\twir haben ihn verscheucht\nle he dicho al lobo: hasta aquí, pero ni un paso más\tich hab dem Wolf gesagt: Bis hierhin, <b>aber nicht weiter</b>\n¿por dónde se va? which way is it?\two geht's lang?\nquisquilloso\tkleinlich\n¿qué aspecto tiene stimpel?\twie sieht Stimpel aus??\n¡estos son los momentos que hacen que la vida valga la pena!\tdas sind die Momente, die das Leben lebenswert machen!\nno idea (k_ P_)\tkein Plan!\nlista de pros y contras\tPro-und-Kontra Liste\nvideos porno, tal vez... aunque de eso me veo como mucho de 2 a 5 horas al día\tPornos, vielleicht... wobei, davon schau ich höchstens so 2 bis 5 Stunden am Tag\nhasta aquí, pero ni un paso más\tbis hierhin, aber nicht weiter\n¿el LSD cuenta?\tzählt LSD?\nsígame\tfolgen Sie mir\nestás durmiendo? (estructura verbal coloquial)\tbist du am Schlafen? (ugs.)\nse ha <b>aprendido</b> used mi nombre!\tSie haben sich meinen Namen gemerkt\n<b>significa mucho para mí</b> que le guste a usted\tdas bedeutet mir viel, dass Sie mich jetzt mögen\n\t\ndiga usted otra vez qué edad me ha echado\tsagen Sie doch noch mal wie alt sie micht geschätzt haben\nLisa no debería <b>enterarse de</b> eso nuestro\tLisa sollte das mit uns nicht <b>mitbekommen</b>\nquien querría apuntarse?\twer möchte sich eintragen?\nvoy a echarle un vistazo (i_ s_ m_ v_ d_ m_ a_)\tich schau's mir vielleicht doch mal an!\nel que sepa leer obviamente <b>tiene ventaja</b> (i_ V_ s_)\twer lesen kann, <b>ist</b> klar im <b>Vorteil</b>","compositeName":"match-al-s02e01_57","safeTitle":"s02e01_57","displayTitle":"s02e01_5.7","badgeText":"👯match","coverUrl":"https://d17w4eeuz4ndfn.cloudfront.net/image/images/cms-assets/ardplus-studiohamburg/Almania-studiohamburg-Almania/Almania-studiohamburg-Almania-artwork_vertical-de-DE.jpg","swapColumns":false,"proModeDefault":false};
 
-        let rawItems = [{"a":"tie!","b":"unentschieden!","id":0,"status":"pending"},{"a":"soy el favorito de los alumnos / soy la favorita de los alumnos","b":"ich bin der Liebling der Schüler (für Manner & Frauen)","id":1,"status":"pending"},{"a":"chorradas, ¡revancha!","b":"Quatsch, Revanche!","id":2,"status":"pending"},{"a":"¡valía la pena intentarlo!","b":"Versuch war wert!","id":3,"status":"pending"},{"a":"mi taza","b":"mein Becher (mug)","id":4,"status":"pending"},{"a":"¡hacía siglos que no oía eso!","b":"<b>Das habe ich schon ewig nicht mehr gehört!</b>","id":5,"status":"pending"},{"a":"en un círculo está la nota","b":"im Kreis steht die Note","id":6,"status":"pending"},{"a":"sigue hablando","b":"Red weiter...","id":7,"status":"pending"},{"a":"examen de capacitación docente","b":"Lehrerprüfung","id":8,"status":"pending"},{"a":"la sexta hora se cancela","b":"die sechste Stunde <b>fällt aus</b>","id":9,"status":"pending"},{"a":"en pocos segundos sabremos quién es el profesor más guay de esta escuela","b":"<b>in wenigen Sekunden</b> werden wir wissen, wer <b>an</b> dieser Schule der coolste Lehrer ist","id":10,"status":"pending"},{"a":"he evaluado estrictamente según el rendimiento, pero me lo he vuelto a mirar: si no evalúo la ortografía, entonces es un 5 pelado","b":"ich hab' exakt <b>nach Leistung bewertet</b>, aber ich hab mir das noch mal <b>angesehen</b>, wenn ich <b>Rechtschreibung nicht bewerte</b>, dann ist das 'ne glatte 5","id":11,"status":"pending"},{"a":"eso estaba en la parte trasera / parte delantera","b":"das <b>stand auf der Rückseite / Vorderseite</b>","id":12,"status":"pending"},{"a":"todos súper alto, a voz en cuello","b":"alle superlaut, aus voller Stimme","id":13,"status":"pending"},{"a":"tengo un oído entrenado","b":"(ich hab) <b> ein geschultes Ohr</b> (hört)","id":14,"status":"pending"},{"a":"no sea usted modesto","b":"seien Sie doch nicht <b>bescheiden</b>","id":15,"status":"pending"},{"a":"gracias de corazón","b":"Danke von Herzen","id":16,"status":"pending"},{"a":"¿me das un abrazo?","b":"kannst du mich mal <b>drücken</b>?","id":17,"status":"pending"},{"a":"¿pasa algo?","b":"ist da was?","id":18,"status":"pending"},{"a":"la mejor inversión de mi vida","b":"die beste Investition meines Lebens","id":19,"status":"pending"},{"a":"esto te va a gustar, dilara","b":"das wird dir schmecken, Dilara","id":20,"status":"pending"},{"a":"¡mantener la calma!","b":"Ruhe bewahren!","id":21,"status":"pending"},{"a":"¡corred por vuestras vidas!","b":"Rennt um euer Leben!!!!","id":22,"status":"pending"},{"a":"ahora tendremos que hacernos algo de comer nosotros mismos","b":"wir <b>werden uns</b> jetzt selbst was zum Essen <b>machen müssen</b> (sich etwas machen)","id":23,"status":"pending"},{"a":"ruidos en la tripa","b":"Rumoren im Bauch","id":24,"status":"pending"},{"a":"la pizza estaba templada","b":"Pizza war <b>lauwarm</b>","id":25,"status":"pending"},{"a":"tenía tanto miedo por ti","b":"ich hatte so Angst <b>um</b> dich","id":26,"status":"pending"},{"a":"esto sí que ha sido emocionante, ¿eh?","b":"das war aber jetzt aufregend, was?","id":27,"status":"pending"},{"a":"todo saldrá bien","b":"alles wird gut","id":28,"status":"pending"},{"a":"el aullido de los lobos atrae a los lobos","b":"Wolfsgeheul <b>lockt</b> Wölfe <b>an</b>","id":29,"status":"pending"},{"a":"lo hemos ahuyentado","b":"wir haben ihn verscheucht","id":30,"status":"pending"},{"a":"le he dicho al lobo: hasta aquí, pero ni un paso más","b":"ich hab dem Wolf gesagt: Bis hierhin, <b>aber nicht weiter</b>","id":31,"status":"pending"},{"a":"¿por dónde se va? which way is it?","b":"wo geht's lang?","id":32,"status":"pending"},{"a":"quisquilloso","b":"kleinlich","id":33,"status":"pending"},{"a":"¿qué aspecto tiene stimpel?","b":"wie sieht Stimpel aus??","id":34,"status":"pending"},{"a":"¡estos son los momentos que hacen que la vida valga la pena!","b":"das sind die Momente, die das Leben lebenswert machen!","id":35,"status":"pending"},{"a":"no idea (k_ P_)","b":"kein Plan!","id":36,"status":"pending"},{"a":"lista de pros y contras","b":"Pro-und-Kontra Liste","id":37,"status":"pending"},{"a":"videos porno, tal vez... aunque de eso me veo como mucho de 2 a 5 horas al día","b":"Pornos, vielleicht... wobei, davon schau ich höchstens so 2 bis 5 Stunden am Tag","id":38,"status":"pending"},{"a":"hasta aquí, pero ni un paso más","b":"bis hierhin, aber nicht weiter","id":39,"status":"pending"},{"a":"¡ni idea!","b":"zählt LSD?","id":40,"status":"pending"},{"a":"sígame","b":"folgen Sie mir","id":41,"status":"pending"},{"a":"estás durmiendo? (estructura verbal coloquial)","b":"bist du am Schlafen? (ugs.)","id":42,"status":"pending"},{"a":"se ha <b>aprendido</b> used mi nombre!","b":"Sie haben sich meinen Namen gemerkt","id":43,"status":"pending"},{"a":"<b>significa mucho para mí</b> que le guste a usted","b":"das bedeutet mir viel, dass Sie mich jetzt mögen","id":44,"status":"pending"},{"a":"diga usted otra vez qué edad me ha echado","b":"sagen Sie doch noch mal wie alt sie micht geschätzt haben","id":46,"status":"pending"},{"a":"Lisa no debería <b>enterarse de</b> eso nuestro","b":"Lisa sollte das mit uns nicht <b>mitbekommen</b>","id":47,"status":"pending"},{"a":"quien querría apuntarse?","b":"wer möchte sich eintragen?","id":48,"status":"pending"},{"a":"voy a echarle un vistazo (i_ s_ m_ v_ d_ m_ a_)","b":"ich schau's mir vielleicht doch mal an!","id":49,"status":"pending"},{"a":"el que sepa leer obviamente <b>tiene ventaja</b> (i_ V_ s_)","b":"wer lesen kann, <b>ist</b> klar im <b>Vorteil</b>","id":50,"status":"pending"}];
+        let rawItems = [{"a":"tie!","b":"unentschieden!","id":0,"status":"pending"},{"a":"soy el favorito de los alumnos / soy la favorita de los alumnos","b":"ich bin der Liebling der Schüler (für Manner & Frauen)","id":1,"status":"pending"},{"a":"chorradas, ¡revancha!","b":"Quatsch, Revanche!","id":2,"status":"pending"},{"a":"¡valía la pena intentarlo!","b":"Versuch war wert!","id":3,"status":"pending"},{"a":"mi taza","b":"mein Becher (mug)","id":4,"status":"pending"},{"a":"¡hacía siglos que no oía eso!","b":"<b>Das habe ich schon ewig nicht mehr gehört!</b>","id":5,"status":"pending"},{"a":"en un círculo está la nota","b":"im Kreis steht die Note","id":6,"status":"pending"},{"a":"sigue hablando","b":"Red weiter...","id":7,"status":"pending"},{"a":"examen de capacitación docente","b":"Lehrerprüfung","id":8,"status":"pending"},{"a":"la sexta hora se cancela","b":"die sechste Stunde <b>fällt aus</b>","id":9,"status":"pending"},{"a":"en pocos segundos sabremos quién es el profesor más guay de esta escuela","b":"<b>in wenigen Sekunden</b> werden wir wissen, wer <b>an</b> dieser Schule der coolste Lehrer ist","id":10,"status":"pending"},{"a":"he evaluado estrictamente según el rendimiento, pero me lo he vuelto a mirar: si no evalúo la ortografía, entonces es un 5 pelado","b":"ich hab' exakt <b>nach Leistung bewertet</b>, aber ich hab mir das noch mal <b>angesehen</b>, wenn ich <b>Rechtschreibung nicht bewerte</b>, dann ist das 'ne glatte 5","id":11,"status":"pending"},{"a":"eso estaba en la parte trasera / parte delantera","b":"das <b>stand auf der Rückseite / Vorderseite</b>","id":12,"status":"pending"},{"a":"todos súper alto, a voz en cuello","b":"alle superlaut, aus voller Stimme","id":13,"status":"pending"},{"a":"tengo un oído entrenado","b":"(ich hab) <b> ein geschultes Ohr</b> (hört)","id":14,"status":"pending"},{"a":"no sea usted modesto","b":"seien Sie doch nicht <b>bescheiden</b>","id":15,"status":"pending"},{"a":"gracias de corazón","b":"Danke von Herzen","id":16,"status":"pending"},{"a":"¿me das un abrazo?","b":"kannst du mich mal <b>drücken</b>?","id":17,"status":"pending"},{"a":"¿pasa algo?","b":"ist da was?","id":18,"status":"pending"},{"a":"la mejor inversión de mi vida","b":"die beste Investition meines Lebens","id":19,"status":"pending"},{"a":"esto te va a gustar, dilara","b":"das wird dir schmecken, Dilara","id":20,"status":"pending"},{"a":"¡mantener la calma!","b":"Ruhe bewahren!","id":21,"status":"pending"},{"a":"¡corred por vuestras vidas!","b":"Rennt um euer Leben!!!!","id":22,"status":"pending"},{"a":"ahora tendremos que hacernos algo de comer nosotros mismos","b":"wir <b>werden uns</b> jetzt selbst was zum Essen <b>machen müssen</b> (sich etwas machen)","id":23,"status":"pending"},{"a":"ruidos en la tripa","b":"Rumoren im Bauch","id":24,"status":"pending"},{"a":"la pizza estaba templada","b":"Pizza war <b>lauwarm</b>","id":25,"status":"pending"},{"a":"tenía tanto miedo por ti","b":"ich hatte so Angst <b>um</b> dich","id":26,"status":"pending"},{"a":"esto sí que ha sido emocionante, ¿eh?","b":"das war aber jetzt aufregend, was?","id":27,"status":"pending"},{"a":"todo saldrá bien","b":"alles wird gut","id":28,"status":"pending"},{"a":"el aullido de los lobos atrae a los lobos","b":"Wolfsgeheul <b>lockt</b> Wölfe <b>an</b>","id":29,"status":"pending"},{"a":"lo hemos ahuyentado","b":"wir haben ihn verscheucht","id":30,"status":"pending"},{"a":"le he dicho al lobo: hasta aquí, pero ni un paso más","b":"ich hab dem Wolf gesagt: Bis hierhin, <b>aber nicht weiter</b>","id":31,"status":"pending"},{"a":"¿por dónde se va? which way is it?","b":"wo geht's lang?","id":32,"status":"pending"},{"a":"quisquilloso","b":"kleinlich","id":33,"status":"pending"},{"a":"¿qué aspecto tiene stimpel?","b":"wie sieht Stimpel aus??","id":34,"status":"pending"},{"a":"¡estos son los momentos que hacen que la vida valga la pena!","b":"das sind die Momente, die das Leben lebenswert machen!","id":35,"status":"pending"},{"a":"no idea (k_ P_)","b":"kein Plan!","id":36,"status":"pending"},{"a":"lista de pros y contras","b":"Pro-und-Kontra Liste","id":37,"status":"pending"},{"a":"videos porno, tal vez... aunque de eso me veo como mucho de 2 a 5 horas al día","b":"Pornos, vielleicht... wobei, davon schau ich höchstens so 2 bis 5 Stunden am Tag","id":38,"status":"pending"},{"a":"hasta aquí, pero ni un paso más","b":"bis hierhin, aber nicht weiter","id":39,"status":"pending"},{"a":"¿el LSD cuenta?","b":"zählt LSD?","id":40,"status":"pending"},{"a":"sígame","b":"folgen Sie mir","id":41,"status":"pending"},{"a":"estás durmiendo? (estructura verbal coloquial)","b":"bist du am Schlafen? (ugs.)","id":42,"status":"pending"},{"a":"se ha <b>aprendido</b> used mi nombre!","b":"Sie haben sich meinen Namen gemerkt","id":43,"status":"pending"},{"a":"<b>significa mucho para mí</b> que le guste a usted","b":"das bedeutet mir viel, dass Sie mich jetzt mögen","id":44,"status":"pending"},{"a":"diga usted otra vez qué edad me ha echado","b":"sagen Sie doch noch mal wie alt sie micht geschätzt haben","id":46,"status":"pending"},{"a":"Lisa no debería <b>enterarse de</b> eso nuestro","b":"Lisa sollte das mit uns nicht <b>mitbekommen</b>","id":47,"status":"pending"},{"a":"quien querría apuntarse?","b":"wer möchte sich eintragen?","id":48,"status":"pending"},{"a":"voy a echarle un vistazo (i_ s_ m_ v_ d_ m_ a_)","b":"ich schau's mir vielleicht doch mal an!","id":49,"status":"pending"},{"a":"el que sepa leer obviamente <b>tiene ventaja</b> (i_ V_ s_)","b":"wer lesen kann, <b>ist</b> klar im <b>Vorteil</b>","id":50,"status":"pending"}];
         let activeItems = [];
         let originalTotal = 0;
         let gameQueue = [];
@@ -1417,6 +1427,14 @@
             document.getElementById('screen-start').classList.add('active');
         }
 
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
         function startGame(shuffleMode) {
             proModeActive = document.getElementById('check-pro').checked;
             bambalinaActive = document.getElementById('check-bambalina').checked;
@@ -1437,7 +1455,7 @@
             let chosenRawItems = [...rawItems];
             if (targetCount < chosenRawItems.length) {
                 if (shuffleMode) {
-                    chosenRawItems.sort(() => Math.random() - 0.5);
+                    shuffleArray(chosenRawItems);
                 }
                 chosenRawItems = chosenRawItems.slice(0, targetCount);
             }
@@ -1454,7 +1472,7 @@
 
             gameQueue = [...activeItems];
             if (shuffleMode) {
-                gameQueue.sort(() => Math.random() - 0.5);
+                shuffleArray(gameQueue);
             }
 
             const hud = document.getElementById('top-left-hud');
@@ -1540,9 +1558,12 @@
             document.getElementById('counter').textContent = completedCorrectly + ' / ' + originalTotal;
             document.getElementById('clue-container').innerHTML = currentItem.a;
 
+            const swapStartCols = document.getElementById('check-swap-start').checked;
             let options = [currentItem.b];
-            let pool = activeItems.filter(i => i.id !== currentItem.id && i.status !== 'correct').map(i => i.b);
-            pool.sort(() => Math.random() - 0.5);
+            let pool = rawItems
+                .filter(i => i.id !== currentItem.id)
+                .map(i => swapStartCols ? i.a : i.b);
+            shuffleArray(pool);
 
             for (let i = 0; i < pool.length && options.length < 7; i++) {
                 if (!options.includes(pool[i])) {
@@ -1561,7 +1582,10 @@
             options.forEach(opt => {
                 const block = document.createElement('div');
                 block.className = 'letter-block';
-                block.innerHTML = opt;
+                const innerSpan = document.createElement('span');
+                innerSpan.className = 'letter-block-inner';
+                innerSpan.innerHTML = opt;
+                block.appendChild(innerSpan);
 
                 const plainTextLength = opt.replace(/<[^>]*>/g, '').length;
                 if (plainTextLength < 20) {
@@ -1688,7 +1712,7 @@
             dlBtn.textContent = '📥';
             dlBtn.onclick = () => {
                 const link = document.createElement('a');
-                link.download = 'qr-' + GAME_CONFIG.safeTitle + '.png';
+                link.download = 'qr-' + GAME_CONFIG.compositeName + '.png';
                 link.href = bigCanvas.toDataURL('image/png');
                 link.click();
             };

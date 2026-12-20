@@ -23,7 +23,7 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Barra lateral izquierda en una sola columna vertical */
+    /* Barra lateral izquierda en una sola columna vertical compacta */
     #toolbar {
       position: fixed;
       top: 0;
@@ -32,9 +32,9 @@
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      gap: 7px;
-      padding: 10px 8px;
-      width: 116px;
+      gap: 6px;
+      padding: 8px 6px;
+      width: 76px;
       overflow-y: auto;
       scrollbar-width: none;
       background: rgba(245, 245, 245, 0.92);
@@ -50,13 +50,11 @@
       display: none;
     }
 
-    /* Visible por completo al pasar el cursor, tocar o cuando el modo dibujo está activo (salvo que esté atenuada tras seleccionar) */
     #toolbar:hover:not(.faded),
     #toolbar.drawing-active:not(.faded) {
       opacity: 1;
     }
 
-    /* Estado atenuado tras pulsar un botón o elegir color */
     #toolbar.faded {
       opacity: 0.16;
       filter: saturate(0.45);
@@ -71,10 +69,10 @@
       background: #ffffff;
       border: 1px solid #cccccc;
       border-radius: 10px;
-      padding: 8px 6px;
-      min-height: 40px;
-      font-size: 13px;
-      line-height: 1.2;
+      padding: 7px 4px;
+      min-height: 38px;
+      font-size: 12px;
+      line-height: 1.15;
       cursor: pointer;
       color: #222222;
       font-weight: 600;
@@ -82,7 +80,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 5px;
+      gap: 4px;
       width: 100%;
       touch-action: manipulation;
       user-select: none;
@@ -125,19 +123,6 @@
       transform: none;
     }
 
-    /* Fila doble compacta para los botones de exportación */
-    .export-group {
-      display: flex;
-      gap: 5px;
-      width: 100%;
-    }
-
-    .export-group button {
-      padding: 8px 4px;
-      font-size: 12px;
-    }
-
-    /* Separador horizontal en la barra lateral */
     .toolbar-divider {
       height: 1px;
       width: 100%;
@@ -150,12 +135,11 @@
       background: rgba(255, 255, 255, 0.18);
     }
 
-    /* Contenedor de los controles contextuales de dibujo en una sola columna */
     #drawing-controls {
       display: none;
       flex-direction: column;
       align-items: stretch;
-      gap: 7px;
+      gap: 6px;
       animation: fadeIn 0.18s ease-out;
     }
 
@@ -174,14 +158,13 @@
       }
     }
 
-    /* Selector de colores en una sola columna vertical */
     .color-picker-group {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       background: rgba(0, 0, 0, 0.05);
-      padding: 8px 6px;
+      padding: 7px 4px;
       border-radius: 10px;
       border: 1px solid rgba(0, 0, 0, 0.1);
     }
@@ -192,9 +175,9 @@
     }
 
     .color-swatch {
-      width: 30px;
-      height: 30px;
-      min-height: 30px;
+      width: 28px;
+      height: 28px;
+      min-height: 28px;
       padding: 0;
       border-radius: 50%;
       border: 3px solid transparent;
@@ -217,30 +200,27 @@
       outline: 2px solid #ffffff;
     }
 
-    /* Área de escritura dejando margen a la izquierda para la barra estrecha */
     #editor {
       flex: 1;
       width: 100%;
       height: 100%;
-      padding: 36px 4vw 40px 138px;
+      padding: 36px 4vw 40px 98px;
       outline: none;
       overflow-y: auto;
-      font-size: 48px;       /* Tamaño inicial grande para proyectar */
-      line-height: 1.15;     /* Interlineado inicial */
-      text-align: left;      /* Alineación inicial */
+      font-size: 48px;
+      line-height: 1.15;
+      text-align: left;
       white-space: pre-wrap;
       position: relative;
       z-index: 10;
     }
 
-    /* Bloquear selección y teclado virtual cuando el modo dibujo está activo */
     #editor.locked {
       user-select: none;
       -webkit-user-select: none;
       pointer-events: none;
     }
 
-    /* Espaciado entre párrafos */
     #editor p, #editor div {
       margin-top: 0;
       margin-bottom: 0;
@@ -257,13 +237,11 @@
       margin-bottom: 0;
     }
 
-    /* Botón de icono cómodo para controles de dibujo */
     .icon-btn {
-      padding: 8px;
-      min-height: 40px;
+      padding: 7px;
+      min-height: 38px;
     }
 
-    /* Lienzo de dibujo a mano alzada */
     #draw-canvas {
       position: fixed;
       top: 0;
@@ -271,8 +249,8 @@
       width: 100%;
       height: 100%;
       z-index: 20;
-      pointer-events: none; /* No interfiere al escribir texto */
-      touch-action: none;   /* Evita scroll/zoom al dibujar con el dedo */
+      pointer-events: none;
+      touch-action: none;
     }
 
     #draw-canvas.interactive {
@@ -284,18 +262,65 @@
       cursor: cell;
     }
 
-    /* Adaptación responsiva en pantallas móviles estrechas */
+    /* Pop menu contextual por pulsación larga */
+    #longpress-menu {
+      position: fixed;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 5px;
+      border-radius: 12px;
+      background: rgba(25, 25, 25, 0.94);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 60;
+      transform: translate(-50%, calc(-100% - 14px));
+      animation: popIn 0.14s ease-out;
+    }
+
+    #longpress-menu.visible {
+      display: flex;
+    }
+
+    body.dark-mode #longpress-menu {
+      background: rgba(245, 245, 245, 0.96);
+      color: #111111;
+      border-color: rgba(0, 0, 0, 0.15);
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translate(-50%, calc(-100% - 6px)) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, calc(-100% - 14px)) scale(1);
+      }
+    }
+
+    #longpress-menu button {
+      width: 40px;
+      height: 40px;
+      min-height: 40px;
+      padding: 0;
+      border-radius: 8px;
+    }
+
     @media (max-width: 640px) {
       #toolbar {
-        width: 96px;
-        padding: 8px 6px;
-        gap: 6px;
+        width: 68px;
+        padding: 7px 5px;
+        gap: 5px;
       }
 
       button {
-        padding: 7px 4px;
+        padding: 6px 3px;
         min-height: 36px;
-        font-size: 12px;
+        font-size: 11px;
       }
 
       .icon-btn {
@@ -303,13 +328,13 @@
       }
 
       .color-swatch {
-        width: 26px;
-        height: 26px;
-        min-height: 26px;
+        width: 24px;
+        height: 24px;
+        min-height: 24px;
       }
 
       #editor {
-        padding: 24px 16px 32px 110px;
+        padding: 24px 16px 32px 80px;
       }
     }
   </style>
@@ -319,29 +344,52 @@
   <div id="toolbar">
     <button onclick="cambiarTamano(-6)" title="Reducir letra">A−</button>
     <button onclick="cambiarTamano(6)" title="Aumentar letra">A+</button>
-    <button id="btn-centrar" onclick="toggleCentrar()">Centrar</button>
-    <button id="btn-interlineado" onclick="toggleInterlineado()">Interl.: 1.15</button>
-    <button id="btn-parrafo" onclick="toggleParrafo()">Párrafo: No</button>
-    <button id="btn-tema" onclick="toggleTema()">Modo Oscuro</button>
 
-    <div class="export-group">
-      <button onclick="guardarTXT()" title="Guardar texto como TXT">TXT</button>
-      <button onclick="guardarJPG()" title="Guardar pizarra como imagen JPG">JPG</button>
-    </div>
+    <!-- Centrar: símbolo de párrafo centrado -->
+    <button id="btn-centrar" class="icon-btn" onclick="toggleCentrar()" title="Centrar texto" aria-label="Centrar texto">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="6" y1="12" x2="18" y2="12"/>
+        <line x1="4" y1="18" x2="20" y2="18"/>
+      </svg>
+    </button>
+
+    <!-- Interlineado: solo el número (1.15 por defecto) -->
+    <button id="btn-interlineado" onclick="toggleInterlineado()" title="Cambiar interlineado">1.15</button>
+
+    <!-- Párrafo: calderón tachado / sin tachar -->
+    <button id="btn-parrafo" class="icon-btn" onclick="toggleParrafo()" title="Espacio entre párrafos: No" aria-label="Espacio entre párrafos">
+      <svg id="icon-parrafo" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M13 4v16"/>
+        <path d="M17 4v16"/>
+        <path d="M19 4H9.5a4.5 4.5 0 0 0 0 9H13"/>
+        <line x1="4" y1="20" x2="20" y2="4"/>
+      </svg>
+    </button>
+
+    <!-- Modo oscuro: luna / sol -->
+    <button id="btn-tema" class="icon-btn" onclick="toggleTema()" title="Modo oscuro" aria-label="Modo oscuro">
+      <svg id="icon-tema" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+      </svg>
+    </button>
+
+    <!-- TXT y JPG en una columna -->
+    <button onclick="guardarTXT()" title="Guardar texto como TXT">TXT</button>
+    <button onclick="guardarJPG()" title="Guardar pizarra como imagen JPG">JPG</button>
 
     <div class="toolbar-divider"></div>
 
-    <!-- Botón principal de modo dibujo a mano alzada (solo icono, bloquea teclado) -->
+    <!-- Botón principal de modo dibujo -->
     <button id="btn-dibujo" class="icon-btn" onclick="toggleModoDibujo()" title="Dibujar (bloquea teclado)" aria-label="Dibujar">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
         <path d="m15 5 4 4"/>
       </svg>
     </button>
 
-    <!-- Controles contextuales que aparecen al activar el botón del lápiz -->
+    <!-- Controles contextuales del lápiz -->
     <div id="drawing-controls">
-      <!-- 1. Selector de color: Negro, Verde, Azul, Rojo -->
       <div class="color-picker-group" role="group" aria-label="Color del lápiz">
         <button class="color-swatch selected" data-color="#111111" style="background-color: #111111;" onclick="seleccionarColor('#111111', this)" title="Negro" aria-label="Negro"></button>
         <button class="color-swatch" data-color="#16a34a" style="background-color: #16a34a;" onclick="seleccionarColor('#16a34a', this)" title="Verde" aria-label="Verde"></button>
@@ -349,28 +397,34 @@
         <button class="color-swatch" data-color="#dc2626" style="background-color: #dc2626;" onclick="seleccionarColor('#dc2626', this)" title="Rojo" aria-label="Rojo"></button>
       </div>
 
-      <!-- 2. Deshacer último trazo -->
-      <button id="btn-deshacer" class="icon-btn" onclick="deshacerTrazo()" title="Deshacer" aria-label="Deshacer" disabled>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button id="btn-deshacer" class="icon-btn" onclick="deshacer()" title="Deshacer" aria-label="Deshacer" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 7v6h6"/>
           <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
         </svg>
       </button>
 
-      <!-- 3. Borrador / Volver al lápiz -->
       <button id="btn-borrador" class="icon-btn" onclick="toggleBorrador()" title="Borrador" aria-label="Borrador">
-        <svg id="icon-borrador" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg id="icon-borrador" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/>
           <path d="M22 21H7"/>
           <path d="m5 11 9 9"/>
         </svg>
       </button>
-
-      <!-- 4. Reset: borra todas las anotaciones manuscritas -->
-      <button id="btn-reset-dibujo" onclick="resetearDibujo()" title="Borrar todos los dibujos" disabled>
-        Reset
-      </button>
     </div>
+
+    <!-- Reset disponible tanto en modo texto como en modo dibujo -->
+    <button id="btn-reset" onclick="resetearPizarra()" title="Borrar dibujos y/o texto" disabled>Reset</button>
+  </div>
+
+  <!-- Pop menu contextual por pulsación larga -->
+  <div id="longpress-menu" role="menu" aria-label="Acciones rápidas">
+    <button id="pop-undo" type="button" onclick="deshacerDesdePop()" title="Deshacer" aria-label="Deshacer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 7v6h6"/>
+        <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+      </svg>
+    </button>
   </div>
 
   <!-- Capa de dibujo transparente sobre la pizarra -->
@@ -384,11 +438,13 @@
     const toolbar = document.getElementById('toolbar');
     const canvas = document.getElementById('draw-canvas');
     const ctx = canvas.getContext('2d');
+    const popMenu = document.getElementById('longpress-menu');
+    const popUndoBtn = document.getElementById('pop-undo');
 
     let tamanoActual = 48;
     let centrado = false;
     const opcionesInterlineado = [1, 1.15, 1.5];
-    let indiceInterlineado = 1; // Empieza en 1.15
+    let indiceInterlineado = 1; // 1.15 por defecto
     let interlineado = opcionesInterlineado[indiceInterlineado];
     let espacioParrafo = false;
     let modoOscuro = false;
@@ -402,7 +458,18 @@
     let trazoActual = null;
     let temporizadorAtenuar = null;
 
-    // Atenuar la barra tras seleccionar cualquier opción para que los botones queden discretos
+    // Historial de texto para deshacer múltiple
+    let historialTexto = [];
+    let ultimoSnapshotTexto = null;
+    let placeholderActivo = true;
+    let timerSnapshotTexto = null;
+
+    // Pulsación larga (1 segundo)
+    const LONG_PRESS_MS = 1000;
+    let longPressTimer = null;
+    let longPressOrigin = null;
+    let longPressDisparado = false;
+
     function atenuarBarra() {
       clearTimeout(temporizadorAtenuar);
       temporizadorAtenuar = setTimeout(() => {
@@ -416,21 +483,20 @@
     }
 
     toolbar.addEventListener('pointerenter', restaurarBarra);
-    toolbar.addEventListener('pointerdown', restaurarBarra);
+    toolbar.addEventListener('pointerdown', () => {
+      ocultarPopMenu();
+      restaurarBarra();
+    });
 
-    // Asegurar que al pulsar Enter se creen bloques <p> consistentes
     document.execCommand('defaultParagraphSeparator', false, 'p');
 
     function normalizarParrafos() {
-      let huboCambios = false;
       const hijos = Array.from(editor.childNodes);
-
       hijos.forEach(nodo => {
         if (nodo.nodeType === Node.TEXT_NODE && nodo.textContent.length > 0) {
           const p = document.createElement('p');
           editor.insertBefore(p, nodo);
           p.appendChild(nodo);
-          huboCambios = true;
         }
       });
 
@@ -439,11 +505,20 @@
         p.appendChild(document.createElement('br'));
         editor.appendChild(p);
       }
+    }
 
-      return huboCambios;
+    function guardarSnapshotTexto(forzar = false) {
+      if (placeholderActivo) return;
+      const html = editor.innerHTML;
+      if (!forzar && html === ultimoSnapshotTexto) return;
+      historialTexto.push(html);
+      if (historialTexto.length > 80) historialTexto.shift();
+      ultimoSnapshotTexto = html;
+      actualizarControlesHistorial();
     }
 
     editor.addEventListener('input', () => {
+      placeholderActivo = false;
       const sel = window.getSelection();
       if (sel && sel.rangeCount > 0) {
         const range = sel.getRangeAt(0);
@@ -461,6 +536,12 @@
           sel.addRange(nuevoRango);
         }
       }
+
+      clearTimeout(timerSnapshotTexto);
+      timerSnapshotTexto = setTimeout(() => {
+        guardarSnapshotTexto(false);
+      }, 220);
+      actualizarControlesHistorial();
     });
 
     function enfocarEditorSiCorresponde() {
@@ -488,7 +569,7 @@
       indiceInterlineado = (indiceInterlineado + 1) % opcionesInterlineado.length;
       interlineado = opcionesInterlineado[indiceInterlineado];
       editor.style.lineHeight = interlineado;
-      document.getElementById('btn-interlineado').textContent = 'Interl.: ' + interlineado;
+      document.getElementById('btn-interlineado').textContent = String(interlineado);
       enfocarEditorSiCorresponde();
       atenuarBarra();
     }
@@ -498,8 +579,25 @@
       espacioParrafo = !espacioParrafo;
       editor.classList.toggle('espacio-parrafo', espacioParrafo);
       const btn = document.getElementById('btn-parrafo');
-      btn.textContent = 'Párrafo: ' + (espacioParrafo ? 'Sí' : 'No');
+      const icon = document.getElementById('icon-parrafo');
       btn.classList.toggle('active', espacioParrafo);
+      btn.title = 'Espacio entre párrafos: ' + (espacioParrafo ? 'Sí' : 'No');
+
+      if (espacioParrafo) {
+        icon.innerHTML = `
+          <path d="M13 4v16"/>
+          <path d="M17 4v16"/>
+          <path d="M19 4H9.5a4.5 4.5 0 0 0 0 9H13"/>
+        `;
+      } else {
+        icon.innerHTML = `
+          <path d="M13 4v16"/>
+          <path d="M17 4v16"/>
+          <path d="M19 4H9.5a4.5 4.5 0 0 0 0 9H13"/>
+          <line x1="4" y1="20" x2="20" y2="4"/>
+        `;
+      }
+
       enfocarEditorSiCorresponde();
       atenuarBarra();
     }
@@ -509,18 +607,40 @@
       document.body.classList.toggle('dark-mode', modoOscuro);
       document.body.style.backgroundColor = modoOscuro ? '#121212' : '#ffffff';
       document.body.style.color = modoOscuro ? '#f5f5f5' : '#111111';
+
       const btn = document.getElementById('btn-tema');
-      btn.textContent = modoOscuro ? 'Modo Claro' : 'Modo Oscuro';
+      const icon = document.getElementById('icon-tema');
       btn.classList.toggle('active', modoOscuro);
+
+      if (modoOscuro) {
+        btn.title = 'Modo claro';
+        btn.setAttribute('aria-label', 'Modo claro');
+        icon.innerHTML = `
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2"/><path d="M12 20v2"/>
+          <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+          <path d="M2 12h2"/><path d="M20 12h2"/>
+          <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+        `;
+      } else {
+        btn.title = 'Modo oscuro';
+        btn.setAttribute('aria-label', 'Modo oscuro');
+        icon.innerHTML = `
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        `;
+      }
+
       redibujarCanvas();
       enfocarEditorSiCorresponde();
       atenuarBarra();
     }
 
-    // Borrar el texto de ejemplo al hacer clic por primera vez dejando un <p> listo
     editor.addEventListener('focus', function limpiarPlaceholder() {
-      if (editor.textContent.trim() === 'Escribe aquí para proyectar...') {
+      if (placeholderActivo && editor.textContent.trim() === 'Escribe aquí para proyectar...') {
+        placeholderActivo = false;
         editor.innerHTML = '<p><br></p>';
+        ultimoSnapshotTexto = editor.innerHTML;
+        historialTexto = [ultimoSnapshotTexto];
         const p = editor.querySelector('p');
         const range = document.createRange();
         const sel = window.getSelection();
@@ -528,8 +648,89 @@
         range.collapse(true);
         sel.removeAllRanges();
         sel.addRange(range);
+        actualizarControlesHistorial();
       }
-      editor.removeEventListener('focus', limpiarPlaceholder);
+    });
+
+    /* =========================================================================
+       POP MENU DE PULSACIÓN LARGA (LÁPIZ Y TEXTO)
+       ========================================================================= */
+
+    function mostrarPopMenu(x, y) {
+      const margin = 12;
+      const clampedX = Math.max(40, Math.min(window.innerWidth - 40, x));
+      const clampedY = Math.max(66, Math.min(window.innerHeight - margin, y));
+
+      popMenu.style.left = clampedX + 'px';
+      popMenu.style.top = clampedY + 'px';
+      popMenu.classList.add('visible');
+      actualizarEstadoPopUndo();
+    }
+
+    function ocultarPopMenu() {
+      popMenu.classList.remove('visible');
+    }
+
+    function puedeDeshacerActual() {
+      return modoDibujo ? trazos.length > 0 : historialTexto.length > 1;
+    }
+
+    function actualizarEstadoPopUndo() {
+      popUndoBtn.disabled = !puedeDeshacerActual();
+    }
+
+    function cancelarLongPress() {
+      clearTimeout(longPressTimer);
+      longPressTimer = null;
+      longPressOrigin = null;
+    }
+
+    function iniciarLongPress(clientX, clientY) {
+      cancelarLongPress();
+      longPressDisparado = false;
+      longPressOrigin = { x: clientX, y: clientY };
+      longPressTimer = setTimeout(() => {
+        longPressDisparado = true;
+        if (modoDibujo && dibujando) {
+          if (trazos[trazos.length - 1] === trazoActual) {
+            trazos.pop();
+            redibujarCanvas();
+          }
+          dibujando = false;
+          trazoActual = null;
+          actualizarControlesHistorial();
+        }
+        mostrarPopMenu(clientX, clientY);
+      }, LONG_PRESS_MS);
+    }
+
+    function deshacerDesdePop() {
+      deshacer();
+      actualizarEstadoPopUndo();
+    }
+
+    editor.addEventListener('pointerdown', (e) => {
+      if (modoDibujo) return;
+      if (!popMenu.contains(e.target)) {
+        ocultarPopMenu();
+      }
+      iniciarLongPress(e.clientX, e.clientY);
+    });
+
+    editor.addEventListener('pointermove', (e) => {
+      if (!longPressTimer || !longPressOrigin) return;
+      const dist = Math.hypot(e.clientX - longPressOrigin.x, e.clientY - longPressOrigin.y);
+      if (dist > 12) cancelarLongPress();
+    });
+
+    editor.addEventListener('pointerup', cancelarLongPress);
+    editor.addEventListener('pointercancel', cancelarLongPress);
+
+    editor.addEventListener('contextmenu', (e) => {
+      if (longPressDisparado) {
+        e.preventDefault();
+        longPressDisparado = false;
+      }
     });
 
     /* =========================================================================
@@ -543,6 +744,7 @@
     }
 
     function obtenerTextoLimpio() {
+      if (placeholderActivo) return '';
       const bloques = editor.querySelectorAll('p, div');
       if (bloques.length > 0) {
         return Array.from(bloques)
@@ -571,29 +773,23 @@
       if (texto === '') return [''];
       const lineas = [];
       let lineaActual = '';
-
-      // Separar manteniendo espacios para respetar el ajuste de palabra exacto
       const tokens = texto.split(/(\s+)/);
 
       for (const token of tokens) {
         if (token === '') continue;
         const prueba = lineaActual + token;
-
         if (contexto.measureText(prueba).width <= anchoMaximo) {
           lineaActual = prueba;
+        } else if (lineaActual.trim() !== '') {
+          lineas.push(lineaActual.replace(/\s+$/, ''));
+          lineaActual = token.replace(/^\s+/, '');
         } else {
-          if (lineaActual.trim() !== '') {
-            lineas.push(lineaActual.replace(/\s+$/, ''));
-            lineaActual = token.replace(/^\s+/, '');
-          } else {
-            // Palabra más larga que el ancho disponible: dividir carácter a carácter
-            for (const char of token) {
-              if (contexto.measureText(lineaActual + char).width > anchoMaximo && lineaActual !== '') {
-                lineas.push(lineaActual);
-                lineaActual = char;
-              } else {
-                lineaActual += char;
-              }
+          for (const char of token) {
+            if (contexto.measureText(lineaActual + char).width > anchoMaximo && lineaActual !== '') {
+              lineas.push(lineaActual);
+              lineaActual = char;
+            } else {
+              lineaActual += char;
             }
           }
         }
@@ -602,7 +798,6 @@
       if (lineaActual !== '' || lineas.length === 0) {
         lineas.push(lineaActual.replace(/\s+$/, ''));
       }
-
       return lineas;
     }
 
@@ -617,19 +812,17 @@
       const eCtx = exportCanvas.getContext('2d');
       eCtx.scale(dpr, dpr);
 
-      // 1. Fondo de la pizarra (blanco o modo oscuro)
       eCtx.fillStyle = modoOscuro ? '#121212' : '#ffffff';
       eCtx.fillRect(0, 0, ancho, alto);
 
-      // 2. Renderizar el texto tecleado replicando los estilos actuales del editor
       const estilos = window.getComputedStyle(editor);
-      const padLeft = parseFloat(estilos.paddingLeft) || 138;
+      const padLeft = parseFloat(estilos.paddingLeft) || 98;
       const padRight = parseFloat(estilos.paddingRight) || 40;
       const padTop = parseFloat(estilos.paddingTop) || 36;
       const fontSize = parseFloat(estilos.fontSize) || tamanoActual;
       const fontFamily = estilos.fontFamily || 'system-ui, -apple-system, sans-serif';
       const lineHeightPx = fontSize * interlineado;
-      const espacioExtraParrafo = espacioParrafo ? 20 : 0; // 15pt ≈ 20px
+      const espacioExtraParrafo = espacioParrafo ? 20 : 0;
       const anchoDisponible = Math.max(50, ancho - padLeft - padRight);
 
       eCtx.save();
@@ -655,18 +848,14 @@
             yActual += lineHeightPx;
           });
         });
-
         if (idx < parrafos.length - 1) {
           yActual += espacioExtraParrafo;
         }
       });
 
       eCtx.restore();
-
-      // 3. Superponer la capa de dibujo a mano alzada
       eCtx.drawImage(canvas, 0, 0, ancho, alto);
 
-      // 4. Descargar como archivo JPG
       const dataUrl = exportCanvas.toDataURL('image/jpeg', 0.94);
       const enlace = document.createElement('a');
       enlace.href = dataUrl;
@@ -680,7 +869,7 @@
     }
 
     /* =========================================================================
-       LÓGICA DE DIBUJO A MANO ALZADA, BORRADOR, DESHACER Y RESET
+       DIBUJO, DESHACER (TEXTO Y TRAZOS) Y RESET
        ========================================================================= */
 
     function ajustarTamanoCanvas() {
@@ -701,6 +890,7 @@
     ajustarTamanoCanvas();
 
     function toggleModoDibujo() {
+      ocultarPopMenu();
       modoDibujo = !modoDibujo;
       const btnDibujo = document.getElementById('btn-dibujo');
       const drawingControls = document.getElementById('drawing-controls');
@@ -711,10 +901,10 @@
       canvas.classList.toggle('interactive', modoDibujo);
 
       if (modoDibujo) {
+        clearTimeout(timerSnapshotTexto);
+        guardarSnapshotTexto(false);
         editor.blur();
-        if (document.activeElement) {
-          document.activeElement.blur();
-        }
+        if (document.activeElement) document.activeElement.blur();
         editor.setAttribute('contenteditable', 'false');
         editor.classList.add('locked');
       } else {
@@ -722,26 +912,20 @@
         editor.classList.remove('locked');
         editor.focus();
       }
+      actualizarControlesHistorial();
       atenuarBarra();
     }
 
     function seleccionarColor(color, elementoBtn) {
       colorActual = color;
-
-      document.querySelectorAll('.color-swatch').forEach(btn => {
-        btn.classList.remove('selected');
-      });
+      document.querySelectorAll('.color-swatch').forEach(btn => btn.classList.remove('selected'));
       elementoBtn.classList.add('selected');
-
-      if (modoBorrador) {
-        toggleBorrador(false);
-      }
+      if (modoBorrador) toggleBorrador(false);
       atenuarBarra();
     }
 
     function toggleBorrador(forzarEstado) {
       modoBorrador = typeof forzarEstado === 'boolean' ? forzarEstado : !modoBorrador;
-
       const btnBorrador = document.getElementById('btn-borrador');
       const iconBorrador = document.getElementById('icon-borrador');
 
@@ -767,36 +951,61 @@
       atenuarBarra();
     }
 
+    function hayTextoModificado() {
+      if (placeholderActivo) return false;
+      return obtenerTextoLimpio().trim().length > 0;
+    }
+
     function actualizarControlesHistorial() {
       const sinTrazos = trazos.length === 0;
       document.getElementById('btn-deshacer').disabled = sinTrazos;
-      document.getElementById('btn-reset-dibujo').disabled = sinTrazos;
+      const puedeReset = !sinTrazos || hayTextoModificado();
+      document.getElementById('btn-reset').disabled = !puedeReset;
+      actualizarEstadoPopUndo();
     }
 
-    function deshacerTrazo() {
-      if (trazos.length === 0) return;
-      trazos.pop();
+    function deshacer() {
+      if (modoDibujo) {
+        if (trazos.length === 0) return;
+        trazos.pop();
+        redibujarCanvas();
+      } else {
+        clearTimeout(timerSnapshotTexto);
+        if (historialTexto.length > 1) {
+          historialTexto.pop();
+          const anterior = historialTexto[historialTexto.length - 1];
+          editor.innerHTML = anterior;
+          ultimoSnapshotTexto = anterior;
+          placeholderActivo = false;
+        }
+      }
       actualizarControlesHistorial();
-      redibujarCanvas();
       atenuarBarra();
     }
 
-    function resetearDibujo() {
-      if (trazos.length === 0) return;
-      trazos = [];
-      actualizarControlesHistorial();
-      redibujarCanvas();
-      if (modoBorrador) {
-        toggleBorrador(false);
+    function resetearPizarra() {
+      ocultarPopMenu();
+      if (trazos.length > 0) {
+        trazos = [];
+        redibujarCanvas();
+        if (modoBorrador) toggleBorrador(false);
       }
+
+      if (!modoDibujo && hayTextoModificado()) {
+        clearTimeout(timerSnapshotTexto);
+        guardarSnapshotTexto(false);
+        editor.innerHTML = '<p><br></p>';
+        ultimoSnapshotTexto = editor.innerHTML;
+        historialTexto.push(ultimoSnapshotTexto);
+        enfocarEditorSiCorresponde();
+      }
+
+      actualizarControlesHistorial();
       atenuarBarra();
     }
 
     function obtenerColorVisible(color) {
-      if (color === '#111111' && modoOscuro) {
-        return '#f5f5f5';
-      }
-      return color;
+      return (color === '#111111' && modoOscuro) ? '#f5f5f5' : color;
     }
 
     function dibujarSegmento(trazo) {
@@ -853,9 +1062,9 @@
     canvas.addEventListener('pointerdown', (e) => {
       if (!modoDibujo) return;
       e.preventDefault();
+      ocultarPopMenu();
       canvas.setPointerCapture(e.pointerId);
 
-      // Atenuar al instante si empiezas a dibujar en la pizarra
       clearTimeout(temporizadorAtenuar);
       toolbar.classList.add('faded');
 
@@ -872,16 +1081,21 @@
       trazos.push(trazoActual);
       actualizarControlesHistorial();
       dibujarSegmento(trazoActual);
+      iniciarLongPress(e.clientX, e.clientY);
     });
 
     canvas.addEventListener('pointermove', (e) => {
+      if (longPressTimer && longPressOrigin) {
+        const dist = Math.hypot(e.clientX - longPressOrigin.x, e.clientY - longPressOrigin.y);
+        if (dist > 12) cancelarLongPress();
+      }
+
       if (!dibujando || !trazoActual) return;
       e.preventDefault();
 
       const punto = obtenerCoordenadas(e);
       const puntos = trazoActual.puntos;
       const anterior = puntos[puntos.length - 1];
-
       puntos.push(punto);
 
       ctx.save();
@@ -905,6 +1119,7 @@
     });
 
     function finalizarTrazo(e) {
+      cancelarLongPress();
       if (!dibujando) return;
       dibujando = false;
       trazoActual = null;
@@ -915,6 +1130,12 @@
 
     canvas.addEventListener('pointerup', finalizarTrazo);
     canvas.addEventListener('pointercancel', finalizarTrazo);
+
+    document.addEventListener('pointerdown', (e) => {
+      if (popMenu.classList.contains('visible') && !popMenu.contains(e.target) && e.target !== canvas && e.target !== editor) {
+        ocultarPopMenu();
+      }
+    });
   </script>
 
 </body>
