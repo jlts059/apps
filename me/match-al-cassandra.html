@@ -22,6 +22,7 @@
             --clue-bg: #fef08a;
             --tile-bg: #e0f2fe;
             --tile-border: #bae6fd;
+            --star-color: #d97706;
         }
 
         * {
@@ -325,7 +326,7 @@
         .tools-row {
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: flex-start;
             flex-wrap: wrap;
             gap: 10px;
         }
@@ -345,6 +346,12 @@
             background-color: #dbeafe;
             border-color: #3b82f6;
             color: #1d4ed8;
+        }
+
+        .btn-swap.active-difficult {
+            background-color: #fef3c7;
+            border-color: #f59e0b;
+            color: #b45309;
         }
 
         .checkbox-group-start {
@@ -443,12 +450,27 @@
             font-weight: bold;
             font-variant-numeric: tabular-nums;
             color: #111827;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         #timer {
             font-size: 14px;
             color: var(--gray-text);
             font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 420px) {
+            .top-left-inline,
+            .top-right-inline {
+                gap: 6px;
+            }
+            .game-type-badge {
+                padding: 5px 10px;
+                font-size: 11px;
+            }
         }
 
         .standalone-title {
@@ -463,6 +485,16 @@
 
         .home-title {
             font-size: 26px;
+        }
+
+        .cover-image {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
         }
 
         .start-counter-box {
@@ -534,6 +566,15 @@
             height: 32px !important;
         }
 
+        /* STAR BADGE FOR DIFFICULT ITEMS */
+        .difficult-star {
+            color: var(--star-color);
+            font-size: 0.95em;
+            margin-right: 4px;
+            vertical-align: baseline;
+            user-select: none;
+        }
+
         /* CLUE & TILES + BAMBALINA CURTAIN */
         #clue-container {
             font-size: 24px;
@@ -599,6 +640,8 @@
             border-radius: 10px;
             cursor: pointer;
             user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
             text-align: center;
             transition: transform 0.1s ease, background-color 0.2s ease, opacity 0.2s ease;
             flex-grow: 1;
@@ -609,6 +652,16 @@
             justify-content: center;
             min-height: 42px;
             line-height: 1.2;
+        }
+
+        .letter-block-inner {
+            display: inline;
+            white-space: normal;
+        }
+
+        .letter-block b,
+        .letter-block strong {
+            font-weight: 800;
         }
 
         .size-short {
@@ -655,7 +708,7 @@
 
         #btn-stop { background-color: var(--stop-btn); }
 
-        /* SECRET BOTTOM-RIGHT TOOLS (VISUALIZER, QUICK-EDIT, BACKUP) */
+        /* SECRET BOTTOM-RIGHT TOOLS (STARRED LIST, VISUALIZER, QUICK-EDIT, BACKUP) */
         .secret-tools-bar {
             position: absolute;
             bottom: 2px;
@@ -681,6 +734,19 @@
 
         .secret-tool-btn:hover {
             color: #475569;
+        }
+
+        .secret-star-btn {
+            display: none;
+            font-size: 13px;
+        }
+
+        .secret-star-btn.visible {
+            display: inline-block;
+        }
+
+        .secret-star-btn:hover {
+            color: var(--star-color);
         }
 
         /* POPUPS, MODALS & QR LIGHTBOX */
@@ -759,6 +825,79 @@
             color: #1e293b;
         }
 
+        /* DIFFICULT ITEMS SELECTOR & STARRED VIEWER LISTS */
+        .difficult-picker-list,
+        .starred-items-list {
+            width: 100%;
+            max-height: 320px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            text-align: left;
+        }
+
+        .difficult-picker-row,
+        .starred-item-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            font-size: 14px;
+            color: #1e293b;
+            line-height: 1.4;
+        }
+
+        .difficult-picker-row {
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .difficult-picker-row.checked {
+            background: #fffbeb;
+            border-color: #f59e0b;
+        }
+
+        .starred-item-row {
+            background: #fffbeb;
+            border-color: #fde68a;
+        }
+
+        .difficult-picker-row input {
+            width: auto;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .difficult-picker-star {
+            font-size: 16px;
+            color: #cbd5e1;
+            flex-shrink: 0;
+        }
+
+        .difficult-picker-row.checked .difficult-picker-star,
+        .starred-item-row .difficult-picker-star {
+            color: var(--star-color);
+        }
+
+        .pair-col1 {
+            color: #1e293b;
+        }
+
+        .pair-sep {
+            color: #94a3b8;
+            padding: 0 4px;
+        }
+
+        .pair-col2 {
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+
         .modal-actions {
             display: flex;
             gap: 10px;
@@ -778,7 +917,7 @@
         }
 
         .qr-download-btn {
-            background-color: var(--next-btn);
+            background-color: transparent;
             color: white;
             border: none;
             border-radius: 8px;
@@ -822,6 +961,31 @@
         .result-item.correct { background-color: var(--success-bg); border-left-color: var(--success-green); }
         .result-item.pending { background-color: #eff6ff; border-left-color: #3b82f6; color: #1d4ed8; }
         .text-green { color: var(--success-dark); font-weight: bold; }
+
+        .results-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .results-difficult-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        #btn-download-difficult {
+            background-color: #d97706;
+            font-size: 15px;
+        }
+
+        #btn-play-difficult {
+            background-color: var(--shuffle-btn);
+            font-size: 15px;
+        }
+
         #btn-restart { background-color: #4b5563; }
     </style>
 </head>
@@ -835,9 +999,9 @@
             </div>
         </div>
 
-        <div style="margin-top: 32px; width: 100%;">
+        <div id="start-title-wrapper" style="margin-top: 32px; width: 100%;">
             <div id="start-title-display" class="standalone-title home-title">cassandra</div>
-        </div>
+        </div><img id="cover-image-display" class="cover-image" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsDospobKREgV3QPvEDW0UmPN2kc5s0Rn2Lihx4x3RUQ&amp;s=10" alt="" onerror="this.style.display='none'">
 
         <div id="start-item-counter" class="start-counter-box">0 / 32</div>
 
@@ -864,12 +1028,13 @@
                 </label>
                 <label class="checkbox-container" for="select-question-count">
                     <span>nº preguntas:</span>
-                    <select id="select-question-count" class="question-count-select" onchange="onQuestionCountChange()"><option value="32" selected="">32</option><option value="27">27</option><option value="22">22</option></select>
+                    <select id="select-question-count" class="question-count-select" onchange="onQuestionCountChange()"><option value="32" selected="">32</option><option value="27">27</option><option value="22">22</option><option value="17">17</option><option value="12">12</option></select>
                 </label>
             </div>
         </div>
 
         <div class="secret-tools-bar">
+            <button type="button" class="secret-tool-btn secret-star-btn visible" onclick="openStarredModal()" title="Ver marcados con estrella">★</button>
             <button type="button" class="secret-tool-btn" onclick="openContentVisualizer()" title="View Content">👁️</button>
             <button type="button" class="secret-tool-btn" onclick="openQuickEditModal()" title="Edit &amp; Save Copy">✏️</button>
             <button type="button" class="secret-tool-btn" onclick="triggerSecretBackup()" title="Backup">📥</button>
@@ -884,9 +1049,6 @@
             <div class="top-right-inline">
                 <span class="game-type-badge">👯match</span>
                 <div class="info-btn" onclick="showInfo()" title="Instructions">ℹ️</div>
-                <div class="qr-widget" onclick="expandQR()" title="Expand QR">
-                    <canvas id="qr-canvas-game" height="120" width="120"></canvas>
-                </div>
             </div>
         </div>
 
@@ -903,6 +1065,7 @@
         </div>
 
         <div class="secret-tools-bar">
+            <button type="button" class="secret-tool-btn secret-star-btn visible" onclick="openStarredModal()" title="Ver marcados con estrella">★</button>
             <button type="button" class="secret-tool-btn" onclick="openContentVisualizer()" title="View Content">👁️</button>
             <button type="button" class="secret-tool-btn" onclick="openQuickEditModal()" title="Edit &amp; Save Copy">✏️</button>
             <button type="button" class="secret-tool-btn" onclick="triggerSecretBackup()" title="Backup">📥</button>
@@ -913,7 +1076,13 @@
             <div id="res-score-line">0 / 0 🏆(00:00)</div>
         </div>
         <div class="results-list" id="results-list-container"></div>
-        <button type="button" id="btn-restart" onclick="restartToStart()">Restart</button>
+        <div class="results-actions">
+            <div class="results-difficult-row" id="results-difficult-row" style="display: none;">
+                <button type="button" id="btn-play-difficult" onclick="startDifficultRound()">★ Ronda sólo difíciles</button>
+                <button type="button" id="btn-download-difficult" onclick="downloadDifficultCopy()">📥 Descargar sólo difíciles</button>
+            </div>
+            <button type="button" id="btn-restart" onclick="restartToStart()">Restart</button>
+        </div>
     </div>
 <div id="popup-overlay" class="popup-overlay" onclick="closePopup()">
         <div class="popup-content" id="popup-content" onclick="event.stopPropagation()"></div>
@@ -924,6 +1093,15 @@
             <div id="visualizer-content" class="visualizer-list"></div>
             <div class="modal-actions">
                 <button type="button" class="btn-modal-cancel" onclick="closeVisualizerModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+<div id="starred-modal" class="modal-overlay" onclick="closeStarredModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-title">Items marcados con estrella (★)</div>
+            <div id="starred-items-list" class="starred-items-list"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-modal-cancel" onclick="closeStarredModal()">Cerrar</button>
             </div>
         </div>
     </div>
@@ -941,11 +1119,21 @@
             </div>
         </div>
     </div>
+<div id="difficult-modal" class="modal-overlay" onclick="closeDifficultModal()" style="display: none;">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-title">Marcar items difíciles (★)</div>
+            <div id="difficult-picker-list" class="difficult-picker-list"><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">vas a encontrar una nueva banda, ya verás!</span><span class="pair-sep"> — </span><span class="pair-col2">Du findest eine neue Band, wirst du schon sehen!</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡papá está locamente orgulloso de ti!</span><span class="pair-sep"> — </span><span class="pair-col2">Papa ist wahnsinnig stolz auf dich!</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">flynn encuentra rápido conexiones en todas partes</span><span class="pair-sep"> — </span><span class="pair-col2">Flynn findet doch überall schnell Anschluss</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡fallo mío! ¡no pasa nada!</span><span class="pair-sep"> — </span><span class="pair-col2">Mein Fehler! Nicht schlimm!</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">hay que darle tiempo, después de todo lo que ha sufrido</span><span class="pair-sep"> — </span><span class="pair-col2">Ma muss ihr Zeit geben, nach allem, was sie durchgelitten hat</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¿bueno, qué haces de bueno?</span><span class="pair-sep"> — </span><span class="pair-col2">Na, was machst du Schönes?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">lo importante es participar (d_ s_ i_ a_)</span><span class="pair-sep"> — </span><span class="pair-col2">Dabei sein ist alles (Spiel)</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">tu padre está muy fatigado (a_) del trabajo ahora mismo</span><span class="pair-sep"> — </span><span class="pair-col2">Dein Vater ist sehr abgespannt von der Arbeit gerade</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡tu gran día! ¿estás emocionado?</span><span class="pair-sep"> — </span><span class="pair-col2">Dein großer Tag! Bist du aufgeregt?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">voy a ponerme algo más (coger ropa)</span><span class="pair-sep"> — </span><span class="pair-col2">Ich hol mir noch was</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">puedes quedarte con (a_h__) un poco de lo mío</span><span class="pair-sep"> — </span><span class="pair-col2">Du kannst was von mir abhaben</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡que te vaya bien entonces! (a_ g_ d_)</span><span class="pair-sep"> — </span><span class="pair-col2">Alles Gute dann!</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">eres una verdadera sirenita!</span><span class="pair-sep"> — </span><span class="pair-col2">Du bist ja eine kleine Nixe</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡estoy expectante!</span><span class="pair-sep"> — </span><span class="pair-col2">Bin gespannt!</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡hacía mucho que no hacíamos eso! (h_ w_ l_ n_ m_, con elipsis)</span><span class="pair-sep"> — </span><span class="pair-col2">Hatten wir lang nicht mehr! (Was zusammen machen)</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡eso pasa hasta en las mejores familias!</span><span class="pair-sep"> — </span><span class="pair-col2">Das kommt in den besten Familien vor!</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¿cariño? ¿cielo? ¿tesoro?</span><span class="pair-sep"> — </span><span class="pair-col2">Liebling? Süße? Schatz?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">no he estado de muy buen humor últimamente</span><span class="pair-sep"> — </span><span class="pair-col2">Ich bin nicht so guter Laune in letzter Zeit</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">eso hace milagros</span><span class="pair-sep"> — </span><span class="pair-col2">Das wirkt Wunder</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">no me lo he imaginado / inventado (e_b__ / a_d__)</span><span class="pair-sep"> — </span><span class="pair-col2">Ich hab mir das nicht eingebildet / ausgedacht</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¿debería comprar un par de cosas mañana?</span><span class="pair-sep"> — </span><span class="pair-col2">Soll ich ein paar Sachen morgen einkaufen?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">arriba ese ánimo, solo era un juego</span><span class="pair-sep"> — </span><span class="pair-col2">Kopf hoch, es war nur ein Spiel</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">en otra ocasión, gracias (e_ a_)</span><span class="pair-sep"> — </span><span class="pair-col2">Ein andermal, danke</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡tú puedes con esto!</span><span class="pair-sep"> — </span><span class="pair-col2">Du kannst das!</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">no soy gran fan de las novelas policíacas</span><span class="pair-sep"> — </span><span class="pair-col2">Ich bin nicht der große Krimi-Fan</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¿será esta nuestra primera pelea?</span><span class="pair-sep"> — </span><span class="pair-col2">Wird das unser erster Streit sein?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¿dónde te has metido? (s_)</span><span class="pair-sep"> — </span><span class="pair-col2">Wo hast du gesteckt?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">listo cuando tú lo estés</span><span class="pair-sep"> — </span><span class="pair-col2">Bereit, wenn du's bist</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">no expulse a Juno de esta escuela (v_)</span><span class="pair-sep"> — </span><span class="pair-col2">Verweisen Sie Juno nicht von dieser Schule</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¿de qué tienes ganas?</span><span class="pair-sep"> — </span><span class="pair-col2">Auf was hast du denn Lust?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">se me ha ocurrido la brillante idea de...</span><span class="pair-sep"> — </span><span class="pair-col2">Ich bin auf die brillante Idee gekommen, ...</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡aguanta, lo lograremos! (h_ d_)</span><span class="pair-sep"> — </span><span class="pair-col2">Halt durch, wir schaffen das!</span></span></label></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-modal-cancel" onclick="closeDifficultModal()">Cancelar</button>
+                <button type="button" class="btn-modal-save" onclick="confirmDifficultSelectionAndExport()">Generar HTML</button>
+            </div>
+        </div>
+    </div>
 <script>
 
-        let GAME_CONFIG = {"rawInput":"vas a encontrar una nueva banda, ya verás!\tDu findest eine neue Band, wirst du schon sehen!\n¡papá está locamente orgulloso de ti!\tPapa ist wahnsinnig stolz auf dich!\nflynn encuentra rápido conexiones en todas partes\tFlynn findet doch überall schnell Anschluss\n¡fallo mío! ¡no pasa nada!\tMein Fehler! Nicht schlimm!\nhay que darle tiempo, después de todo lo que ha sufrido\tMa muss ihr Zeit geben, nach allem, was sie durchgelitten hat\n¿bueno, qué haces de bueno?\tNa, was machst du Schönes?\nlo importante es participar (d_ s_ i_ a_)\tDabei sein ist alles (Spiel)\ntu padre está muy fatigado (a_) del trabajo ahora mismo\tDein Vater ist sehr abgespannt von der Arbeit gerade\n¡tu gran día! ¿estás emocionado?\tDein großer Tag! Bist du aufgeregt?\nvoy a ponerme algo más (coger ropa)\tIch hol mir noch was\npuedes quedarte con (a_h__) un poco de lo mío\tDu kannst was von mir abhaben\n¡que te vaya bien entonces! (a_ g_ d_)\tAlles Gute dann!\neres una verdadera sirenita!\tDu bist ja eine kleine Nixe\n¡estoy expectante!\tBin gespannt!\n¡hacía mucho que no hacíamos eso! (h_ w_ l_ n_ m_, con elipsis)\tHatten wir lang nicht mehr! (Was zusammen machen)\n¡eso pasa hasta en las mejores familias!\tDas kommt in den besten Familien vor!\n¿cariño? ¿cielo? ¿tesoro?\tLiebling? Süße? Schatz?\nno he estado de muy buen humor últimamente\tIch bin nicht so guter Laune in letzter Zeit\neso hace milagros\tDas wirkt Wunder\nno me lo he imaginado / inventado (e_b__ / a_d__)\tIch hab mir das nicht eingebildet / ausgedacht\n¿debería comprar un par de cosas mañana?\tSoll ich ein paar Sachen morgen <b>einkaufen</b>?\narriba ese ánimo, solo era un juego\tKopf hoch, es war nur ein Spiel\nen otra ocasión, gracias (e_ a_)\tEin andermal, danke\n¡tú puedes con esto!\tDu kannst das!\nno soy gran fan de las novelas policíacas\tIch bin nicht der große Krimi-Fan\n¿será esta nuestra primera pelea?\tWird das unser erster Streit sein?\n¿dónde te has metido? (s_)\tWo hast du gesteckt?\nlisto cuando tú lo estés\tBereit, wenn du's bist\nno expulse a Juno de esta escuela (v_)\tVerweisen Sie Juno nicht von dieser Schule\n¿de qué tienes ganas?\tAuf was hast du denn Lust?\nse me ha ocurrido la brillante idea de...\tIch bin auf die brillante Idee gekommen, ...\n¡aguanta, lo lograremos! (h_ d_)\tHalt durch, wir schaffen das!","compositeName":"match-al-cassandra","safeTitle":"cassandra","displayTitle":"cassandra","badgeText":"👯match","swapColumns":false,"proModeDefault":false};
+        let GAME_CONFIG = {"rawInput":"vas a encontrar una nueva banda, ya verás!\tDu findest eine neue Band, wirst du schon sehen!\n¡papá está locamente orgulloso de ti!\tPapa ist wahnsinnig stolz auf dich!\nflynn encuentra rápido conexiones en todas partes\tFlynn findet doch überall schnell Anschluss\n¡fallo mío! ¡no pasa nada!\tMein Fehler! Nicht schlimm!\nhay que darle tiempo, después de todo lo que ha sufrido\tMa muss ihr Zeit geben, nach allem, was sie durchgelitten hat\n¿bueno, qué haces de bueno?\tNa, was machst du Schönes?\nlo importante es participar (d_ s_ i_ a_)\tDabei sein ist alles (Spiel)\ntu padre está muy fatigado (a_) del trabajo ahora mismo\tDein Vater ist sehr abgespannt von der Arbeit gerade\n¡tu gran día! ¿estás emocionado?\tDein großer Tag! Bist du aufgeregt?\nvoy a ponerme algo más (coger ropa)\tIch hol mir noch was\npuedes quedarte con (a_h__) un poco de lo mío\tDu kannst was von mir abhaben\n¡que te vaya bien entonces! (a_ g_ d_)\tAlles Gute dann!\neres una verdadera sirenita!\tDu bist ja eine kleine Nixe\n¡estoy expectante!\tBin gespannt!\n¡hacía mucho que no hacíamos eso! (h_ w_ l_ n_ m_, con elipsis)\tHatten wir lang nicht mehr! (Was zusammen machen)\n¡eso pasa hasta en las mejores familias!\tDas kommt in den besten Familien vor!\n¿cariño? ¿cielo? ¿tesoro?\tLiebling? Süße? Schatz?\nno he estado de muy buen humor últimamente\tIch bin nicht so guter Laune in letzter Zeit\neso hace milagros\tDas wirkt Wunder\nno me lo he imaginado / inventado (e_b__ / a_d__)\tIch hab mir das nicht eingebildet / ausgedacht\n¿debería comprar un par de cosas mañana?\tSoll ich ein paar Sachen morgen <b>einkaufen</b>?\narriba ese ánimo, solo era un juego\tKopf hoch, es war nur ein Spiel\nen otra ocasión, gracias (e_ a_)\tEin andermal, danke\n¡tú puedes con esto!\tDu kannst das!\nno soy gran fan de las novelas policíacas\tIch bin nicht der große Krimi-Fan\n¿será esta nuestra primera pelea?\tWird das unser erster Streit sein?\n¿dónde te has metido? (s_)\tWo hast du gesteckt?\nlisto cuando tú lo estés\tBereit, wenn du's bist\nno expulse a Juno de esta escuela (v_)\tVerweisen Sie Juno nicht von dieser Schule\n¿de qué tienes ganas?\tAuf was hast du denn Lust?\nse me ha ocurrido la brillante idea de...\tIch bin auf die brillante Idee gekommen, ...\n¡aguanta, lo lograremos! (h_ d_)\tHalt durch, wir schaffen das!","compositeName":"match-al-cassandra","safeTitle":"cassandra","displayTitle":"cassandra","badgeText":"👯match","coverUrl":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsDospobKREgV3QPvEDW0UmPN2kc5s0Rn2Lihx4x3RUQ&s=10","swapColumns":false,"proModeDefault":false,"markDifficult":true};
 
-        let rawItems = [{"a":"vas a encontrar una nueva banda, ya verás!","b":"Du findest eine neue Band, wirst du schon sehen!","id":0,"status":"pending"},{"a":"¡papá está locamente orgulloso de ti!","b":"Papa ist wahnsinnig stolz auf dich!","id":1,"status":"pending"},{"a":"flynn encuentra rápido conexiones en todas partes","b":"Flynn findet doch überall schnell Anschluss","id":2,"status":"pending"},{"a":"¡fallo mío! ¡no pasa nada!","b":"Mein Fehler! Nicht schlimm!","id":3,"status":"pending"},{"a":"hay que darle tiempo, después de todo lo que ha sufrido","b":"Ma muss ihr Zeit geben, nach allem, was sie durchgelitten hat","id":4,"status":"pending"},{"a":"¿bueno, qué haces de bueno?","b":"Na, was machst du Schönes?","id":5,"status":"pending"},{"a":"lo importante es participar (d_ s_ i_ a_)","b":"Dabei sein ist alles (Spiel)","id":6,"status":"pending"},{"a":"tu padre está muy fatigado (a_) del trabajo ahora mismo","b":"Dein Vater ist sehr abgespannt von der Arbeit gerade","id":7,"status":"pending"},{"a":"¡tu gran día! ¿estás emocionado?","b":"Dein großer Tag! Bist du aufgeregt?","id":8,"status":"pending"},{"a":"voy a ponerme algo más (coger ropa)","b":"Ich hol mir noch was","id":9,"status":"pending"},{"a":"puedes quedarte con (a_h__) un poco de lo mío","b":"Du kannst was von mir abhaben","id":10,"status":"pending"},{"a":"¡que te vaya bien entonces! (a_ g_ d_)","b":"Alles Gute dann!","id":11,"status":"pending"},{"a":"eres una verdadera sirenita!","b":"Du bist ja eine kleine Nixe","id":12,"status":"pending"},{"a":"¡estoy expectante!","b":"Bin gespannt!","id":13,"status":"pending"},{"a":"¡hacía mucho que no hacíamos eso! (h_ w_ l_ n_ m_, con elipsis)","b":"Hatten wir lang nicht mehr! (Was zusammen machen)","id":14,"status":"pending"},{"a":"¡eso pasa hasta en las mejores familias!","b":"Das kommt in den besten Familien vor!","id":15,"status":"pending"},{"a":"¿cariño? ¿cielo? ¿tesoro?","b":"Liebling? Süße? Schatz?","id":16,"status":"pending"},{"a":"no he estado de muy buen humor últimamente","b":"Ich bin nicht so guter Laune in letzter Zeit","id":17,"status":"pending"},{"a":"eso hace milagros","b":"Das wirkt Wunder","id":18,"status":"pending"},{"a":"no me lo he imaginado / inventado (e_b__ / a_d__)","b":"Ich hab mir das nicht eingebildet / ausgedacht","id":19,"status":"pending"},{"a":"¿debería comprar un par de cosas mañana?","b":"Soll ich ein paar Sachen morgen <b>einkaufen</b>?","id":20,"status":"pending"},{"a":"arriba ese ánimo, solo era un juego","b":"Kopf hoch, es war nur ein Spiel","id":21,"status":"pending"},{"a":"en otra ocasión, gracias (e_ a_)","b":"Ein andermal, danke","id":22,"status":"pending"},{"a":"¡tú puedes con esto!","b":"Du kannst das!","id":23,"status":"pending"},{"a":"no soy gran fan de las novelas policíacas","b":"Ich bin nicht der große Krimi-Fan","id":24,"status":"pending"},{"a":"¿será esta nuestra primera pelea?","b":"Wird das unser erster Streit sein?","id":25,"status":"pending"},{"a":"¿dónde te has metido? (s_)","b":"Wo hast du gesteckt?","id":26,"status":"pending"},{"a":"listo cuando tú lo estés","b":"Bereit, wenn du's bist","id":27,"status":"pending"},{"a":"no expulse a Juno de esta escuela (v_)","b":"Verweisen Sie Juno nicht von dieser Schule","id":28,"status":"pending"},{"a":"¿de qué tienes ganas?","b":"Auf was hast du denn Lust?","id":29,"status":"pending"},{"a":"se me ha ocurrido la brillante idea de...","b":"Ich bin auf die brillante Idee gekommen, ...","id":30,"status":"pending"},{"a":"¡aguanta, lo lograremos! (h_ d_)","b":"Halt durch, wir schaffen das!","id":31,"status":"pending"}];
+        let rawItems = [{"a":"vas a encontrar una nueva banda, ya verás!","b":"Du findest eine neue Band, wirst du schon sehen!","id":0,"status":"pending","difficult":false},{"a":"¡papá está locamente orgulloso de ti!","b":"Papa ist wahnsinnig stolz auf dich!","id":1,"status":"pending","difficult":false},{"a":"flynn encuentra rápido conexiones en todas partes","b":"Flynn findet doch überall schnell Anschluss","id":2,"status":"pending","difficult":false},{"a":"¡fallo mío! ¡no pasa nada!","b":"Mein Fehler! Nicht schlimm!","id":3,"status":"pending","difficult":false},{"a":"hay que darle tiempo, después de todo lo que ha sufrido","b":"Ma muss ihr Zeit geben, nach allem, was sie durchgelitten hat","id":4,"status":"pending","difficult":false},{"a":"¿bueno, qué haces de bueno?","b":"Na, was machst du Schönes?","id":5,"status":"pending","difficult":false},{"a":"lo importante es participar (d_ s_ i_ a_)","b":"Dabei sein ist alles (Spiel)","id":6,"status":"pending","difficult":false},{"a":"tu padre está muy fatigado (a_) del trabajo ahora mismo","b":"Dein Vater ist sehr abgespannt von der Arbeit gerade","id":7,"status":"pending","difficult":false},{"a":"¡tu gran día! ¿estás emocionado?","b":"Dein großer Tag! Bist du aufgeregt?","id":8,"status":"pending","difficult":false},{"a":"voy a ponerme algo más (coger ropa)","b":"Ich hol mir noch was","id":9,"status":"pending","difficult":false},{"a":"puedes quedarte con (a_h__) un poco de lo mío","b":"Du kannst was von mir abhaben","id":10,"status":"pending","difficult":false},{"a":"¡que te vaya bien entonces! (a_ g_ d_)","b":"Alles Gute dann!","id":11,"status":"pending","difficult":false},{"a":"eres una verdadera sirenita!","b":"Du bist ja eine kleine Nixe","id":12,"status":"pending","difficult":false},{"a":"¡estoy expectante!","b":"Bin gespannt!","id":13,"status":"pending","difficult":false},{"a":"¡hacía mucho que no hacíamos eso! (h_ w_ l_ n_ m_, con elipsis)","b":"Hatten wir lang nicht mehr! (Was zusammen machen)","id":14,"status":"pending","difficult":false},{"a":"¡eso pasa hasta en las mejores familias!","b":"Das kommt in den besten Familien vor!","id":15,"status":"pending","difficult":false},{"a":"¿cariño? ¿cielo? ¿tesoro?","b":"Liebling? Süße? Schatz?","id":16,"status":"pending","difficult":false},{"a":"no he estado de muy buen humor últimamente","b":"Ich bin nicht so guter Laune in letzter Zeit","id":17,"status":"pending","difficult":false},{"a":"eso hace milagros","b":"Das wirkt Wunder","id":18,"status":"pending","difficult":false},{"a":"no me lo he imaginado / inventado (e_b__ / a_d__)","b":"Ich hab mir das nicht eingebildet / ausgedacht","id":19,"status":"pending","difficult":false},{"a":"¿debería comprar un par de cosas mañana?","b":"Soll ich ein paar Sachen morgen <b>einkaufen</b>?","id":20,"status":"pending","difficult":false},{"a":"arriba ese ánimo, solo era un juego","b":"Kopf hoch, es war nur ein Spiel","id":21,"status":"pending","difficult":false},{"a":"en otra ocasión, gracias (e_ a_)","b":"Ein andermal, danke","id":22,"status":"pending","difficult":false},{"a":"¡tú puedes con esto!","b":"Du kannst das!","id":23,"status":"pending","difficult":false},{"a":"no soy gran fan de las novelas policíacas","b":"Ich bin nicht der große Krimi-Fan","id":24,"status":"pending","difficult":false},{"a":"¿será esta nuestra primera pelea?","b":"Wird das unser erster Streit sein?","id":25,"status":"pending","difficult":false},{"a":"¿dónde te has metido? (s_)","b":"Wo hast du gesteckt?","id":26,"status":"pending","difficult":false},{"a":"listo cuando tú lo estés","b":"Bereit, wenn du's bist","id":27,"status":"pending","difficult":false},{"a":"no expulse a Juno de esta escuela (v_)","b":"Verweisen Sie Juno nicht von dieser Schule","id":28,"status":"pending","difficult":false},{"a":"¿de qué tienes ganas?","b":"Auf was hast du denn Lust?","id":29,"status":"pending","difficult":false},{"a":"se me ha ocurrido la brillante idea de...","b":"Ich bin auf die brillante Idee gekommen, ...","id":30,"status":"pending","difficult":false},{"a":"¡aguanta, lo lograremos! (h_ d_)","b":"Halt durch, wir schaffen das!","id":31,"status":"pending","difficult":false}];
         let activeItems = [];
         let originalTotal = 0;
         let gameQueue = [];
@@ -958,6 +1146,7 @@
         let bambalinaActive = true;
         let isLocked = false;
         let blockClicksUntil = 0;
+        let pendingExportItems = [];
 
         // Dropdown states & keyboard type-ahead buffer
         let dd1Value = 'al';
@@ -1065,19 +1254,16 @@
                     const v = (o.dataset.val || '').toLowerCase();
                     const txt = (o.textContent || '').trim().toLowerCase();
                     if (v.startsWith(ddTypeBuffer) || txt.startsWith(ddTypeBuffer)) return true;
-                    // Allow typing digits directly for t00..t15 (e.g., "05" or "5" -> "t05", "12" -> "t12")
                     if (id === 'dd2' && /^\d+$/.test(ddTypeBuffer)) {
                         const padded = ddTypeBuffer.length === 1 ? 't0' + ddTypeBuffer : 't' + ddTypeBuffer;
                         return v === padded || v.startsWith('t' + ddTypeBuffer);
                     }
-                    // Allow typing final letter for g1a..g1d (e.g., "a" -> "g1a", "c" -> "g1c")
                     if (id === 'dd3' && ddTypeBuffer.length === 1) {
                         return v.endsWith(ddTypeBuffer);
                     }
                     return false;
                 });
 
-                // Fallback to single-char prefix if multi-char buffer didn't match
                 if (!match && ddTypeBuffer.length > 1) {
                     const lastChar = ddTypeBuffer.slice(-1);
                     ddTypeBuffer = lastChar;
@@ -1218,11 +1404,26 @@
             }
         }
 
+        function updateStarToolButtonsVisibility() {
+            const show = !!GAME_CONFIG.markDifficult;
+            document.querySelectorAll('.secret-star-btn').forEach(btn => {
+                btn.classList.toggle('visible', show);
+            });
+        }
+
         function toggleSwapColumns() {
             GAME_CONFIG.swapColumns = !GAME_CONFIG.swapColumns;
             const btn = document.getElementById('btn-swap-cols');
             btn.classList.toggle('active-swap', GAME_CONFIG.swapColumns);
             btn.textContent = GAME_CONFIG.swapColumns ? '⇄ Swap Columns: ON' : '⇄ Swap Columns: OFF';
+        }
+
+        function toggleMarkDifficult() {
+            GAME_CONFIG.markDifficult = !GAME_CONFIG.markDifficult;
+            const btn = document.getElementById('btn-mark-difficult');
+            btn.classList.toggle('active-difficult', GAME_CONFIG.markDifficult);
+            btn.textContent = GAME_CONFIG.markDifficult ? '★ Marcar difíciles: ON' : '☆ Marcar difíciles: OFF';
+            updateStarToolButtonsVisibility();
         }
 
         function parseData(rawText, swapCols) {
@@ -1246,7 +1447,8 @@
                             a: swapCols ? col2 : col1,
                             b: swapCols ? col1 : col2,
                             id: index,
-                            status: 'pending'
+                            status: 'pending',
+                            difficult: false
                         });
                     }
                 }
@@ -1258,9 +1460,39 @@
             return parseData(rawText, swapCols);
         }
 
+        function stripHtml(text) {
+            return (text || '').replace(/<[^>]*>/g, '');
+        }
+
+        function createColoredPairSpan(colA, colB) {
+            const textSpan = document.createElement('span');
+
+            const c1 = document.createElement('span');
+            c1.className = 'pair-col1';
+            c1.textContent = stripHtml(colA);
+
+            const sep = document.createElement('span');
+            sep.className = 'pair-sep';
+            sep.textContent = ' — ';
+
+            const c2 = document.createElement('span');
+            c2.className = 'pair-col2';
+            c2.textContent = stripHtml(colB);
+
+            textSpan.appendChild(c1);
+            textSpan.appendChild(sep);
+            textSpan.appendChild(c2);
+            return textSpan;
+        }
+
+        function formatWithStar(htmlText, isDifficult) {
+            if (!GAME_CONFIG.markDifficult || !isDifficult) return htmlText;
+            return '<span class="difficult-star" aria-label="Difícil">★</span>' + htmlText;
+        }
+
         function renderQRCodes() {
             const currentUrl = window.location.href;
-            ['qr-canvas-start', 'qr-canvas-game'].forEach(id => {
+            ['qr-canvas-start'].forEach(id => {
                 const canvas = document.getElementById(id);
                 if (canvas && typeof QRious !== 'undefined') {
                     new QRious({
@@ -1314,15 +1546,42 @@
             }
         }
 
+        function renderCoverImageInContainer(targetDoc, coverUrl) {
+            const startScreen = targetDoc.getElementById('screen-start');
+            if (!startScreen) return;
+
+            const existingImg = startScreen.querySelector('#cover-image-display');
+            if (existingImg) existingImg.remove();
+
+            const trimmedUrl = (coverUrl || '').trim();
+            if (!trimmedUrl) return;
+
+            const titleWrapper = startScreen.querySelector('#start-title-wrapper');
+            if (!titleWrapper) return;
+
+            const img = targetDoc.createElement('img');
+            img.id = 'cover-image-display';
+            img.className = 'cover-image';
+            img.src = trimmedUrl;
+            img.alt = '';
+            img.setAttribute('onerror', "this.style.display='none'");
+
+            titleWrapper.insertAdjacentElement('afterend', img);
+        }
+
         function applyStartScreenData() {
             const formattedTitle = formatTitleWithGrayParens(GAME_CONFIG.displayTitle);
             const startTitleEl = document.getElementById('start-title-display');
             if (startTitleEl) startTitleEl.innerHTML = formattedTitle;
 
+            renderCoverImageInContainer(document, GAME_CONFIG.coverUrl);
+
             const badgeVal = GAME_CONFIG.badgeText || '👯match';
             document.querySelectorAll('.game-type-badge').forEach(el => {
                 el.textContent = badgeVal;
             });
+
+            updateStarToolButtonsVisibility();
 
             populateQuestionCountDropdown(rawItems.length);
 
@@ -1354,6 +1613,7 @@
             }
 
             const rawTitle = document.getElementById('input-title').value;
+            const coverInput = document.getElementById('input-cover-url');
             const nameInfo = buildCompositeBaseName();
 
             GAME_CONFIG.rawInput = rawText;
@@ -1361,7 +1621,8 @@
             GAME_CONFIG.safeTitle = nameInfo.cleanedTitle;
             GAME_CONFIG.displayTitle = getDisplayTitleText(rawTitle);
             GAME_CONFIG.badgeText = getCurrentBadgeText();
-            GAME_CONFIG.proModeDefault = document.getElementById('check-pro-gen').checked;
+            GAME_CONFIG.coverUrl = coverInput ? coverInput.value.trim() : '';
+            GAME_CONFIG.proModeDefault = false;
 
             rawItems = items;
             applyStartScreenData();
@@ -1371,36 +1632,50 @@
             document.getElementById('screen-start').classList.add('active');
         }
 
-        function startGame(shuffleMode) {
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startGame(shuffleMode, customSourceItems = null) {
             proModeActive = document.getElementById('check-pro').checked;
             bambalinaActive = document.getElementById('check-bambalina').checked;
             const swapStartCols = document.getElementById('check-swap-start').checked;
             isLocked = false;
             blockClicksUntil = 0;
 
-            if (!isStandalone) {
-                const rawText = document.getElementById('input-data').value;
-                rawItems = parseData(rawText, GAME_CONFIG.swapColumns);
-                if (rawItems.length === 0) {
-                    alert('Please enter valid pairs.');
-                    return;
+            let chosenRawItems = [];
+            if (customSourceItems && customSourceItems.length > 0) {
+                chosenRawItems = [...customSourceItems];
+            } else {
+                if (!isStandalone) {
+                    const rawText = document.getElementById('input-data').value;
+                    rawItems = parseData(rawText, GAME_CONFIG.swapColumns);
+                    if (rawItems.length === 0) {
+                        alert('Please enter valid pairs.');
+                        return;
+                    }
                 }
-            }
 
-            const targetCount = getSelectedQuestionCount();
-            let chosenRawItems = [...rawItems];
-            if (targetCount < chosenRawItems.length) {
-                if (shuffleMode) {
-                    chosenRawItems.sort(() => Math.random() - 0.5);
+                const targetCount = getSelectedQuestionCount();
+                chosenRawItems = [...rawItems];
+                if (targetCount < chosenRawItems.length) {
+                    if (shuffleMode) {
+                        shuffleArray(chosenRawItems);
+                    }
+                    chosenRawItems = chosenRawItems.slice(0, targetCount);
                 }
-                chosenRawItems = chosenRawItems.slice(0, targetCount);
             }
 
             activeItems = chosenRawItems.map(item => ({
-                a: swapStartCols ? item.b : item.a,
-                b: swapStartCols ? item.a : item.b,
+                a: customSourceItems ? item.a : (swapStartCols ? item.b : item.a),
+                b: customSourceItems ? item.b : (swapStartCols ? item.a : item.b),
                 id: item.id,
-                status: 'pending'
+                status: 'pending',
+                difficult: !!item.difficult
             }));
 
             originalTotal = activeItems.length;
@@ -1408,7 +1683,7 @@
 
             gameQueue = [...activeItems];
             if (shuffleMode) {
-                gameQueue.sort(() => Math.random() - 0.5);
+                shuffleArray(gameQueue);
             }
 
             const hud = document.getElementById('top-left-hud');
@@ -1472,7 +1747,7 @@
                 if (e && e.cancelable) e.preventDefault();
                 if (e) e.stopPropagation();
 
-                blockClicksUntil = Date.now() + 1000;
+                blockClicksUntil = Date.now() + 350;
                 curtain.remove();
             };
 
@@ -1480,6 +1755,24 @@
             curtain.addEventListener('touchend', dismissCurtain);
 
             return curtain;
+        }
+
+        function toggleCurrentItemDifficult(correctBlockEl) {
+            if (!GAME_CONFIG.markDifficult || !currentItem) return;
+            const nextState = !currentItem.difficult;
+            currentItem.difficult = nextState;
+
+            const idxActive = activeItems.findIndex(i => i.id === currentItem.id);
+            if (idxActive !== -1) activeItems[idxActive].difficult = nextState;
+
+            const idxRaw = rawItems.findIndex(i => i.id === currentItem.id);
+            if (idxRaw !== -1) rawItems[idxRaw].difficult = nextState;
+
+            document.getElementById('clue-container').innerHTML = formatWithStar(currentItem.a, nextState);
+            const innerSpan = correctBlockEl.querySelector('.letter-block-inner');
+            if (innerSpan) {
+                innerSpan.innerHTML = formatWithStar(currentItem.b, nextState);
+            }
         }
 
         function nextTurn() {
@@ -1492,13 +1785,16 @@
 
             currentItem = gameQueue[0];
             document.getElementById('counter').textContent = completedCorrectly + ' / ' + originalTotal;
-            document.getElementById('clue-container').innerHTML = currentItem.a;
+            document.getElementById('clue-container').innerHTML = formatWithStar(currentItem.a, currentItem.difficult);
 
+            const swapStartCols = document.getElementById('check-swap-start').checked;
             let options = [currentItem.b];
-            let pool = activeItems.filter(i => i.id !== currentItem.id && i.status !== 'correct').map(i => i.b);
-            pool.sort(() => Math.random() - 0.5);
+            let pool = rawItems
+                .filter(i => i.id !== currentItem.id)
+                .map(i => swapStartCols ? i.a : i.b);
+            shuffleArray(pool);
 
-            for (let i = 0; i < pool.length && options.length < 8; i++) {
+            for (let i = 0; i < pool.length && options.length < 7; i++) {
                 if (!options.includes(pool[i])) {
                     options.push(pool[i]);
                 }
@@ -1513,9 +1809,13 @@
             const container = document.getElementById('options-container');
             container.innerHTML = '';
             options.forEach(opt => {
+                const isCorrectOption = (opt === currentItem.b);
                 const block = document.createElement('div');
                 block.className = 'letter-block';
-                block.innerHTML = opt;
+                const innerSpan = document.createElement('span');
+                innerSpan.className = 'letter-block-inner';
+                innerSpan.innerHTML = isCorrectOption ? formatWithStar(opt, currentItem.difficult) : opt;
+                block.appendChild(innerSpan);
 
                 const plainTextLength = opt.replace(/<[^>]*>/g, '').length;
                 if (plainTextLength < 20) {
@@ -1526,7 +1826,48 @@
                     block.classList.add('size-long');
                 }
 
-                block.addEventListener('click', () => checkAnswer(block, opt));
+                if (GAME_CONFIG.markDifficult && isCorrectOption) {
+                    let pressTimer = null;
+                    let longPressed = false;
+
+                    const startPress = () => {
+                        if (isLocked || Date.now() < blockClicksUntil) return;
+                        longPressed = false;
+                        pressTimer = setTimeout(() => {
+                            longPressed = true;
+                            toggleCurrentItemDifficult(block);
+                        }, 500);
+                    };
+
+                    const cancelPress = () => {
+                        if (pressTimer) {
+                            clearTimeout(pressTimer);
+                            pressTimer = null;
+                        }
+                    };
+
+                    block.addEventListener('mousedown', startPress);
+                    block.addEventListener('touchstart', startPress, { passive: true });
+                    block.addEventListener('mouseup', cancelPress);
+                    block.addEventListener('mouseleave', cancelPress);
+                    block.addEventListener('touchend', cancelPress);
+                    block.addEventListener('touchcancel', cancelPress);
+                    block.addEventListener('touchmove', cancelPress, { passive: true });
+                    block.addEventListener('contextmenu', (e) => e.preventDefault());
+
+                    block.addEventListener('click', (e) => {
+                        if (longPressed) {
+                            longPressed = false;
+                            e.preventDefault();
+                            e.stopPropagation();
+                            return;
+                        }
+                        checkAnswer(block, opt);
+                    });
+                } else {
+                    block.addEventListener('click', () => checkAnswer(block, opt));
+                }
+
                 container.appendChild(block);
             });
 
@@ -1585,17 +1926,49 @@
             const listContainer = document.getElementById('results-list-container');
             listContainer.innerHTML = '';
 
+            let hasDifficult = false;
             activeItems.forEach(item => {
+                if (item.difficult) hasDifficult = true;
                 const div = document.createElement('div');
+                const starPrefix = (GAME_CONFIG.markDifficult && item.difficult)
+                    ? '<span class="difficult-star">★</span>'
+                    : '';
                 if (item.status === 'correct') {
                     div.className = 'result-item correct';
-                    div.innerHTML = '<span class="text-green">✓ ' + item.a + ' - ' + item.b + '</span>';
+                    div.innerHTML = '<span class="text-green">✓ ' + starPrefix + item.a + ' - ' + item.b + '</span>';
                 } else {
                     div.className = 'result-item pending';
-                    div.innerHTML = '<span>' + item.a + ' - ' + item.b + '</span>';
+                    div.innerHTML = '<span>' + starPrefix + item.a + ' - ' + item.b + '</span>';
                 }
                 listContainer.appendChild(div);
             });
+
+            const diffRow = document.getElementById('results-difficult-row');
+            if (diffRow) {
+                diffRow.style.display = (GAME_CONFIG.markDifficult && hasDifficult) ? 'flex' : 'none';
+            }
+        }
+
+        function startDifficultRound() {
+            const diffItems = activeItems.filter(i => i.difficult);
+            if (diffItems.length === 0) return;
+            startGame(true, diffItems);
+        }
+
+        function downloadDifficultCopy() {
+            const diffItems = activeItems.filter(i => i.difficult);
+            if (diffItems.length === 0) return;
+
+            const newRaw = diffItems.map(i => i.a + '\t' + i.b).join('\n');
+            const parsed = diffItems.map((i, idx) => ({
+                a: i.a,
+                b: i.b,
+                id: idx,
+                status: 'pending',
+                difficult: true
+            }));
+
+            buildAndDownloadCopyFromCurrentDoc(parsed, newRaw, false, GAME_CONFIG.compositeName + '-dificiles');
         }
 
         function restartToStart() {
@@ -1615,8 +1988,11 @@
         function showInfo() {
             const overlay = document.getElementById('popup-overlay');
             const content = document.getElementById('popup-content');
+            const extra = GAME_CONFIG.markDifficult
+                ? '<br><br>Mantén pulsada la respuesta correcta para marcarla o desmarcarla con ★.'
+                : '';
             content.innerHTML =
-                '<p style="font-size: 16px; font-weight: 500; color: #111827;">Toca el elemento que corresponde a la pista del cuadro amarillo.</p>';
+                '<p style="font-size: 16px; font-weight: 500; color: #111827;">Toca el elemento que corresponde a la pista del cuadro amarillo.' + extra + '</p>';
             overlay.style.display = 'flex';
         }
 
@@ -1642,7 +2018,7 @@
             dlBtn.textContent = '📥';
             dlBtn.onclick = () => {
                 const link = document.createElement('a');
-                link.download = 'qr-' + GAME_CONFIG.safeTitle + '.png';
+                link.download = 'qr-' + GAME_CONFIG.compositeName + '.png';
                 link.href = bigCanvas.toDataURL('image/png');
                 link.click();
             };
@@ -1669,6 +2045,43 @@
                 document.body.removeChild(link);
                 setTimeout(() => URL.revokeObjectURL(url), 100);
             }
+        }
+
+        /* STARRED ITEMS VIEWER (★) */
+        function openStarredModal() {
+            if (!GAME_CONFIG.markDifficult) return;
+            const listEl = document.getElementById('starred-items-list');
+            listEl.innerHTML = '';
+
+            const starred = rawItems.filter(i => i.difficult);
+            if (starred.length === 0) {
+                const empty = document.createElement('div');
+                empty.style.color = '#64748b';
+                empty.style.fontSize = '14px';
+                empty.style.textAlign = 'center';
+                empty.style.padding = '16px 8px';
+                empty.textContent = 'No hay items marcados con estrella todavía.';
+                listEl.appendChild(empty);
+            } else {
+                starred.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = 'starred-item-row';
+
+                    const star = document.createElement('span');
+                    star.className = 'difficult-picker-star';
+                    star.textContent = '★';
+
+                    row.appendChild(star);
+                    row.appendChild(createColoredPairSpan(item.a, item.b));
+                    listEl.appendChild(row);
+                });
+            }
+
+            document.getElementById('starred-modal').style.display = 'flex';
+        }
+
+        function closeStarredModal() {
+            document.getElementById('starred-modal').style.display = 'none';
         }
 
         /* CONTENT VISUALIZER (👁️) */
@@ -1701,20 +2114,10 @@
             document.getElementById('quick-edit-modal').style.display = 'none';
         }
 
-        function saveQuickEditCopy() {
-            const newRaw = document.getElementById('quick-edit-textarea').value;
-            const newSwap = document.getElementById('quick-edit-swap').checked;
-            const parsed = parseData(newRaw, newSwap);
-
-            if (parsed.length === 0) {
-                alert('Por favor, introduce pares válidos (Columna A, Columna B).');
-                return;
-            }
-
+        function buildAndDownloadCopyFromCurrentDoc(parsedItems, newRaw, newSwap, fileBaseName) {
             const parser = new DOMParser();
             const clonedDoc = parser.parseFromString(document.documentElement.outerHTML, 'text/html');
 
-            // Reset cloned DOM to clean start screen
             const generatorEl = clonedDoc.getElementById('screen-generator');
             if (generatorEl) generatorEl.remove();
 
@@ -1748,23 +2151,35 @@
                 clonedVisualizer.textContent = '';
             }
 
+            const clonedStarredList = clonedDoc.getElementById('starred-items-list');
+            if (clonedStarredList) {
+                clonedStarredList.innerHTML = '';
+            }
+
+            const clonedDiffList = clonedDoc.getElementById('difficult-picker-list');
+            if (clonedDiffList) {
+                clonedDiffList.innerHTML = '';
+            }
+
             const clonedStartCounter = clonedDoc.getElementById('start-item-counter');
             if (clonedStartCounter) {
-                clonedStartCounter.textContent = '0 / ' + parsed.length;
+                clonedStartCounter.textContent = '0 / ' + parsedItems.length;
             }
 
             const clonedSelect = clonedDoc.getElementById('select-question-count');
             if (clonedSelect) {
-                const opts = getQuestionCountOptions(parsed.length);
+                const opts = getQuestionCountOptions(parsedItems.length);
                 clonedSelect.innerHTML = opts.map((n, idx) =>
                     '<option value="' + n + '"' + (idx === 0 ? ' selected' : '') + '>' + n + '</option>'
                 ).join('');
             }
 
-            // Keep compositeName, displayTitle, and badgeText unchanged
+            renderCoverImageInContainer(clonedDoc, GAME_CONFIG.coverUrl);
+
             const updatedConfig = Object.assign({}, GAME_CONFIG, {
                 rawInput: newRaw,
-                swapColumns: newSwap
+                swapColumns: newSwap,
+                compositeName: fileBaseName
             });
 
             const inlineScripts = clonedDoc.querySelectorAll('script:not([src])');
@@ -1777,7 +2192,7 @@
                     );
                     code = code.replace(
                         /let rawItems = \[[\s\S]*?\];/,
-                        'let rawItems = ' + JSON.stringify(parsed) + ';'
+                        'let rawItems = ' + JSON.stringify(parsedItems) + ';'
                     );
                     code = code.replace(
                         /let isStandalone = (?:false|true);/,
@@ -1792,13 +2207,65 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = GAME_CONFIG.compositeName + '.html';
+            link.download = fileBaseName + '.html';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(url), 100);
+        }
 
+        function saveQuickEditCopy() {
+            const newRaw = document.getElementById('quick-edit-textarea').value;
+            const newSwap = document.getElementById('quick-edit-swap').checked;
+            const parsed = parseData(newRaw, newSwap);
+
+            if (parsed.length === 0) {
+                alert('Por favor, introduce pares válidos (Columna A, Columna B).');
+                return;
+            }
+
+            buildAndDownloadCopyFromCurrentDoc(parsed, newRaw, newSwap, GAME_CONFIG.compositeName);
             closeQuickEditModal();
+        }
+
+        /* DIFFICULT ITEMS PICKER ON GENERATE */
+        function openDifficultModal(itemsData) {
+            pendingExportItems = itemsData;
+            const listEl = document.getElementById('difficult-picker-list');
+            listEl.innerHTML = '';
+
+            itemsData.forEach((item, idx) => {
+                const row = document.createElement('label');
+                row.className = 'difficult-picker-row' + (item.difficult ? ' checked' : '');
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.checked = !!item.difficult;
+                cb.onchange = () => {
+                    pendingExportItems[idx].difficult = cb.checked;
+                    row.classList.toggle('checked', cb.checked);
+                    star.textContent = cb.checked ? '★' : '☆';
+                };
+
+                const star = document.createElement('span');
+                star.className = 'difficult-picker-star';
+                star.textContent = item.difficult ? '★' : '☆';
+
+                row.appendChild(cb);
+                row.appendChild(star);
+                row.appendChild(createColoredPairSpan(item.a, item.b));
+                listEl.appendChild(row);
+            });
+
+            document.getElementById('difficult-modal').style.display = 'flex';
+        }
+
+        function closeDifficultModal() {
+            document.getElementById('difficult-modal').style.display = 'none';
+        }
+
+        function confirmDifficultSelectionAndExport() {
+            closeDifficultModal();
+            exportStandaloneHTML(pendingExportItems);
         }
 
         function generateHTML() {
@@ -1809,7 +2276,18 @@
                 return;
             }
 
+            if (GAME_CONFIG.markDifficult) {
+                openDifficultModal(itemsData);
+            } else {
+                exportStandaloneHTML(itemsData);
+            }
+        }
+
+        function exportStandaloneHTML(itemsData) {
+            const rawText = document.getElementById('input-data').value;
             const rawTitle = document.getElementById('input-title').value;
+            const coverInput = document.getElementById('input-cover-url');
+            const coverUrl = coverInput ? coverInput.value.trim() : '';
             const nameInfo = buildCompositeBaseName();
             const badgeText = getCurrentBadgeText();
 
@@ -1819,8 +2297,10 @@
                 safeTitle: nameInfo.cleanedTitle,
                 displayTitle: getDisplayTitleText(rawTitle),
                 badgeText: badgeText,
+                coverUrl: coverUrl,
                 swapColumns: GAME_CONFIG.swapColumns,
-                proModeDefault: document.getElementById('check-pro-gen').checked
+                proModeDefault: false,
+                markDifficult: GAME_CONFIG.markDifficult
             };
 
             let currentScript = document.querySelector('script:not([src])').innerHTML;
@@ -1839,12 +2319,30 @@
 
             const docStyle = document.querySelector('style').innerHTML;
 
-            // Ensure clean start screen in exported HTML
             const startClone = document.getElementById('screen-start').cloneNode(true);
             startClone.classList.add('active');
             startClone.querySelectorAll('.game-type-badge').forEach(el => el.textContent = badgeText);
+            startClone.querySelectorAll('.secret-star-btn').forEach(btn => {
+                btn.classList.toggle('visible', !!exportConfig.markDifficult);
+            });
             const startTitleEl = startClone.querySelector('#start-title-display');
             if (startTitleEl) startTitleEl.innerHTML = formatTitleWithGrayParens(exportConfig.displayTitle);
+
+            const existingCloneImg = startClone.querySelector('#cover-image-display');
+            if (existingCloneImg) existingCloneImg.remove();
+            if (coverUrl) {
+                const titleWrapperEl = startClone.querySelector('#start-title-wrapper');
+                if (titleWrapperEl) {
+                    const imgEl = document.createElement('img');
+                    imgEl.id = 'cover-image-display';
+                    imgEl.className = 'cover-image';
+                    imgEl.src = coverUrl;
+                    imgEl.alt = '';
+                    imgEl.setAttribute('onerror', "this.style.display='none'");
+                    titleWrapperEl.insertAdjacentElement('afterend', imgEl);
+                }
+            }
+
             const startCounterEl = startClone.querySelector('#start-item-counter');
             if (startCounterEl) startCounterEl.textContent = '0 / ' + itemsData.length;
             const startSelectEl = startClone.querySelector('#select-question-count');
@@ -1858,6 +2356,9 @@
             const gameClone = document.getElementById('screen-game').cloneNode(true);
             gameClone.classList.remove('active');
             gameClone.querySelectorAll('.game-type-badge').forEach(el => el.textContent = badgeText);
+            gameClone.querySelectorAll('.secret-star-btn').forEach(btn => {
+                btn.classList.toggle('visible', !!exportConfig.markDifficult);
+            });
 
             const resultsClone = document.getElementById('screen-results').cloneNode(true);
             resultsClone.classList.remove('active');
@@ -1873,7 +2374,9 @@
                 resultsClone.outerHTML + '\n' +
                 document.getElementById('popup-overlay').outerHTML + '\n' +
                 document.getElementById('visualizer-modal').outerHTML + '\n' +
+                document.getElementById('starred-modal').outerHTML + '\n' +
                 document.getElementById('quick-edit-modal').outerHTML + '\n' +
+                document.getElementById('difficult-modal').outerHTML + '\n' +
                 '<script>\n' + currentScript + '\n<\/script>\n</body>\n</html>';
 
             const blob = new Blob([standaloneHTML], { type: 'text/html;charset=utf-8' });
@@ -1892,6 +2395,7 @@
                 initDropdowns();
                 updateFilenamePreview();
                 updateBadgePreview();
+                updateStarToolButtonsVisibility();
             } else {
                 applyStartScreenData();
             }
