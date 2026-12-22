@@ -12,11 +12,12 @@
     --muted: #64748b;
     --border: #e2e8f0;
     --accent: #0366d6;
+    --cols: 3;
   }
   * { box-sizing: border-box; }
   body {
     font-family: system-ui, -apple-system, sans-serif;
-    margin: 16px;
+    margin: 14px;
     background: var(--bg);
     color: var(--text);
   }
@@ -30,64 +31,80 @@
   .back-link {
     display: inline-flex;
     align-items: center;
-    padding: 10px 12px;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
     border-radius: 10px;
     background: var(--surface);
     border: 1px solid var(--border);
     color: var(--text);
     text-decoration: none;
-    font-weight: 600;
-    font-size: 14px;
+    font-weight: 700;
+    font-size: 18px;
+    flex-shrink: 0;
   }
   input {
     flex: 1;
-    min-width: 180px;
-    padding: 10px 12px;
+    min-width: 140px;
+    height: 42px;
+    padding: 0 12px;
     border: 1px solid #cbd5e1;
     border-radius: 10px;
     font-size: 15px;
     background: var(--surface);
     color: var(--text);
+    outline: none;
   }
-  button {
-    padding: 10px 14px;
-    border: 0;
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(3, 102, 214, 0.15);
+  }
+  .cols-group {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 10px;
-    background: var(--accent);
-    color: #fff;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .col-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    padding: 0 12px;
+    height: 40px;
     font-weight: 700;
+    font-size: 14px;
     cursor: pointer;
   }
-  .status {
-    font-size: 13px;
-    color: var(--muted);
-    margin-bottom: 12px;
+  .col-btn.active {
+    background: var(--accent);
+    color: #fff;
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 10px;
   }
   .card {
-    display: flex;
-    flex-direction: column;
+    display: block;
     text-decoration: none;
-    color: inherit;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
     overflow: hidden;
+    aspect-ratio: 4 / 3;
   }
   .card:active { transform: scale(0.98); }
   .thumb {
-    aspect-ratio: 4 / 3;
+    width: 100%;
+    height: 100%;
     background: #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
     color: var(--muted);
-    font-size: 20px;
+    font-size: 22px;
   }
   .thumb img {
     width: 100%;
@@ -95,33 +112,50 @@
     object-fit: cover;
     display: block;
   }
-  .title {
-    padding: 9px 10px;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.3;
-    word-break: break-word;
-  }
 </style>
 </head>
 <body>
   <div class="top">
-    <a class="back-link" href="./">← Índice</a>
-    <input id="q" type="search" placeholder="Filtrar (match, repo...)">
-    <button id="refresh" type="button" title="Forzar relectura">↻</button>
+    <a id="back-link" class="back-link" href="./?acceso=468" aria-label="Volver">←</a>
+    <input id="q" type="search" placeholder="Buscar…" autocomplete="off">
+    <div class="cols-group" role="group" aria-label="Miniaturas por fila">
+      <button class="col-btn active" data-cols="3" type="button">3</button>
+      <button class="col-btn" data-cols="2" type="button">2</button>
+      <button class="col-btn" data-cols="1" type="button">1</button>
+    </div>
   </div>
-  <div id="status" class="status">Cargando…</div>
   <div id="grid" class="grid"></div>
 
 <script>
 const OWNER = 'jlts059';
 const REPO = 'apps';
-const FOLDER = 'me/'; // Ajusta si la carpeta en el repo tiene otro nombre
+const FOLDER = 'me/';
 const CACHE_KEY = 'jlts_me_covers_v1';
+const COLS_KEY = 'jlts_me_cols_v1';
+
+const params = new URLSearchParams(window.location.search);
+const acceso = params.get('acceso') || '468';
+document.getElementById('back-link').href = `./?acceso=${encodeURIComponent(acceso)}`;
 
 const grid = document.getElementById('grid');
-const statusEl = document.getElementById('status');
 const qEl = document.getElementById('q');
+const colButtons = Array.from(document.querySelectorAll('.col-btn'));
+
+function setCols(cols) {
+  const valid = [3, 2, 1].includes(Number(cols)) ? Number(cols) : 3;
+  document.documentElement.style.setProperty('--cols', String(valid));
+  colButtons.forEach(btn => btn.classList.toggle('active', Number(btn.dataset.cols) === valid));
+  try { localStorage.setItem(COLS_KEY, String(valid)); } catch {}
+}
+
+colButtons.forEach(btn => {
+  btn.addEventListener('click', () => setCols(btn.dataset.cols));
+});
+
+try {
+  const savedCols = localStorage.getItem(COLS_KEY);
+  if (savedCols) setCols(savedCols);
+} catch {}
 
 function loadCache() {
   try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); }
@@ -139,15 +173,11 @@ function extractCover(html) {
   return doc.querySelector('#cover-image-display')?.getAttribute('src') || '';
 }
 
-async function run(force = false) {
-  statusEl.textContent = 'Consultando árbol de GitHub…';
-  const cache = force ? {} : loadCache();
+async function run() {
+  const cache = loadCache();
 
   const treeRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/main?recursive=1`);
-  if (!treeRes.ok) {
-    statusEl.textContent = 'No se pudo consultar la API de GitHub (límite temporal o red).';
-    return;
-  }
+  if (!treeRes.ok) return;
   const treeData = await treeRes.json();
 
   const files = (treeData.tree || []).filter(item => {
@@ -158,7 +188,6 @@ async function run(force = false) {
   }).sort((a, b) => a.path.localeCompare(b.path));
 
   const items = [];
-  let fetched = 0;
 
   for (const f of files) {
     let cover = cache[f.path]?.sha === f.sha ? cache[f.path].cover : undefined;
@@ -171,7 +200,6 @@ async function run(force = false) {
         cover = '';
       }
       cache[f.path] = { sha: f.sha, cover };
-      fetched++;
     }
     items.push({
       path: f.path,
@@ -188,27 +216,24 @@ async function run(force = false) {
 
   window.__ME_ITEMS__ = items;
   render();
-  statusEl.textContent = `${items.length} juegos · ${fetched} actualizados desde red`;
 }
 
 function render() {
   const term = qEl.value.trim().toLowerCase();
   const list = (window.__ME_ITEMS__ || []).filter(x => x.name.toLowerCase().includes(term));
   grid.innerHTML = list.map(x => `
-    <a class="card" href="https://${OWNER}.github.io/${REPO}/${x.path}">
+    <a class="card" href="https://${OWNER}.github.io/${REPO}/${x.path}" title="${x.name.replace(/[-_]+/g, ' ')}">
       <div class="thumb">
         ${x.cover
           ? `<img src="${x.cover}" loading="lazy" alt="" onerror="this.parentElement.textContent='—'">`
           : '—'}
       </div>
-      <div class="title">${x.name.replace(/[-_]+/g, ' ')}</div>
     </a>
   `).join('');
 }
 
 qEl.addEventListener('input', render);
-document.getElementById('refresh').addEventListener('click', () => run(true));
-run(false);
+run();
 </script>
 </body>
 </html>

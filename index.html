@@ -492,8 +492,9 @@
             contentDiv.className = 'tab-content';
 
             if (cleanKey === 'me') {
+                const accesoParam = new URLSearchParams(window.location.search).get('acceso') || '468';
                 const galLink = document.createElement('a');
-                galLink.href = `https://${repoOwner}.github.io/${repoName}/galeria-me.html`;
+                galLink.href = `https://${repoOwner}.github.io/${repoName}/galeria-me.html?acceso=${encodeURIComponent(accesoParam)}`;
                 galLink.className = 'gallery-banner';
                 galLink.innerHTML = '<span>🖼️ Ver carpeta en modo galería</span><span>↗</span>';
                 contentDiv.appendChild(galLink);
