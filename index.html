@@ -172,6 +172,27 @@
         .tab-content { display: none; animation: fadeIn 0.5s; }
         .tab-content.active { display: block; }
 
+        /* Banner de acceso a la galería visual de la carpeta me */
+        .gallery-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            color: #1d4ed8;
+            text-decoration: none;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+        .gallery-banner:hover {
+            background: #dbeafe;
+            border-color: #0366d6;
+        }
+
         /* Estilos para los bloques Collapsibles (Subcarpetas) */
         details.app-group {
             background: #f1f5f9;
@@ -318,7 +339,8 @@
                 allHtmlFiles = items.filter(item => 
                     item.type === 'blob' && 
                     item.path.endsWith('.html') && 
-                    !item.path.toLowerCase().endsWith('index.html')
+                    !item.path.toLowerCase().endsWith('index.html') &&
+                    item.path.toLowerCase() !== 'galeria-me.html'
                 );
 
                 allHtmlFiles.sort((a, b) => a.path.localeCompare(b.path));
@@ -468,6 +490,15 @@
             const contentDiv = document.createElement('div');
             contentDiv.id = name;
             contentDiv.className = 'tab-content';
+
+            if (cleanKey === 'me') {
+                const galLink = document.createElement('a');
+                galLink.href = `https://${repoOwner}.github.io/${repoName}/galeria-me.html`;
+                galLink.className = 'gallery-banner';
+                galLink.innerHTML = '<span>🖼️ Ver carpeta en modo galería</span><span>↗</span>';
+                contentDiv.appendChild(galLink);
+            }
+
             contentsContainer.appendChild(contentDiv);
         }
 

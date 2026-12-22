@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galería · me</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #0366d6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    margin: 16px;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .top {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  input {
+    flex: 1;
+    min-width: 180px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 15px;
+    background: var(--surface);
+    color: var(--text);
+  }
+  button {
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .status {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .card:active { transform: scale(0.98); }
+  .thumb {
+    aspect-ratio: 4 / 3;
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 20px;
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .title {
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    word-break: break-word;
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <a class="back-link" href="./">← Índice</a>
+    <input id="q" type="search" placeholder="Filtrar (match, repo...)">
+    <button id="refresh" type="button" title="Forzar relectura">↻</button>
+  </div>
+  <div id="status" class="status">Cargando…</div>
+  <div id="grid" class="grid"></div>
+
+<script>
+const OWNER = 'jlts059';
+const REPO = 'apps';
+const FOLDER = 'me/'; // Ajusta si la carpeta en el repo tiene otro nombre
+const CACHE_KEY = 'jlts_me_covers_v1';
+
+const grid = document.getElementById('grid');
+const statusEl = document.getElementById('status');
+const qEl = document.getElementById('q');
+
+function loadCache() {
+  try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); }
+  catch { return {}; }
+}
+
+function saveCache(obj) {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(obj)); } catch {}
+}
+
+function extractCover(html) {
+  const m = html.match(/"coverUrl"\s*:\s*"([^"]*)"/);
+  if (m && m[1]) return m[1];
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return doc.querySelector('#cover-image-display')?.getAttribute('src') || '';
+}
+
+async function run(force = false) {
+  statusEl.textContent = 'Consultando árbol de GitHub…';
+  const cache = force ? {} : loadCache();
+
+  const treeRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/main?recursive=1`);
+  if (!treeRes.ok) {
+    statusEl.textContent = 'No se pudo consultar la API de GitHub (límite temporal o red).';
+    return;
+  }
+  const treeData = await treeRes.json();
+
+  const files = (treeData.tree || []).filter(item => {
+    if (item.type !== 'blob' || !item.path.endsWith('.html')) return false;
+    if (!item.path.startsWith(FOLDER)) return false;
+    const rest = item.path.slice(FOLDER.length);
+    return rest.length > 0 && !rest.includes('/');
+  }).sort((a, b) => a.path.localeCompare(b.path));
+
+  const items = [];
+  let fetched = 0;
+
+  for (const f of files) {
+    let cover = cache[f.path]?.sha === f.sha ? cache[f.path].cover : undefined;
+    if (cover === undefined) {
+      const url = `https://${OWNER}.github.io/${REPO}/${f.path}`;
+      try {
+        const html = await (await fetch(url)).text();
+        cover = extractCover(html);
+      } catch {
+        cover = '';
+      }
+      cache[f.path] = { sha: f.sha, cover };
+      fetched++;
+    }
+    items.push({
+      path: f.path,
+      name: f.path.split('/').pop().replace(/\.html$/i, ''),
+      cover
+    });
+  }
+
+  const validPaths = new Set(files.map(f => f.path));
+  for (const k of Object.keys(cache)) {
+    if (!validPaths.has(k)) delete cache[k];
+  }
+  saveCache(cache);
+
+  window.__ME_ITEMS__ = items;
+  render();
+  statusEl.textContent = `${items.length} juegos · ${fetched} actualizados desde red`;
+}
+
+function render() {
+  const term = qEl.value.trim().toLowerCase();
+  const list = (window.__ME_ITEMS__ || []).filter(x => x.name.toLowerCase().includes(term));
+  grid.innerHTML = list.map(x => `
+    <a class="card" href="https://${OWNER}.github.io/${REPO}/${x.path}">
+      <div class="thumb">
+        ${x.cover
+          ? `<img src="${x.cover}" loading="lazy" alt="" onerror="this.parentElement.textContent='—'">`
+          : '—'}
+      </div>
+      <div class="title">${x.name.replace(/[-_]+/g, ' ')}</div>
+    </a>
+  `).join('');
+}
+
+qEl.addEventListener('input', render);
+document.getElementById('refresh').addEventListener('click', () => run(true));
+run(false);
+</script>
+</body>
+</html>

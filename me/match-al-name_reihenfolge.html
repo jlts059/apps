@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>👯match - Name Reihenfolge</title>
+<title>👯match - name reihenfolge</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <style>
         :root {
@@ -22,6 +22,7 @@
             --clue-bg: #fef08a;
             --tile-bg: #e0f2fe;
             --tile-border: #bae6fd;
+            --star-color: #d97706;
         }
 
         * {
@@ -347,6 +348,12 @@
             color: #1d4ed8;
         }
 
+        .btn-swap.active-difficult {
+            background-color: #fef3c7;
+            border-color: #f59e0b;
+            color: #b45309;
+        }
+
         .checkbox-group-start {
             display: flex;
             flex-direction: column;
@@ -559,6 +566,15 @@
             height: 32px !important;
         }
 
+        /* STAR BADGE FOR DIFFICULT ITEMS */
+        .difficult-star {
+            color: var(--star-color);
+            font-size: 0.95em;
+            margin-right: 4px;
+            vertical-align: baseline;
+            user-select: none;
+        }
+
         /* CLUE & TILES + BAMBALINA CURTAIN */
         #clue-container {
             font-size: 24px;
@@ -624,6 +640,8 @@
             border-radius: 10px;
             cursor: pointer;
             user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
             text-align: center;
             transition: transform 0.1s ease, background-color 0.2s ease, opacity 0.2s ease;
             flex-grow: 1;
@@ -634,6 +652,16 @@
             justify-content: center;
             min-height: 42px;
             line-height: 1.2;
+        }
+
+        .letter-block-inner {
+            display: inline;
+            white-space: normal;
+        }
+
+        .letter-block b,
+        .letter-block strong {
+            font-weight: 800;
         }
 
         .size-short {
@@ -680,7 +708,7 @@
 
         #btn-stop { background-color: var(--stop-btn); }
 
-        /* SECRET BOTTOM-RIGHT TOOLS (VISUALIZER, QUICK-EDIT, BACKUP) */
+        /* SECRET BOTTOM-RIGHT TOOLS (STARRED LIST, VISUALIZER, QUICK-EDIT, BACKUP) */
         .secret-tools-bar {
             position: absolute;
             bottom: 2px;
@@ -706,6 +734,19 @@
 
         .secret-tool-btn:hover {
             color: #475569;
+        }
+
+        .secret-star-btn {
+            display: none;
+            font-size: 13px;
+        }
+
+        .secret-star-btn.visible {
+            display: inline-block;
+        }
+
+        .secret-star-btn:hover {
+            color: var(--star-color);
         }
 
         /* POPUPS, MODALS & QR LIGHTBOX */
@@ -784,6 +825,79 @@
             color: #1e293b;
         }
 
+        /* DIFFICULT ITEMS SELECTOR & STARRED VIEWER LISTS */
+        .difficult-picker-list,
+        .starred-items-list {
+            width: 100%;
+            max-height: 320px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            text-align: left;
+        }
+
+        .difficult-picker-row,
+        .starred-item-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            font-size: 14px;
+            color: #1e293b;
+            line-height: 1.4;
+        }
+
+        .difficult-picker-row {
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .difficult-picker-row.checked {
+            background: #fffbeb;
+            border-color: #f59e0b;
+        }
+
+        .starred-item-row {
+            background: #fffbeb;
+            border-color: #fde68a;
+        }
+
+        .difficult-picker-row input {
+            width: auto;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .difficult-picker-star {
+            font-size: 16px;
+            color: #cbd5e1;
+            flex-shrink: 0;
+        }
+
+        .difficult-picker-row.checked .difficult-picker-star,
+        .starred-item-row .difficult-picker-star {
+            color: var(--star-color);
+        }
+
+        .pair-col1 {
+            color: #1e293b;
+        }
+
+        .pair-sep {
+            color: #94a3b8;
+            padding: 0 4px;
+        }
+
+        .pair-col2 {
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+
         .modal-actions {
             display: flex;
             gap: 10px;
@@ -803,7 +917,7 @@
         }
 
         .qr-download-btn {
-            background-color: var(--next-btn);
+            background-color: transparent;
             color: white;
             border: none;
             border-radius: 8px;
@@ -847,6 +961,31 @@
         .result-item.correct { background-color: var(--success-bg); border-left-color: var(--success-green); }
         .result-item.pending { background-color: #eff6ff; border-left-color: #3b82f6; color: #1d4ed8; }
         .text-green { color: var(--success-dark); font-weight: bold; }
+
+        .results-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .results-difficult-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        #btn-download-difficult {
+            background-color: #d97706;
+            font-size: 15px;
+        }
+
+        #btn-play-difficult {
+            background-color: var(--shuffle-btn);
+            font-size: 15px;
+        }
+
         #btn-restart { background-color: #4b5563; }
     </style>
 </head>
@@ -861,10 +1000,10 @@
         </div>
 
         <div id="start-title-wrapper" style="margin-top: 32px; width: 100%;">
-            <div id="start-title-display" class="standalone-title home-title">Name Reihenfolge</div>
+            <div id="start-title-display" class="standalone-title home-title">name reihenfolge</div>
         </div><img id="cover-image-display" class="cover-image" src="https://m.media-amazon.com/images/I/81jtKmNoyPL._AC_UF894,1000_QL80_.jpg" alt="" onerror="this.style.display='none'">
 
-        <div id="start-item-counter" class="start-counter-box">0 / 93</div>
+        <div id="start-item-counter" class="start-counter-box">0 / 47</div>
 
         <div class="btn-group" style="margin-top: 6px;">
             <button type="button" id="btn-go" onclick="startGame(false)">GO</button>
@@ -889,12 +1028,13 @@
                 </label>
                 <label class="checkbox-container" for="select-question-count">
                     <span>nº preguntas:</span>
-                    <select id="select-question-count" class="question-count-select" onchange="onQuestionCountChange()"><option value="93" selected="">93</option><option value="88">88</option><option value="83">83</option><option value="78">78</option><option value="73">73</option><option value="68">68</option><option value="63">63</option><option value="58">58</option><option value="53">53</option><option value="48">48</option><option value="43">43</option><option value="38">38</option><option value="33">33</option><option value="28">28</option><option value="23">23</option><option value="18">18</option><option value="13">13</option></select>
+                    <select id="select-question-count" class="question-count-select" onchange="onQuestionCountChange()"><option value="47" selected="">47</option><option value="42">42</option><option value="37">37</option><option value="32">32</option><option value="27">27</option><option value="22">22</option><option value="17">17</option><option value="12">12</option></select>
                 </label>
             </div>
         </div>
 
         <div class="secret-tools-bar">
+            <button type="button" class="secret-tool-btn secret-star-btn visible" onclick="openStarredModal()" title="Ver marcados con estrella">★</button>
             <button type="button" class="secret-tool-btn" onclick="openContentVisualizer()" title="View Content">👁️</button>
             <button type="button" class="secret-tool-btn" onclick="openQuickEditModal()" title="Edit &amp; Save Copy">✏️</button>
             <button type="button" class="secret-tool-btn" onclick="triggerSecretBackup()" title="Backup">📥</button>
@@ -909,9 +1049,6 @@
             <div class="top-right-inline">
                 <span class="game-type-badge">👯match</span>
                 <div class="info-btn" onclick="showInfo()" title="Instructions">ℹ️</div>
-                <div class="qr-widget" onclick="expandQR()" title="Expand QR">
-                    <canvas id="qr-canvas-game" height="120" width="120"></canvas>
-                </div>
             </div>
         </div>
 
@@ -928,6 +1065,7 @@
         </div>
 
         <div class="secret-tools-bar">
+            <button type="button" class="secret-tool-btn secret-star-btn visible" onclick="openStarredModal()" title="Ver marcados con estrella">★</button>
             <button type="button" class="secret-tool-btn" onclick="openContentVisualizer()" title="View Content">👁️</button>
             <button type="button" class="secret-tool-btn" onclick="openQuickEditModal()" title="Edit &amp; Save Copy">✏️</button>
             <button type="button" class="secret-tool-btn" onclick="triggerSecretBackup()" title="Backup">📥</button>
@@ -938,7 +1076,13 @@
             <div id="res-score-line">0 / 0 🏆(00:00)</div>
         </div>
         <div class="results-list" id="results-list-container"></div>
-        <button type="button" id="btn-restart" onclick="restartToStart()">Restart</button>
+        <div class="results-actions">
+            <div class="results-difficult-row" id="results-difficult-row" style="display: none;">
+                <button type="button" id="btn-play-difficult" onclick="startDifficultRound()">★ Ronda sólo difíciles</button>
+                <button type="button" id="btn-download-difficult" onclick="downloadDifficultCopy()">📥 Descargar sólo difíciles</button>
+            </div>
+            <button type="button" id="btn-restart" onclick="restartToStart()">Restart</button>
+        </div>
     </div>
 <div id="popup-overlay" class="popup-overlay" onclick="closePopup()">
         <div class="popup-content" id="popup-content" onclick="event.stopPropagation()"></div>
@@ -949,6 +1093,15 @@
             <div id="visualizer-content" class="visualizer-list"></div>
             <div class="modal-actions">
                 <button type="button" class="btn-modal-cancel" onclick="closeVisualizerModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+<div id="starred-modal" class="modal-overlay" onclick="closeStarredModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-title">Items marcados con estrella (★)</div>
+            <div id="starred-items-list" class="starred-items-list"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-modal-cancel" onclick="closeStarredModal()">Cerrar</button>
             </div>
         </div>
     </div>
@@ -966,11 +1119,21 @@
             </div>
         </div>
     </div>
+<div id="difficult-modal" class="modal-overlay" onclick="closeDifficultModal()" style="display: none;">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-title">Marcar items difíciles (★)</div>
+            <div id="difficult-picker-list" class="difficult-picker-list"><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¿es esto suyo?</span><span class="pair-sep"> — </span><span class="pair-col2">ist das von Ihnen?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">stephan, un ataque de furia (a_) demuestra (b_) lo necesario que es esto</span><span class="pair-sep"> — </span><span class="pair-col2">Stephan, ein Ausraster beweist, wie nötig das ist</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">qué tal, cómo va (n_ w_ g_)</span><span class="pair-sep"> — </span><span class="pair-col2">Na, was geht?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">he caído en eso (- ¿en qué?)</span><span class="pair-sep"> — </span><span class="pair-col2">Ich bin darauf reingefallen (- worauf?)</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡qué bien te ves! (g_ ...)</span><span class="pair-sep"> — </span><span class="pair-col2">Gut siehst du aus!</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">hasta donde pude (s_ i_ n_ k_)</span><span class="pair-sep"> — </span><span class="pair-col2">Soweit ich nur konnte</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">no querría aburrirte con detalles</span><span class="pair-sep"> — </span><span class="pair-col2">Ich möchte dich nicht mit Details /deˈtai/ langweilen</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡ambiente increíble! (B_s_)</span><span class="pair-sep"> — </span><span class="pair-col2">Bombenstimmung!</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡nos vemos! (m_ s_ s_)</span><span class="pair-sep"> — </span><span class="pair-col2">Man sieht sich!</span></span></label><label class="difficult-picker-row checked"><input type="checkbox"><span class="difficult-picker-star">★</span><span><span class="pair-col1">qué quiere anunciar (v_)?</span><span class="pair-sep"> — </span><span class="pair-col2">Was will sie verkünden?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¿eh?</span><span class="pair-sep"> — </span><span class="pair-col2">Äh?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">sí-í</span><span class="pair-sep"> — </span><span class="pair-col2">Ja-ah</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">estamos trabajando en paul</span><span class="pair-sep"> — </span><span class="pair-col2">Wir arbeiten an Paul</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">(te deseo) todo lo bueno desde el corazón</span><span class="pair-sep"> — </span><span class="pair-col2">Von Herzen alles Gute</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">eso es agua de borrajas (s_ u_ r_)</span><span class="pair-sep"> — </span><span class="pair-col2">Das ist Schall und Rauch</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">se deja manejar por mamá (w_)</span><span class="pair-sep"> — </span><span class="pair-col2">Er lässt sich von Mama wickeln</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">eres súper infantil</span><span class="pair-sep"> — </span><span class="pair-col2">Du bist mega kindisch</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">recurrimos (n_) a un vientre de alquiler (L_m_)</span><span class="pair-sep"> — </span><span class="pair-col2">Wir nehmen eine Leihmutter</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">hay que parar cuando mejor está</span><span class="pair-sep"> — </span><span class="pair-col2">Man soll aufhören, wenn's am schönsten ist</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¿tienes idea de dónde hay cigarrillos?</span><span class="pair-sep"> — </span><span class="pair-col2">Hast du eine Ahnung, wo's Kippen gibt?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡eso parece! (s_ s_)</span><span class="pair-sep"> — </span><span class="pair-col2">Scheint so!</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">a los 40 es cuesta abajo (b_)</span><span class="pair-sep"> — </span><span class="pair-col2">Mit 40 gibt's bergab (berg-ab)</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡qué bien ha estao! (s_ w_'s)</span><span class="pair-sep"> — </span><span class="pair-col2">Schön war's! (Nach den Getränken)</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">ahora mismo me siento muy cerca de ti</span><span class="pair-sep"> — </span><span class="pair-col2">Ich fühle mich dir gerade sehr nah</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">las alergias de paula / es alérgica</span><span class="pair-sep"> — </span><span class="pair-col2">Paulas Allergien /...i:n/ / sie ist allergisch</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">por interés puramente matemático</span><span class="pair-sep"> — </span><span class="pair-col2">Aus rein mathematischem Interesse</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">ve al grano (k_ z_ p_)</span><span class="pair-sep"> — </span><span class="pair-col2">Komm zum Punkt</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">esta familia es una farsa enorme (r_g_)</span><span class="pair-sep"> — </span><span class="pair-col2">Diese Familie ist ein riesengroßes Fake</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">póngame (o invíteme a) un tequila sunrise</span><span class="pair-sep"> — </span><span class="pair-col2">Geben Sie mir einen Tequila Sunrise aus</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">buah, qué pedazo de vista (a_)</span><span class="pair-sep"> — </span><span class="pair-col2">Boa, geile Aussicht</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">doy clases particulares (N_ g_)</span><span class="pair-sep"> — </span><span class="pair-col2">Ich gebe Nachhilfe</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¿no podría haberlo hecho lucía?</span><span class="pair-sep"> — </span><span class="pair-col2">Hätte Lucia das nicht machen können?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">(presentándose X m_ N_) soy König</span><span class="pair-sep"> — </span><span class="pair-col2">König mein Name</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">qué hay en el menú (E_p_)</span><span class="pair-sep"> — </span><span class="pair-col2">Was steht auf dem Essensplan?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¿cuánto levantas? ¿cuánto peso por lado?</span><span class="pair-sep"> — </span><span class="pair-col2">Wie viel stemmst du? Wie viel Gewicht pro Seite</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">en la sauna (b_ S_) cuenta cada segundo</span><span class="pair-sep"> — </span><span class="pair-col2">Beim Saunieren zählt jede Sekunde</span></span></label><label class="difficult-picker-row checked"><input type="checkbox"><span class="difficult-picker-star">★</span><span><span class="pair-col1">nos hemos quedado tirados en núremberg, ¡qué horror!</span><span class="pair-sep"> — </span><span class="pair-col2">Wir sind in Nürnberg gestrandet, was für ein Horror!</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">ya saldrá bien (d_ w_ s_ k_)</span><span class="pair-sep"> — </span><span class="pair-col2">Das wird schon klappen</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">qué familias son las más interesantes de la historia de la literatura</span><span class="pair-sep"> — </span><span class="pair-col2">Welche Familien sind in der Literaturgeschichte die interessantesten?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">bueno, en cierto modo sí (j_, i_ s_)</span><span class="pair-sep"> — </span><span class="pair-col2">Jo, irgendwie schon</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡subid, os estoy esperando!</span><span class="pair-sep"> — </span><span class="pair-col2">Kommt rauf, ich warte auf euch!</span></span></label><label class="difficult-picker-row checked"><input type="checkbox"><span class="difficult-picker-star">★</span><span><span class="pair-col1">ahí se mandan fotos explícitas (e_), ¿no?</span><span class="pair-sep"> — </span><span class="pair-col2">Da schickt man sich eindeutige Fotos, oder?</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">voy a arreglarme / a mí ya me has dejado hecho polvo (mismo verbo, juego de palabras)</span><span class="pair-sep"> — </span><span class="pair-col2">Ich gehe mich fertig machen / mich hast du ja schon fertig gemacht</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¡qué emocionante! (a_)</span><span class="pair-sep"> — </span><span class="pair-col2">So aufregend!</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">antes teníamos sexo dos veces por semana</span><span class="pair-sep"> — </span><span class="pair-col2">Früher hatten wir zweimal die Woche Sex</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">that can wait till tomorrow (d_ h_ d_ s_ b_ m_ Z_)</span><span class="pair-sep"> — </span><span class="pair-col2">Das hat doch sicher bis morgen Zeit</span></span></label><label class="difficult-picker-row"><input type="checkbox"><span class="difficult-picker-star">☆</span><span><span class="pair-col1">¿por qué será...? / how could that be? (w_)</span><span class="pair-sep"> — </span><span class="pair-col2">Warum wohl ...?</span></span></label></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-modal-cancel" onclick="closeDifficultModal()">Cancelar</button>
+                <button type="button" class="btn-modal-save" onclick="confirmDifficultSelectionAndExport()">Generar HTML</button>
+            </div>
+        </div>
+    </div>
 <script>
 
-        let GAME_CONFIG = {"rawInput":"¿es esto suyo?\tist das von Ihnen?\nstephan, un ataque de furia (a_) demuestra (b_) lo necesario que es esto\tStephan, ein Ausraster beweist, wie nötig das ist\nqué tal, cómo va (n_ w_ g_)\tNa, was geht?\nhe caído en eso (- ¿en qué?)\tIch bin darauf reingefallen (- worauf?)\n¡qué bien te ves! (g_ ...)\tGut siehst du aus!\nhasta donde pude (s_ i_ n_ k_)\tSoweit ich nur konnte\nno querría aburrirte con detalles\tIch möchte dich nicht mit Details /deˈtai/ langweilen\n¡ambiente increíble! (B_s_)\tBombenstimmung!\n¡nos vemos! (m_ s_ s_)\tMan sieht sich!\nqué quiere anunciar (v_)?\tWas will sie verkünden?\n¿eh?\tÄh?\nsí-í\tJa-ah\nestamos trabajando en paul\tWir arbeiten an Paul\n(te deseo) todo lo bueno desde el corazón\tVon Herzen alles Gute\neso es agua de borrajas (s_ u_ r_)\tDas ist Schall und Rauch\nse deja manejar por mamá (w_)\tEr lässt sich von Mama wickeln\neres súper infantil\tDu bist mega kindisch\nrecurrimos (n_) a un vientre de alquiler (L_m_)\tWir nehmen eine Leihmutter\nhay que parar cuando mejor está\tMan soll aufhören, wenn's am schönsten ist\n¿tienes idea de dónde hay cigarrillos?\tHast du eine Ahnung, wo's Kippen gibt?\n¡eso parece! (s_ s_)\tScheint so!\na los 40 es cuesta abajo (b_)\tMit 40 gibt's bergab (berg-ab)\n¡qué bien ha estao! (s_ w_'s)\tSchön war's! (Nach den Getränken)\nahora mismo me siento muy cerca de ti\tIch fühle mich dir gerade sehr nah\nlas alergias de paula / es alérgica\tPaulas Allergien /...i:n/ / sie ist allergisch\npor interés puramente matemático\tAus rein mathematischem Interesse\nve al grano (k_ z_ p_)\tKomm zum Punkt\nesta familia es una farsa enorme (r_g_)\tDiese Familie ist ein riesengroßes Fake\npóngame (o <b>invíteme</b> a) un tequila sunrise\tGeben Sie mir einen Tequila Sunrise aus\nbuah, qué pedazo de vista (a_)\tBoa, geile Aussicht\ndoy clases particulares (N_ g_)\tIch gebe Nachhilfe\n¿no podría haberlo hecho lucía?\tHätte Lucia das nicht machen können?\n(presentándose X m_ N_) soy König\tKönig mein Name\nqué hay en el menú (E_p_)\tWas steht auf dem Essensplan?\n¿cuánto levantas? ¿cuánto peso por lado?\tWie viel stemmst du? Wie viel Gewicht pro Seite\nen la sauna (b_ S_) cuenta cada segundo\tBeim Saunieren zählt jede Sekunde\nnos hemos quedado tirados en núremberg, ¡qué horror!\tWir sind in Nürnberg gestrandet, was für ein Horror!\nya saldrá bien (d_ w_ s_ k_)\tDas wird schon klappen\nqué familias son las más interesantes de la historia de la literatura\tWelche Familien sind in der Literaturgeschichte die interessantesten?\nbueno, en cierto modo sí (j_, i_ s_)\tJo, irgendwie schon\n¡subid, os estoy esperando!\tKommt rauf, ich warte auf euch!\nahí se mandan fotos explícitas (e_), ¿no?\tDa schickt man sich eindeutige Fotos, oder?\nvoy a arreglarme / a mí ya me has dejado hecho polvo (mismo verbo, juego de palabras)\tIch gehe mich fertig machen / mich hast du ja schon fertig gemacht\n¡qué emocionante! (a_)\tSo aufregend!\nantes teníamos sexo dos veces por semana\tFrüher hatten wir zweimal die Woche Sex\nthat can wait till tomorrow (d_ h_ d_ s_ b_ m_ Z_)\tDas hat doch sicher bis morgen Zeit\n¿por qué será...? / how could that be? (w_)\tWarum wohl ...?¿es esto suyo?\tist das von Ihnen?\nstephan, un ataque de furia (a_) demuestra (b_) lo necesario que es esto\tStephan, ein Ausraster beweist, wie nötig das ist\nqué tal, cómo va (n_ w_ g_)\tNa, was geht?\nhe caído en eso (- ¿en qué?)\tIch bin darauf reingefallen (- worauf?)\n¡qué bien te ves! (g_ ...)\tGut siehst du aus!\nhasta donde pude (s_ i_ n_ k_)\tSoweit ich nur konnte\nno querría aburrirte con detalles\tIch möchte dich nicht mit Details /deˈtai/ langweilen\n¡ambiente increíble! (B_s_)\tBombenstimmung!\n¡nos vemos! (m_ s_ s_)\tMan sieht sich!\nqué quiere anunciar (v_)?\tWas will sie verkünden?\n¿eh?\tÄh?\nsí-í\tJa-ah\nestamos trabajando en paul\tWir arbeiten an Paul\n(te deseo) todo lo bueno desde el corazón\tVon Herzen alles Gute\neso es agua de borrajas (s_ u_ r_)\tDas ist Schall und Rauch\nse deja manejar por mamá (w_)\tEr lässt sich von Mama wickeln\neres súper infantil\tDu bist mega kindisch\nrecurrimos (n_) a un vientre de alquiler (L_m_)\tWir nehmen eine Leihmutter\nhay que parar cuando mejor está\tMan soll aufhören, wenn's am schönsten ist\n¿tienes idea de dónde hay cigarrillos?\tHast du eine Ahnung, wo's Kippen gibt?\n¡eso parece! (s_ s_)\tScheint so!\na los 40 es cuesta abajo (b_)\tMit 40 gibt's bergab (berg-ab)\n¡qué bien ha estao! (s_ w_'s)\tSchön war's! (Nach den Getränken)\nahora mismo me siento muy cerca de ti\tIch fühle mich dir gerade sehr nah\nlas alergias de paula / es alérgica\tPaulas Allergien /...i:n/ / sie ist allergisch\npor interés puramente matemático\tAus rein mathematischem Interesse\nve al grano (k_ z_ p_)\tKomm zum Punkt\nesta familia es una farsa enorme (r_g_)\tDiese Familie ist ein riesengroßes Fake\npóngame (o <b>invíteme</b> a) un tequila sunrise\tGeben Sie mir einen Tequila Sunrise aus\nbuah, qué pedazo de vista (a_)\tBoa, geile Aussicht\ndoy clases particulares (N_ g_)\tIch gebe Nachhilfe\n¿no podría haberlo hecho lucía?\tHätte Lucia das nicht machen können?\n(presentándose X m_ N_) soy König\tKönig mein Name\nqué hay en el menú (E_p_)\tWas steht auf dem Essensplan?\n¿cuánto levantas? ¿cuánto peso por lado?\tWie viel stemmst du? Wie viel Gewicht pro Seite\nen la sauna (b_ S_) cuenta cada segundo\tBeim Saunieren zählt jede Sekunde\nnos hemos quedado tirados en núremberg, ¡qué horror!\tWir sind in Nürnberg gestrandet, was für ein Horror!\nya saldrá bien (d_ w_ s_ k_)\tDas wird schon klappen\nqué familias son las más interesantes de la historia de la literatura\tWelche Familien sind in der Literaturgeschichte die interessantesten?\nbueno, en cierto modo sí (j_, i_ s_)\tJo, irgendwie schon\n¡subid, os estoy esperando!\tKommt rauf, ich warte auf euch!\nahí se mandan fotos explícitas (e_), ¿no?\tDa schickt man sich eindeutige Fotos, oder?\nvoy a arreglarme / a mí ya me has dejado hecho polvo (mismo verbo, juego de palabras)\tIch gehe mich fertig machen / mich hast du ja schon fertig gemacht\n¡qué emocionante! (a_)\tSo aufregend!\nantes teníamos sexo dos veces por semana\tFrüher hatten wir zweimal die Woche Sex\nthat can wait till tomorrow (d_ h_ d_ s_ b_ m_ Z_)\tDas hat doch sicher bis morgen Zeit\n¿por qué será...? / how could that be? (w_)\tWarum wohl ...?","compositeName":"match-al-name_reihenfolge","safeTitle":"name_reihenfolge","displayTitle":"Name Reihenfolge","badgeText":"👯match","coverUrl":"https://m.media-amazon.com/images/I/81jtKmNoyPL._AC_UF894,1000_QL80_.jpg","swapColumns":false,"proModeDefault":false};
+        let GAME_CONFIG = {"rawInput":"¿es esto suyo?\tist das von Ihnen?\nstephan, un ataque de furia (a_) demuestra (b_) lo necesario que es esto\tStephan, ein Ausraster beweist, wie nötig das ist\nqué tal, cómo va (n_ w_ g_)\tNa, was geht?\nhe caído en eso (- ¿en qué?)\tIch bin darauf reingefallen (- worauf?)\n¡qué bien te ves! (g_ ...)\tGut siehst du aus!\nhasta donde pude (s_ i_ n_ k_)\tSoweit ich nur konnte\nno querría aburrirte con detalles\tIch möchte dich nicht mit Details /deˈtai/ langweilen\n¡ambiente increíble! (B_s_)\tBombenstimmung!\n¡nos vemos! (m_ s_ s_)\tMan sieht sich!\n\t\nqué quiere anunciar (v_)?\tWas will sie verkünden?\n¿eh?\tÄh?\nsí-í\tJa-ah\nestamos trabajando en paul\tWir arbeiten an Paul\n(te deseo) todo lo bueno desde el corazón\tVon Herzen alles Gute\neso es agua de borrajas (s_ u_ r_)\tDas ist Schall und Rauch\nse deja manejar por mamá (w_)\tEr lässt sich von Mama wickeln\neres súper infantil\tDu bist mega kindisch\nrecurrimos (n_) a un vientre de alquiler (L_m_)\tWir nehmen eine Leihmutter\nhay que parar cuando mejor está\tMan soll aufhören, wenn's am schönsten ist\n¿tienes idea de dónde hay cigarrillos?\tHast du eine Ahnung, wo's Kippen gibt?\n¡eso parece! (s_ s_)\tScheint so!\na los 40 es cuesta abajo (b_)\tMit 40 gibt's bergab (berg-ab)\n¡qué bien ha estao! (s_ w_'s)\tSchön war's! (Nach den Getränken)\nahora mismo me siento muy cerca de ti\tIch fühle mich dir gerade sehr nah\nlas alergias de paula / es alérgica\tPaulas Allergien /...i:n/ / sie ist allergisch\npor interés puramente matemático\tAus rein mathematischem Interesse\nve al grano (k_ z_ p_)\tKomm zum Punkt\nesta familia es una farsa enorme (r_g_)\tDiese Familie ist ein riesengroßes Fake\n\t\npóngame (o <b>invíteme</b> a) un tequila sunrise\tGeben Sie mir einen Tequila Sunrise aus\nbuah, qué pedazo de vista (a_)\tBoa, geile Aussicht\ndoy clases particulares (N_ g_)\tIch gebe Nachhilfe\n¿no podría haberlo hecho lucía?\tHätte Lucia das nicht machen können?\n(presentándose X m_ N_) soy König\tKönig mein Name\nqué hay en el menú (E_p_)\tWas steht auf dem Essensplan?\n¿cuánto levantas? ¿cuánto peso por lado?\tWie viel stemmst du? Wie viel Gewicht pro Seite\nen la sauna (b_ S_) cuenta cada segundo\tBeim Saunieren zählt jede Sekunde\nnos hemos quedado tirados en núremberg, ¡qué horror!\tWir sind in Nürnberg gestrandet, was für ein Horror!\nya saldrá bien (d_ w_ s_ k_)\tDas wird schon klappen\nqué familias son las más interesantes de la historia de la literatura\tWelche Familien sind in der Literaturgeschichte die interessantesten?\nbueno, en cierto modo sí (j_, i_ s_)\tJo, irgendwie schon\n¡subid, os estoy esperando!\tKommt rauf, ich warte auf euch!\nahí se mandan fotos explícitas (e_), ¿no?\tDa schickt man sich eindeutige Fotos, oder?\nvoy a arreglarme / a mí ya me has dejado hecho polvo (mismo verbo, juego de palabras)\tIch gehe mich fertig machen / mich hast du ja schon fertig gemacht\n¡qué emocionante! (a_)\tSo aufregend!\nantes teníamos sexo dos veces por semana\tFrüher hatten wir zweimal die Woche Sex\nthat can wait till tomorrow (d_ h_ d_ s_ b_ m_ Z_)\tDas hat doch sicher bis morgen Zeit\n¿por qué será...? / how could that be? (w_)\tWarum wohl ...?","compositeName":"match-al-name_reihenfolge","safeTitle":"name_reihenfolge","displayTitle":"name reihenfolge","badgeText":"👯match","coverUrl":"https://m.media-amazon.com/images/I/81jtKmNoyPL._AC_UF894,1000_QL80_.jpg","swapColumns":false,"proModeDefault":false,"markDifficult":true};
 
-        let rawItems = [{"a":"¿es esto suyo?","b":"ist das von Ihnen?","id":0,"status":"pending"},{"a":"stephan, un ataque de furia (a_) demuestra (b_) lo necesario que es esto","b":"Stephan, ein Ausraster beweist, wie nötig das ist","id":1,"status":"pending"},{"a":"qué tal, cómo va (n_ w_ g_)","b":"Na, was geht?","id":2,"status":"pending"},{"a":"he caído en eso (- ¿en qué?)","b":"Ich bin darauf reingefallen (- worauf?)","id":3,"status":"pending"},{"a":"¡qué bien te ves! (g_ ...)","b":"Gut siehst du aus!","id":4,"status":"pending"},{"a":"hasta donde pude (s_ i_ n_ k_)","b":"Soweit ich nur konnte","id":5,"status":"pending"},{"a":"no querría aburrirte con detalles","b":"Ich möchte dich nicht mit Details /deˈtai/ langweilen","id":6,"status":"pending"},{"a":"¡ambiente increíble! (B_s_)","b":"Bombenstimmung!","id":7,"status":"pending"},{"a":"¡nos vemos! (m_ s_ s_)","b":"Man sieht sich!","id":8,"status":"pending"},{"a":"qué quiere anunciar (v_)?","b":"Was will sie verkünden?","id":9,"status":"pending"},{"a":"¿eh?","b":"Äh?","id":10,"status":"pending"},{"a":"sí-í","b":"Ja-ah","id":11,"status":"pending"},{"a":"estamos trabajando en paul","b":"Wir arbeiten an Paul","id":12,"status":"pending"},{"a":"(te deseo) todo lo bueno desde el corazón","b":"Von Herzen alles Gute","id":13,"status":"pending"},{"a":"eso es agua de borrajas (s_ u_ r_)","b":"Das ist Schall und Rauch","id":14,"status":"pending"},{"a":"se deja manejar por mamá (w_)","b":"Er lässt sich von Mama wickeln","id":15,"status":"pending"},{"a":"eres súper infantil","b":"Du bist mega kindisch","id":16,"status":"pending"},{"a":"recurrimos (n_) a un vientre de alquiler (L_m_)","b":"Wir nehmen eine Leihmutter","id":17,"status":"pending"},{"a":"hay que parar cuando mejor está","b":"Man soll aufhören, wenn's am schönsten ist","id":18,"status":"pending"},{"a":"¿tienes idea de dónde hay cigarrillos?","b":"Hast du eine Ahnung, wo's Kippen gibt?","id":19,"status":"pending"},{"a":"¡eso parece! (s_ s_)","b":"Scheint so!","id":20,"status":"pending"},{"a":"a los 40 es cuesta abajo (b_)","b":"Mit 40 gibt's bergab (berg-ab)","id":21,"status":"pending"},{"a":"¡qué bien ha estao! (s_ w_'s)","b":"Schön war's! (Nach den Getränken)","id":22,"status":"pending"},{"a":"ahora mismo me siento muy cerca de ti","b":"Ich fühle mich dir gerade sehr nah","id":23,"status":"pending"},{"a":"las alergias de paula / es alérgica","b":"Paulas Allergien /...i:n/ / sie ist allergisch","id":24,"status":"pending"},{"a":"por interés puramente matemático","b":"Aus rein mathematischem Interesse","id":25,"status":"pending"},{"a":"ve al grano (k_ z_ p_)","b":"Komm zum Punkt","id":26,"status":"pending"},{"a":"esta familia es una farsa enorme (r_g_)","b":"Diese Familie ist ein riesengroßes Fake","id":27,"status":"pending"},{"a":"póngame (o <b>invíteme</b> a) un tequila sunrise","b":"Geben Sie mir einen Tequila Sunrise aus","id":28,"status":"pending"},{"a":"buah, qué pedazo de vista (a_)","b":"Boa, geile Aussicht","id":29,"status":"pending"},{"a":"doy clases particulares (N_ g_)","b":"Ich gebe Nachhilfe","id":30,"status":"pending"},{"a":"¿no podría haberlo hecho lucía?","b":"Hätte Lucia das nicht machen können?","id":31,"status":"pending"},{"a":"(presentándose X m_ N_) soy König","b":"König mein Name","id":32,"status":"pending"},{"a":"qué hay en el menú (E_p_)","b":"Was steht auf dem Essensplan?","id":33,"status":"pending"},{"a":"¿cuánto levantas? ¿cuánto peso por lado?","b":"Wie viel stemmst du? Wie viel Gewicht pro Seite","id":34,"status":"pending"},{"a":"en la sauna (b_ S_) cuenta cada segundo","b":"Beim Saunieren zählt jede Sekunde","id":35,"status":"pending"},{"a":"nos hemos quedado tirados en núremberg, ¡qué horror!","b":"Wir sind in Nürnberg gestrandet, was für ein Horror!","id":36,"status":"pending"},{"a":"ya saldrá bien (d_ w_ s_ k_)","b":"Das wird schon klappen","id":37,"status":"pending"},{"a":"qué familias son las más interesantes de la historia de la literatura","b":"Welche Familien sind in der Literaturgeschichte die interessantesten?","id":38,"status":"pending"},{"a":"bueno, en cierto modo sí (j_, i_ s_)","b":"Jo, irgendwie schon","id":39,"status":"pending"},{"a":"¡subid, os estoy esperando!","b":"Kommt rauf, ich warte auf euch!","id":40,"status":"pending"},{"a":"ahí se mandan fotos explícitas (e_), ¿no?","b":"Da schickt man sich eindeutige Fotos, oder?","id":41,"status":"pending"},{"a":"voy a arreglarme / a mí ya me has dejado hecho polvo (mismo verbo, juego de palabras)","b":"Ich gehe mich fertig machen / mich hast du ja schon fertig gemacht","id":42,"status":"pending"},{"a":"¡qué emocionante! (a_)","b":"So aufregend!","id":43,"status":"pending"},{"a":"antes teníamos sexo dos veces por semana","b":"Früher hatten wir zweimal die Woche Sex","id":44,"status":"pending"},{"a":"that can wait till tomorrow (d_ h_ d_ s_ b_ m_ Z_)","b":"Das hat doch sicher bis morgen Zeit","id":45,"status":"pending"},{"a":"¿por qué será...? / how could that be? (w_)","b":"Warum wohl ...?¿es esto suyo?","id":46,"status":"pending"},{"a":"stephan, un ataque de furia (a_) demuestra (b_) lo necesario que es esto","b":"Stephan, ein Ausraster beweist, wie nötig das ist","id":47,"status":"pending"},{"a":"qué tal, cómo va (n_ w_ g_)","b":"Na, was geht?","id":48,"status":"pending"},{"a":"he caído en eso (- ¿en qué?)","b":"Ich bin darauf reingefallen (- worauf?)","id":49,"status":"pending"},{"a":"¡qué bien te ves! (g_ ...)","b":"Gut siehst du aus!","id":50,"status":"pending"},{"a":"hasta donde pude (s_ i_ n_ k_)","b":"Soweit ich nur konnte","id":51,"status":"pending"},{"a":"no querría aburrirte con detalles","b":"Ich möchte dich nicht mit Details /deˈtai/ langweilen","id":52,"status":"pending"},{"a":"¡ambiente increíble! (B_s_)","b":"Bombenstimmung!","id":53,"status":"pending"},{"a":"¡nos vemos! (m_ s_ s_)","b":"Man sieht sich!","id":54,"status":"pending"},{"a":"qué quiere anunciar (v_)?","b":"Was will sie verkünden?","id":55,"status":"pending"},{"a":"¿eh?","b":"Äh?","id":56,"status":"pending"},{"a":"sí-í","b":"Ja-ah","id":57,"status":"pending"},{"a":"estamos trabajando en paul","b":"Wir arbeiten an Paul","id":58,"status":"pending"},{"a":"(te deseo) todo lo bueno desde el corazón","b":"Von Herzen alles Gute","id":59,"status":"pending"},{"a":"eso es agua de borrajas (s_ u_ r_)","b":"Das ist Schall und Rauch","id":60,"status":"pending"},{"a":"se deja manejar por mamá (w_)","b":"Er lässt sich von Mama wickeln","id":61,"status":"pending"},{"a":"eres súper infantil","b":"Du bist mega kindisch","id":62,"status":"pending"},{"a":"recurrimos (n_) a un vientre de alquiler (L_m_)","b":"Wir nehmen eine Leihmutter","id":63,"status":"pending"},{"a":"hay que parar cuando mejor está","b":"Man soll aufhören, wenn's am schönsten ist","id":64,"status":"pending"},{"a":"¿tienes idea de dónde hay cigarrillos?","b":"Hast du eine Ahnung, wo's Kippen gibt?","id":65,"status":"pending"},{"a":"¡eso parece! (s_ s_)","b":"Scheint so!","id":66,"status":"pending"},{"a":"a los 40 es cuesta abajo (b_)","b":"Mit 40 gibt's bergab (berg-ab)","id":67,"status":"pending"},{"a":"¡qué bien ha estao! (s_ w_'s)","b":"Schön war's! (Nach den Getränken)","id":68,"status":"pending"},{"a":"ahora mismo me siento muy cerca de ti","b":"Ich fühle mich dir gerade sehr nah","id":69,"status":"pending"},{"a":"las alergias de paula / es alérgica","b":"Paulas Allergien /...i:n/ / sie ist allergisch","id":70,"status":"pending"},{"a":"por interés puramente matemático","b":"Aus rein mathematischem Interesse","id":71,"status":"pending"},{"a":"ve al grano (k_ z_ p_)","b":"Komm zum Punkt","id":72,"status":"pending"},{"a":"esta familia es una farsa enorme (r_g_)","b":"Diese Familie ist ein riesengroßes Fake","id":73,"status":"pending"},{"a":"póngame (o <b>invíteme</b> a) un tequila sunrise","b":"Geben Sie mir einen Tequila Sunrise aus","id":74,"status":"pending"},{"a":"buah, qué pedazo de vista (a_)","b":"Boa, geile Aussicht","id":75,"status":"pending"},{"a":"doy clases particulares (N_ g_)","b":"Ich gebe Nachhilfe","id":76,"status":"pending"},{"a":"¿no podría haberlo hecho lucía?","b":"Hätte Lucia das nicht machen können?","id":77,"status":"pending"},{"a":"(presentándose X m_ N_) soy König","b":"König mein Name","id":78,"status":"pending"},{"a":"qué hay en el menú (E_p_)","b":"Was steht auf dem Essensplan?","id":79,"status":"pending"},{"a":"¿cuánto levantas? ¿cuánto peso por lado?","b":"Wie viel stemmst du? Wie viel Gewicht pro Seite","id":80,"status":"pending"},{"a":"en la sauna (b_ S_) cuenta cada segundo","b":"Beim Saunieren zählt jede Sekunde","id":81,"status":"pending"},{"a":"nos hemos quedado tirados en núremberg, ¡qué horror!","b":"Wir sind in Nürnberg gestrandet, was für ein Horror!","id":82,"status":"pending"},{"a":"ya saldrá bien (d_ w_ s_ k_)","b":"Das wird schon klappen","id":83,"status":"pending"},{"a":"qué familias son las más interesantes de la historia de la literatura","b":"Welche Familien sind in der Literaturgeschichte die interessantesten?","id":84,"status":"pending"},{"a":"bueno, en cierto modo sí (j_, i_ s_)","b":"Jo, irgendwie schon","id":85,"status":"pending"},{"a":"¡subid, os estoy esperando!","b":"Kommt rauf, ich warte auf euch!","id":86,"status":"pending"},{"a":"ahí se mandan fotos explícitas (e_), ¿no?","b":"Da schickt man sich eindeutige Fotos, oder?","id":87,"status":"pending"},{"a":"voy a arreglarme / a mí ya me has dejado hecho polvo (mismo verbo, juego de palabras)","b":"Ich gehe mich fertig machen / mich hast du ja schon fertig gemacht","id":88,"status":"pending"},{"a":"¡qué emocionante! (a_)","b":"So aufregend!","id":89,"status":"pending"},{"a":"antes teníamos sexo dos veces por semana","b":"Früher hatten wir zweimal die Woche Sex","id":90,"status":"pending"},{"a":"that can wait till tomorrow (d_ h_ d_ s_ b_ m_ Z_)","b":"Das hat doch sicher bis morgen Zeit","id":91,"status":"pending"},{"a":"¿por qué será...? / how could that be? (w_)","b":"Warum wohl ...?","id":92,"status":"pending"}];
+        let rawItems = [{"a":"¿es esto suyo?","b":"ist das von Ihnen?","id":0,"status":"pending","difficult":false},{"a":"stephan, un ataque de furia (a_) demuestra (b_) lo necesario que es esto","b":"Stephan, ein Ausraster beweist, wie nötig das ist","id":1,"status":"pending","difficult":false},{"a":"qué tal, cómo va (n_ w_ g_)","b":"Na, was geht?","id":2,"status":"pending","difficult":false},{"a":"he caído en eso (- ¿en qué?)","b":"Ich bin darauf reingefallen (- worauf?)","id":3,"status":"pending","difficult":false},{"a":"¡qué bien te ves! (g_ ...)","b":"Gut siehst du aus!","id":4,"status":"pending","difficult":false},{"a":"hasta donde pude (s_ i_ n_ k_)","b":"Soweit ich nur konnte","id":5,"status":"pending","difficult":false},{"a":"no querría aburrirte con detalles","b":"Ich möchte dich nicht mit Details /deˈtai/ langweilen","id":6,"status":"pending","difficult":false},{"a":"¡ambiente increíble! (B_s_)","b":"Bombenstimmung!","id":7,"status":"pending","difficult":false},{"a":"¡nos vemos! (m_ s_ s_)","b":"Man sieht sich!","id":8,"status":"pending","difficult":false},{"a":"qué quiere anunciar (v_)?","b":"Was will sie verkünden?","id":10,"status":"pending","difficult":true},{"a":"¿eh?","b":"Äh?","id":11,"status":"pending","difficult":false},{"a":"sí-í","b":"Ja-ah","id":12,"status":"pending","difficult":false},{"a":"estamos trabajando en paul","b":"Wir arbeiten an Paul","id":13,"status":"pending","difficult":false},{"a":"(te deseo) todo lo bueno desde el corazón","b":"Von Herzen alles Gute","id":14,"status":"pending","difficult":false},{"a":"eso es agua de borrajas (s_ u_ r_)","b":"Das ist Schall und Rauch","id":15,"status":"pending","difficult":false},{"a":"se deja manejar por mamá (w_)","b":"Er lässt sich von Mama wickeln","id":16,"status":"pending","difficult":false},{"a":"eres súper infantil","b":"Du bist mega kindisch","id":17,"status":"pending","difficult":false},{"a":"recurrimos (n_) a un vientre de alquiler (L_m_)","b":"Wir nehmen eine Leihmutter","id":18,"status":"pending","difficult":false},{"a":"hay que parar cuando mejor está","b":"Man soll aufhören, wenn's am schönsten ist","id":19,"status":"pending","difficult":false},{"a":"¿tienes idea de dónde hay cigarrillos?","b":"Hast du eine Ahnung, wo's Kippen gibt?","id":20,"status":"pending","difficult":false},{"a":"¡eso parece! (s_ s_)","b":"Scheint so!","id":21,"status":"pending","difficult":false},{"a":"a los 40 es cuesta abajo (b_)","b":"Mit 40 gibt's bergab (berg-ab)","id":22,"status":"pending","difficult":false},{"a":"¡qué bien ha estao! (s_ w_'s)","b":"Schön war's! (Nach den Getränken)","id":23,"status":"pending","difficult":false},{"a":"ahora mismo me siento muy cerca de ti","b":"Ich fühle mich dir gerade sehr nah","id":24,"status":"pending","difficult":false},{"a":"las alergias de paula / es alérgica","b":"Paulas Allergien /...i:n/ / sie ist allergisch","id":25,"status":"pending","difficult":false},{"a":"por interés puramente matemático","b":"Aus rein mathematischem Interesse","id":26,"status":"pending","difficult":false},{"a":"ve al grano (k_ z_ p_)","b":"Komm zum Punkt","id":27,"status":"pending","difficult":false},{"a":"esta familia es una farsa enorme (r_g_)","b":"Diese Familie ist ein riesengroßes Fake","id":28,"status":"pending","difficult":false},{"a":"póngame (o <b>invíteme</b> a) un tequila sunrise","b":"Geben Sie mir einen Tequila Sunrise aus","id":30,"status":"pending","difficult":false},{"a":"buah, qué pedazo de vista (a_)","b":"Boa, geile Aussicht","id":31,"status":"pending","difficult":false},{"a":"doy clases particulares (N_ g_)","b":"Ich gebe Nachhilfe","id":32,"status":"pending","difficult":false},{"a":"¿no podría haberlo hecho lucía?","b":"Hätte Lucia das nicht machen können?","id":33,"status":"pending","difficult":false},{"a":"(presentándose X m_ N_) soy König","b":"König mein Name","id":34,"status":"pending","difficult":false},{"a":"qué hay en el menú (E_p_)","b":"Was steht auf dem Essensplan?","id":35,"status":"pending","difficult":false},{"a":"¿cuánto levantas? ¿cuánto peso por lado?","b":"Wie viel stemmst du? Wie viel Gewicht pro Seite","id":36,"status":"pending","difficult":false},{"a":"en la sauna (b_ S_) cuenta cada segundo","b":"Beim Saunieren zählt jede Sekunde","id":37,"status":"pending","difficult":false},{"a":"nos hemos quedado tirados en núremberg, ¡qué horror!","b":"Wir sind in Nürnberg gestrandet, was für ein Horror!","id":38,"status":"pending","difficult":true},{"a":"ya saldrá bien (d_ w_ s_ k_)","b":"Das wird schon klappen","id":39,"status":"pending","difficult":false},{"a":"qué familias son las más interesantes de la historia de la literatura","b":"Welche Familien sind in der Literaturgeschichte die interessantesten?","id":40,"status":"pending","difficult":false},{"a":"bueno, en cierto modo sí (j_, i_ s_)","b":"Jo, irgendwie schon","id":41,"status":"pending","difficult":false},{"a":"¡subid, os estoy esperando!","b":"Kommt rauf, ich warte auf euch!","id":42,"status":"pending","difficult":false},{"a":"ahí se mandan fotos explícitas (e_), ¿no?","b":"Da schickt man sich eindeutige Fotos, oder?","id":43,"status":"pending","difficult":true},{"a":"voy a arreglarme / a mí ya me has dejado hecho polvo (mismo verbo, juego de palabras)","b":"Ich gehe mich fertig machen / mich hast du ja schon fertig gemacht","id":44,"status":"pending","difficult":false},{"a":"¡qué emocionante! (a_)","b":"So aufregend!","id":45,"status":"pending","difficult":false},{"a":"antes teníamos sexo dos veces por semana","b":"Früher hatten wir zweimal die Woche Sex","id":46,"status":"pending","difficult":false},{"a":"that can wait till tomorrow (d_ h_ d_ s_ b_ m_ Z_)","b":"Das hat doch sicher bis morgen Zeit","id":47,"status":"pending","difficult":false},{"a":"¿por qué será...? / how could that be? (w_)","b":"Warum wohl ...?","id":48,"status":"pending","difficult":false}];
         let activeItems = [];
         let originalTotal = 0;
         let gameQueue = [];
@@ -983,6 +1146,7 @@
         let bambalinaActive = true;
         let isLocked = false;
         let blockClicksUntil = 0;
+        let pendingExportItems = [];
 
         // Dropdown states & keyboard type-ahead buffer
         let dd1Value = 'al';
@@ -1240,11 +1404,26 @@
             }
         }
 
+        function updateStarToolButtonsVisibility() {
+            const show = !!GAME_CONFIG.markDifficult;
+            document.querySelectorAll('.secret-star-btn').forEach(btn => {
+                btn.classList.toggle('visible', show);
+            });
+        }
+
         function toggleSwapColumns() {
             GAME_CONFIG.swapColumns = !GAME_CONFIG.swapColumns;
             const btn = document.getElementById('btn-swap-cols');
             btn.classList.toggle('active-swap', GAME_CONFIG.swapColumns);
             btn.textContent = GAME_CONFIG.swapColumns ? '⇄ Swap Columns: ON' : '⇄ Swap Columns: OFF';
+        }
+
+        function toggleMarkDifficult() {
+            GAME_CONFIG.markDifficult = !GAME_CONFIG.markDifficult;
+            const btn = document.getElementById('btn-mark-difficult');
+            btn.classList.toggle('active-difficult', GAME_CONFIG.markDifficult);
+            btn.textContent = GAME_CONFIG.markDifficult ? '★ Marcar difíciles: ON' : '☆ Marcar difíciles: OFF';
+            updateStarToolButtonsVisibility();
         }
 
         function parseData(rawText, swapCols) {
@@ -1268,7 +1447,8 @@
                             a: swapCols ? col2 : col1,
                             b: swapCols ? col1 : col2,
                             id: index,
-                            status: 'pending'
+                            status: 'pending',
+                            difficult: false
                         });
                     }
                 }
@@ -1280,9 +1460,39 @@
             return parseData(rawText, swapCols);
         }
 
+        function stripHtml(text) {
+            return (text || '').replace(/<[^>]*>/g, '');
+        }
+
+        function createColoredPairSpan(colA, colB) {
+            const textSpan = document.createElement('span');
+
+            const c1 = document.createElement('span');
+            c1.className = 'pair-col1';
+            c1.textContent = stripHtml(colA);
+
+            const sep = document.createElement('span');
+            sep.className = 'pair-sep';
+            sep.textContent = ' — ';
+
+            const c2 = document.createElement('span');
+            c2.className = 'pair-col2';
+            c2.textContent = stripHtml(colB);
+
+            textSpan.appendChild(c1);
+            textSpan.appendChild(sep);
+            textSpan.appendChild(c2);
+            return textSpan;
+        }
+
+        function formatWithStar(htmlText, isDifficult) {
+            if (!GAME_CONFIG.markDifficult || !isDifficult) return htmlText;
+            return '<span class="difficult-star" aria-label="Difícil">★</span>' + htmlText;
+        }
+
         function renderQRCodes() {
             const currentUrl = window.location.href;
-            ['qr-canvas-start', 'qr-canvas-game'].forEach(id => {
+            ['qr-canvas-start'].forEach(id => {
                 const canvas = document.getElementById(id);
                 if (canvas && typeof QRious !== 'undefined') {
                     new QRious({
@@ -1371,6 +1581,8 @@
                 el.textContent = badgeVal;
             });
 
+            updateStarToolButtonsVisibility();
+
             populateQuestionCountDropdown(rawItems.length);
 
             const checkPro = document.getElementById('check-pro');
@@ -1420,36 +1632,50 @@
             document.getElementById('screen-start').classList.add('active');
         }
 
-        function startGame(shuffleMode) {
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startGame(shuffleMode, customSourceItems = null) {
             proModeActive = document.getElementById('check-pro').checked;
             bambalinaActive = document.getElementById('check-bambalina').checked;
             const swapStartCols = document.getElementById('check-swap-start').checked;
             isLocked = false;
             blockClicksUntil = 0;
 
-            if (!isStandalone) {
-                const rawText = document.getElementById('input-data').value;
-                rawItems = parseData(rawText, GAME_CONFIG.swapColumns);
-                if (rawItems.length === 0) {
-                    alert('Please enter valid pairs.');
-                    return;
+            let chosenRawItems = [];
+            if (customSourceItems && customSourceItems.length > 0) {
+                chosenRawItems = [...customSourceItems];
+            } else {
+                if (!isStandalone) {
+                    const rawText = document.getElementById('input-data').value;
+                    rawItems = parseData(rawText, GAME_CONFIG.swapColumns);
+                    if (rawItems.length === 0) {
+                        alert('Please enter valid pairs.');
+                        return;
+                    }
                 }
-            }
 
-            const targetCount = getSelectedQuestionCount();
-            let chosenRawItems = [...rawItems];
-            if (targetCount < chosenRawItems.length) {
-                if (shuffleMode) {
-                    chosenRawItems.sort(() => Math.random() - 0.5);
+                const targetCount = getSelectedQuestionCount();
+                chosenRawItems = [...rawItems];
+                if (targetCount < chosenRawItems.length) {
+                    if (shuffleMode) {
+                        shuffleArray(chosenRawItems);
+                    }
+                    chosenRawItems = chosenRawItems.slice(0, targetCount);
                 }
-                chosenRawItems = chosenRawItems.slice(0, targetCount);
             }
 
             activeItems = chosenRawItems.map(item => ({
-                a: swapStartCols ? item.b : item.a,
-                b: swapStartCols ? item.a : item.b,
+                a: customSourceItems ? item.a : (swapStartCols ? item.b : item.a),
+                b: customSourceItems ? item.b : (swapStartCols ? item.a : item.b),
                 id: item.id,
-                status: 'pending'
+                status: 'pending',
+                difficult: !!item.difficult
             }));
 
             originalTotal = activeItems.length;
@@ -1457,7 +1683,7 @@
 
             gameQueue = [...activeItems];
             if (shuffleMode) {
-                gameQueue.sort(() => Math.random() - 0.5);
+                shuffleArray(gameQueue);
             }
 
             const hud = document.getElementById('top-left-hud');
@@ -1521,7 +1747,7 @@
                 if (e && e.cancelable) e.preventDefault();
                 if (e) e.stopPropagation();
 
-                blockClicksUntil = Date.now() + 1000;
+                blockClicksUntil = Date.now() + 350;
                 curtain.remove();
             };
 
@@ -1529,6 +1755,24 @@
             curtain.addEventListener('touchend', dismissCurtain);
 
             return curtain;
+        }
+
+        function toggleCurrentItemDifficult(correctBlockEl) {
+            if (!GAME_CONFIG.markDifficult || !currentItem) return;
+            const nextState = !currentItem.difficult;
+            currentItem.difficult = nextState;
+
+            const idxActive = activeItems.findIndex(i => i.id === currentItem.id);
+            if (idxActive !== -1) activeItems[idxActive].difficult = nextState;
+
+            const idxRaw = rawItems.findIndex(i => i.id === currentItem.id);
+            if (idxRaw !== -1) rawItems[idxRaw].difficult = nextState;
+
+            document.getElementById('clue-container').innerHTML = formatWithStar(currentItem.a, nextState);
+            const innerSpan = correctBlockEl.querySelector('.letter-block-inner');
+            if (innerSpan) {
+                innerSpan.innerHTML = formatWithStar(currentItem.b, nextState);
+            }
         }
 
         function nextTurn() {
@@ -1541,13 +1785,16 @@
 
             currentItem = gameQueue[0];
             document.getElementById('counter').textContent = completedCorrectly + ' / ' + originalTotal;
-            document.getElementById('clue-container').innerHTML = currentItem.a;
+            document.getElementById('clue-container').innerHTML = formatWithStar(currentItem.a, currentItem.difficult);
 
+            const swapStartCols = document.getElementById('check-swap-start').checked;
             let options = [currentItem.b];
-            let pool = activeItems.filter(i => i.id !== currentItem.id && i.status !== 'correct').map(i => i.b);
-            pool.sort(() => Math.random() - 0.5);
+            let pool = rawItems
+                .filter(i => i.id !== currentItem.id)
+                .map(i => swapStartCols ? i.a : i.b);
+            shuffleArray(pool);
 
-            for (let i = 0; i < pool.length && options.length < 8; i++) {
+            for (let i = 0; i < pool.length && options.length < 7; i++) {
                 if (!options.includes(pool[i])) {
                     options.push(pool[i]);
                 }
@@ -1562,9 +1809,13 @@
             const container = document.getElementById('options-container');
             container.innerHTML = '';
             options.forEach(opt => {
+                const isCorrectOption = (opt === currentItem.b);
                 const block = document.createElement('div');
                 block.className = 'letter-block';
-                block.innerHTML = opt;
+                const innerSpan = document.createElement('span');
+                innerSpan.className = 'letter-block-inner';
+                innerSpan.innerHTML = isCorrectOption ? formatWithStar(opt, currentItem.difficult) : opt;
+                block.appendChild(innerSpan);
 
                 const plainTextLength = opt.replace(/<[^>]*>/g, '').length;
                 if (plainTextLength < 20) {
@@ -1575,7 +1826,48 @@
                     block.classList.add('size-long');
                 }
 
-                block.addEventListener('click', () => checkAnswer(block, opt));
+                if (GAME_CONFIG.markDifficult && isCorrectOption) {
+                    let pressTimer = null;
+                    let longPressed = false;
+
+                    const startPress = () => {
+                        if (isLocked || Date.now() < blockClicksUntil) return;
+                        longPressed = false;
+                        pressTimer = setTimeout(() => {
+                            longPressed = true;
+                            toggleCurrentItemDifficult(block);
+                        }, 500);
+                    };
+
+                    const cancelPress = () => {
+                        if (pressTimer) {
+                            clearTimeout(pressTimer);
+                            pressTimer = null;
+                        }
+                    };
+
+                    block.addEventListener('mousedown', startPress);
+                    block.addEventListener('touchstart', startPress, { passive: true });
+                    block.addEventListener('mouseup', cancelPress);
+                    block.addEventListener('mouseleave', cancelPress);
+                    block.addEventListener('touchend', cancelPress);
+                    block.addEventListener('touchcancel', cancelPress);
+                    block.addEventListener('touchmove', cancelPress, { passive: true });
+                    block.addEventListener('contextmenu', (e) => e.preventDefault());
+
+                    block.addEventListener('click', (e) => {
+                        if (longPressed) {
+                            longPressed = false;
+                            e.preventDefault();
+                            e.stopPropagation();
+                            return;
+                        }
+                        checkAnswer(block, opt);
+                    });
+                } else {
+                    block.addEventListener('click', () => checkAnswer(block, opt));
+                }
+
                 container.appendChild(block);
             });
 
@@ -1634,17 +1926,49 @@
             const listContainer = document.getElementById('results-list-container');
             listContainer.innerHTML = '';
 
+            let hasDifficult = false;
             activeItems.forEach(item => {
+                if (item.difficult) hasDifficult = true;
                 const div = document.createElement('div');
+                const starPrefix = (GAME_CONFIG.markDifficult && item.difficult)
+                    ? '<span class="difficult-star">★</span>'
+                    : '';
                 if (item.status === 'correct') {
                     div.className = 'result-item correct';
-                    div.innerHTML = '<span class="text-green">✓ ' + item.a + ' - ' + item.b + '</span>';
+                    div.innerHTML = '<span class="text-green">✓ ' + starPrefix + item.a + ' - ' + item.b + '</span>';
                 } else {
                     div.className = 'result-item pending';
-                    div.innerHTML = '<span>' + item.a + ' - ' + item.b + '</span>';
+                    div.innerHTML = '<span>' + starPrefix + item.a + ' - ' + item.b + '</span>';
                 }
                 listContainer.appendChild(div);
             });
+
+            const diffRow = document.getElementById('results-difficult-row');
+            if (diffRow) {
+                diffRow.style.display = (GAME_CONFIG.markDifficult && hasDifficult) ? 'flex' : 'none';
+            }
+        }
+
+        function startDifficultRound() {
+            const diffItems = activeItems.filter(i => i.difficult);
+            if (diffItems.length === 0) return;
+            startGame(true, diffItems);
+        }
+
+        function downloadDifficultCopy() {
+            const diffItems = activeItems.filter(i => i.difficult);
+            if (diffItems.length === 0) return;
+
+            const newRaw = diffItems.map(i => i.a + '\t' + i.b).join('\n');
+            const parsed = diffItems.map((i, idx) => ({
+                a: i.a,
+                b: i.b,
+                id: idx,
+                status: 'pending',
+                difficult: true
+            }));
+
+            buildAndDownloadCopyFromCurrentDoc(parsed, newRaw, false, GAME_CONFIG.compositeName + '-dificiles');
         }
 
         function restartToStart() {
@@ -1664,8 +1988,11 @@
         function showInfo() {
             const overlay = document.getElementById('popup-overlay');
             const content = document.getElementById('popup-content');
+            const extra = GAME_CONFIG.markDifficult
+                ? '<br><br>Mantén pulsada la respuesta correcta para marcarla o desmarcarla con ★.'
+                : '';
             content.innerHTML =
-                '<p style="font-size: 16px; font-weight: 500; color: #111827;">Toca el elemento que corresponde a la pista del cuadro amarillo.</p>';
+                '<p style="font-size: 16px; font-weight: 500; color: #111827;">Toca el elemento que corresponde a la pista del cuadro amarillo.' + extra + '</p>';
             overlay.style.display = 'flex';
         }
 
@@ -1691,7 +2018,7 @@
             dlBtn.textContent = '📥';
             dlBtn.onclick = () => {
                 const link = document.createElement('a');
-                link.download = 'qr-' + GAME_CONFIG.safeTitle + '.png';
+                link.download = 'qr-' + GAME_CONFIG.compositeName + '.png';
                 link.href = bigCanvas.toDataURL('image/png');
                 link.click();
             };
@@ -1718,6 +2045,43 @@
                 document.body.removeChild(link);
                 setTimeout(() => URL.revokeObjectURL(url), 100);
             }
+        }
+
+        /* STARRED ITEMS VIEWER (★) */
+        function openStarredModal() {
+            if (!GAME_CONFIG.markDifficult) return;
+            const listEl = document.getElementById('starred-items-list');
+            listEl.innerHTML = '';
+
+            const starred = rawItems.filter(i => i.difficult);
+            if (starred.length === 0) {
+                const empty = document.createElement('div');
+                empty.style.color = '#64748b';
+                empty.style.fontSize = '14px';
+                empty.style.textAlign = 'center';
+                empty.style.padding = '16px 8px';
+                empty.textContent = 'No hay items marcados con estrella todavía.';
+                listEl.appendChild(empty);
+            } else {
+                starred.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = 'starred-item-row';
+
+                    const star = document.createElement('span');
+                    star.className = 'difficult-picker-star';
+                    star.textContent = '★';
+
+                    row.appendChild(star);
+                    row.appendChild(createColoredPairSpan(item.a, item.b));
+                    listEl.appendChild(row);
+                });
+            }
+
+            document.getElementById('starred-modal').style.display = 'flex';
+        }
+
+        function closeStarredModal() {
+            document.getElementById('starred-modal').style.display = 'none';
         }
 
         /* CONTENT VISUALIZER (👁️) */
@@ -1750,20 +2114,10 @@
             document.getElementById('quick-edit-modal').style.display = 'none';
         }
 
-        function saveQuickEditCopy() {
-            const newRaw = document.getElementById('quick-edit-textarea').value;
-            const newSwap = document.getElementById('quick-edit-swap').checked;
-            const parsed = parseData(newRaw, newSwap);
-
-            if (parsed.length === 0) {
-                alert('Por favor, introduce pares válidos (Columna A, Columna B).');
-                return;
-            }
-
+        function buildAndDownloadCopyFromCurrentDoc(parsedItems, newRaw, newSwap, fileBaseName) {
             const parser = new DOMParser();
             const clonedDoc = parser.parseFromString(document.documentElement.outerHTML, 'text/html');
 
-            // Reset cloned DOM to clean start screen
             const generatorEl = clonedDoc.getElementById('screen-generator');
             if (generatorEl) generatorEl.remove();
 
@@ -1797,14 +2151,24 @@
                 clonedVisualizer.textContent = '';
             }
 
+            const clonedStarredList = clonedDoc.getElementById('starred-items-list');
+            if (clonedStarredList) {
+                clonedStarredList.innerHTML = '';
+            }
+
+            const clonedDiffList = clonedDoc.getElementById('difficult-picker-list');
+            if (clonedDiffList) {
+                clonedDiffList.innerHTML = '';
+            }
+
             const clonedStartCounter = clonedDoc.getElementById('start-item-counter');
             if (clonedStartCounter) {
-                clonedStartCounter.textContent = '0 / ' + parsed.length;
+                clonedStartCounter.textContent = '0 / ' + parsedItems.length;
             }
 
             const clonedSelect = clonedDoc.getElementById('select-question-count');
             if (clonedSelect) {
-                const opts = getQuestionCountOptions(parsed.length);
+                const opts = getQuestionCountOptions(parsedItems.length);
                 clonedSelect.innerHTML = opts.map((n, idx) =>
                     '<option value="' + n + '"' + (idx === 0 ? ' selected' : '') + '>' + n + '</option>'
                 ).join('');
@@ -1812,10 +2176,10 @@
 
             renderCoverImageInContainer(clonedDoc, GAME_CONFIG.coverUrl);
 
-            // Keep compositeName, displayTitle, coverUrl, and badgeText unchanged
             const updatedConfig = Object.assign({}, GAME_CONFIG, {
                 rawInput: newRaw,
-                swapColumns: newSwap
+                swapColumns: newSwap,
+                compositeName: fileBaseName
             });
 
             const inlineScripts = clonedDoc.querySelectorAll('script:not([src])');
@@ -1828,7 +2192,7 @@
                     );
                     code = code.replace(
                         /let rawItems = \[[\s\S]*?\];/,
-                        'let rawItems = ' + JSON.stringify(parsed) + ';'
+                        'let rawItems = ' + JSON.stringify(parsedItems) + ';'
                     );
                     code = code.replace(
                         /let isStandalone = (?:false|true);/,
@@ -1843,13 +2207,65 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = GAME_CONFIG.compositeName + '.html';
+            link.download = fileBaseName + '.html';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(url), 100);
+        }
 
+        function saveQuickEditCopy() {
+            const newRaw = document.getElementById('quick-edit-textarea').value;
+            const newSwap = document.getElementById('quick-edit-swap').checked;
+            const parsed = parseData(newRaw, newSwap);
+
+            if (parsed.length === 0) {
+                alert('Por favor, introduce pares válidos (Columna A, Columna B).');
+                return;
+            }
+
+            buildAndDownloadCopyFromCurrentDoc(parsed, newRaw, newSwap, GAME_CONFIG.compositeName);
             closeQuickEditModal();
+        }
+
+        /* DIFFICULT ITEMS PICKER ON GENERATE */
+        function openDifficultModal(itemsData) {
+            pendingExportItems = itemsData;
+            const listEl = document.getElementById('difficult-picker-list');
+            listEl.innerHTML = '';
+
+            itemsData.forEach((item, idx) => {
+                const row = document.createElement('label');
+                row.className = 'difficult-picker-row' + (item.difficult ? ' checked' : '');
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.checked = !!item.difficult;
+                cb.onchange = () => {
+                    pendingExportItems[idx].difficult = cb.checked;
+                    row.classList.toggle('checked', cb.checked);
+                    star.textContent = cb.checked ? '★' : '☆';
+                };
+
+                const star = document.createElement('span');
+                star.className = 'difficult-picker-star';
+                star.textContent = item.difficult ? '★' : '☆';
+
+                row.appendChild(cb);
+                row.appendChild(star);
+                row.appendChild(createColoredPairSpan(item.a, item.b));
+                listEl.appendChild(row);
+            });
+
+            document.getElementById('difficult-modal').style.display = 'flex';
+        }
+
+        function closeDifficultModal() {
+            document.getElementById('difficult-modal').style.display = 'none';
+        }
+
+        function confirmDifficultSelectionAndExport() {
+            closeDifficultModal();
+            exportStandaloneHTML(pendingExportItems);
         }
 
         function generateHTML() {
@@ -1860,6 +2276,15 @@
                 return;
             }
 
+            if (GAME_CONFIG.markDifficult) {
+                openDifficultModal(itemsData);
+            } else {
+                exportStandaloneHTML(itemsData);
+            }
+        }
+
+        function exportStandaloneHTML(itemsData) {
+            const rawText = document.getElementById('input-data').value;
             const rawTitle = document.getElementById('input-title').value;
             const coverInput = document.getElementById('input-cover-url');
             const coverUrl = coverInput ? coverInput.value.trim() : '';
@@ -1874,7 +2299,8 @@
                 badgeText: badgeText,
                 coverUrl: coverUrl,
                 swapColumns: GAME_CONFIG.swapColumns,
-                proModeDefault: false
+                proModeDefault: false,
+                markDifficult: GAME_CONFIG.markDifficult
             };
 
             let currentScript = document.querySelector('script:not([src])').innerHTML;
@@ -1893,10 +2319,12 @@
 
             const docStyle = document.querySelector('style').innerHTML;
 
-            // Ensure clean start screen in exported HTML
             const startClone = document.getElementById('screen-start').cloneNode(true);
             startClone.classList.add('active');
             startClone.querySelectorAll('.game-type-badge').forEach(el => el.textContent = badgeText);
+            startClone.querySelectorAll('.secret-star-btn').forEach(btn => {
+                btn.classList.toggle('visible', !!exportConfig.markDifficult);
+            });
             const startTitleEl = startClone.querySelector('#start-title-display');
             if (startTitleEl) startTitleEl.innerHTML = formatTitleWithGrayParens(exportConfig.displayTitle);
 
@@ -1928,6 +2356,9 @@
             const gameClone = document.getElementById('screen-game').cloneNode(true);
             gameClone.classList.remove('active');
             gameClone.querySelectorAll('.game-type-badge').forEach(el => el.textContent = badgeText);
+            gameClone.querySelectorAll('.secret-star-btn').forEach(btn => {
+                btn.classList.toggle('visible', !!exportConfig.markDifficult);
+            });
 
             const resultsClone = document.getElementById('screen-results').cloneNode(true);
             resultsClone.classList.remove('active');
@@ -1943,7 +2374,9 @@
                 resultsClone.outerHTML + '\n' +
                 document.getElementById('popup-overlay').outerHTML + '\n' +
                 document.getElementById('visualizer-modal').outerHTML + '\n' +
+                document.getElementById('starred-modal').outerHTML + '\n' +
                 document.getElementById('quick-edit-modal').outerHTML + '\n' +
+                document.getElementById('difficult-modal').outerHTML + '\n' +
                 '<script>\n' + currentScript + '\n<\/script>\n</body>\n</html>';
 
             const blob = new Blob([standaloneHTML], { type: 'text/html;charset=utf-8' });
@@ -1962,6 +2395,7 @@
                 initDropdowns();
                 updateFilenamePreview();
                 updateBadgePreview();
+                updateStarToolButtonsVisibility();
             } else {
                 applyStartScreenData();
             }
