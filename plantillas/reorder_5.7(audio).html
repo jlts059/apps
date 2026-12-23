@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title id="page-title">Reorder</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <style>
+        :root {
+            --btn-go: #16a34a;
+            --btn-shuffle: #7c3aed;
+            --btn-stop: #dc2626;
+            --btn-pass: #d97706;
+            --btn-next: #2563eb;
+            --primary: #2563eb;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --background: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Inline HTML Emphasis */
+        .inline-html-inner { display: inline; white-space: normal; }
+        .inline-html-inner b, .inline-html-inner strong { font-weight: 800; color: #0f172a; }
+        .inline-html-inner i, .inline-html-inner em { font-style: italic; }
+        .inline-html-inner mark { background: #fef08a; padding: 0 3px; border-radius: 3px; color: inherit; }
+
+        /* Setup / Generator Card */
+        .builder-card {
+            width: 100%;
+            max-width: 680px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+            margin-bottom: 18px;
+        }
+
+        .title-row {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .title-input {
+            flex: 1 1 200px;
+            min-width: 160px;
+            padding: 10px 12px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+
+        .badge-input {
+            width: 145px;
+            padding: 10px 12px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .title-input:focus, .badge-input:focus, textarea:focus, .cover-input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        /* Custom Narrow Dropdowns */
+        .custom-dd { position: relative; width: 64px; flex-shrink: 0; user-select: none; }
+        .custom-dd.disabled { opacity: 0.45; pointer-events: none; }
+        .custom-dd-btn {
+            width: 100%;
+            height: 100%;
+            min-height: 44px;
+            background: #f8fafc;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 0 8px;
+            font-size: 0.9rem;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .custom-dd-menu {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            width: 100%;
+            max-height: 210px;
+            overflow-y: auto;
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            z-index: 200;
+            display: none;
+        }
+        .custom-dd-menu.open { display: block; }
+        .custom-dd-item {
+            padding: 7px 8px;
+            font-size: 0.88rem;
+            text-align: center;
+            cursor: pointer;
+        }
+        .custom-dd-item:hover, .custom-dd-item.highlighted { background: #eff6ff; }
+        .custom-dd-item.selected { background: #dbeafe; font-weight: 700; }
+
+        textarea, .cover-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+        textarea { height: 150px; resize: vertical; }
+        textarea::placeholder { color: rgba(148, 163, 184, 0.55); }
+
+        .filename-preview {
+            background: #f1f5f9;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.82rem;
+            color: #475569;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .builder-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        .btn-icon-only {
+            padding: 11px 28px;
+            font-size: 1.4rem;
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Game Shell Container */
+        .container {
+            width: 100%;
+            max-width: 680px;
+            min-height: 460px;
+            background: var(--card);
+            border-radius: 18px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+            border: 1px solid var(--border);
+            padding: 16px 14px 36px 14px;
+            display: none;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Top Header Bar */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            min-height: 40px;
+            margin-bottom: 10px;
+        }
+        .top-left-hud {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #334155;
+            font-variant-numeric: tabular-nums;
+        }
+        .top-right-widgets {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .game-type-pill {
+            border-radius: 9999px;
+            background: #EEF1F5;
+            border: 1px solid #E2E6EC;
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #5C6470;
+            letter-spacing: 0.05em;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .info-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+        .qr-container {
+            width: 36px;
+            height: 36px;
+            background: white;
+            padding: 3px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .qr-container canvas { width: 28px !important; height: 28px !important; display: block; }
+
+        /* Persistent Audio Controller */
+        .audio-controller {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 7px 10px;
+            margin-bottom: 12px;
+        }
+        .audio-btn {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .audio-btn.secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+            font-size: 0.85rem;
+        }
+        .audio-seek {
+            flex: 1;
+            min-width: 60px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .audio-time {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-light);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        /* Start Screen */
+        #student-start-screen {
+            text-align: center;
+            padding: 18px 10px 24px;
+        }
+        .game-main-title {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+        .title-paren-gray { color: rgba(31, 41, 55, 0.65); font-weight: 600; }
+        .cover-image-start {
+            display: block;
+            margin: 10px auto 16px;
+            max-width: 100%;
+            max-height: 280px;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        .start-item-counter {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 20px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Yellow Board */
+        .view-section { display: none; }
+        .view-section.active { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+
+        .canvas-area {
+            width: 100%;
+            min-height: 58vh;
+            max-height: 76vh;
+            flex: 1;
+            background: #fef08a;
+            border: 2px dashed #facc15;
+            border-bottom: 4px solid #ca8a04;
+            border-radius: 12px;
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+            touch-action: pan-y;
+        }
+
+        .canvas-token {
+            position: absolute;
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+            width: max-content;
+            max-width: 88%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            word-break: break-word;
+            touch-action: none;
+        }
+        .canvas-token.dragging { z-index: 1000 !important; transform: scale(1.04) !important; box-shadow: 0 8px 20px rgba(0,0,0,0.2) !important; }
+        .canvas-token.transmitting { background-color: #eff6ff; border-color: #3b82f6; cursor: pointer; }
+        .canvas-token.transmitted-done { background-color: #e2e8f0; border-color: #94a3b8; border-style: dashed; cursor: pointer; }
+        .transmit-badge { background: var(--btn-next); color: white; border-radius: 50%; width: 19px; height: 19px; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: bold; flex-shrink: 0; }
+
+        /* Challenge Slots */
+        .word-slots-container { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; overflow-y: auto; }
+        .slot-wrapper { display: flex; flex-direction: column; width: 100%; position: relative; }
+        .list-token {
+            background: #eff6ff; border: 1px solid #3b82f6; padding: 12px; border-radius: 8px;
+            font-size: 14px; font-weight: 500; text-align: left; width: 100%;
+            display: flex; align-items: center; justify-content: space-between; position: relative; cursor: pointer;
+        }
+        .list-token.word-correct { background-color: #d1fae5 !important; border-color: #10b981 !important; color: #065f46 !important; cursor: default; }
+        .list-token.word-connected { background-color: #e0f2fe !important; border-color: #0284c7 !important; color: #0369a1 !important; }
+        .list-token.word-incorrect { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+        .list-token.word-mutated { background-color: #ffffff !important; border-color: #cbd5e1 !important; color: #000000 !important; }
+
+        .token-dropdown { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; appearance: none; -webkit-appearance: none; }
+        .dropdown-indicator { font-size: 11px; opacity: 0.7; padding-left: 6px; pointer-events: none; }
+
+        /* Buttons */
+        .btn-container { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .btn {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-go { background: var(--btn-go); }
+        .btn-next { background: var(--btn-next); }
+        .btn-stop { background: var(--btn-stop); }
+        .btn-neutral { background: #64748b; }
+
+        /* Results */
+        .final-score-line {
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin: 10px 0 14px;
+            font-variant-numeric: tabular-nums;
+        }
+        .full-text-result-box {
+            padding: 20px 18px;
+            border-radius: 12px;
+            font-size: 15px;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+        .result-box-success { background-color: #d1fae5; color: #065f46; border: 2px solid #10b981; }
+        .result-box-fail { background-color: #fee2e2; color: #991b1b; border: 2px solid #ef4444; }
+
+        /* Secret Footer Tools */
+        .bottom-right-tools { position: absolute; bottom: -2px; right: 8px; display: flex; gap: 2px; z-index: 40; }
+        .secret-tool-btn { background: transparent; border: none; color: #cbd5e1; font-size: 0.78rem; padding: 6px; cursor: pointer; line-height: 1; }
+        .secret-tool-btn:hover { color: #475569; }
+
+        /* Modals */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.58);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .modal-card {
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            max-width: 480px;
+            width: 100%;
+            position: relative;
+            text-align: center;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+        }
+        .modal-close { position: absolute; top: 8px; right: 12px; background: none; border: none; font-size: 18px; font-weight: bold; color: #94a3b8; cursor: pointer; }
+        .qr-large-box canvas { width: 230px !important; height: 230px !important; margin: 6px auto 10px; display: block; border-radius: 8px; }
+        .btn-qr-download { background: transparent; border: none; font-size: 1.65rem; cursor: pointer; }
+        .vis-list { max-height: 55vh; overflow-y: auto; text-align: left; margin: 10px 0 14px; display: flex; flex-direction: column; gap: 6px; }
+        .vis-item { padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <!-- SETUP / GENERATOR SCREEN -->
+    <div id="setup-screen" class="builder-card">
+        <div class="title-row">
+            <input type="text" id="title-input" class="title-input" tabindex="1" placeholder="unit1_Texto (Nivel A1)" oninput="updateFilenamePreview()">
+
+            <div class="custom-dd" id="dd1-wrap">
+                <button type="button" class="custom-dd-btn" id="dd1-btn" tabindex="2" onclick="toggleDD('dd1')" onkeydown="handleDDKey(event,'dd1','dd2-btn')">
+                    <span id="dd1-label">al</span><span style="font-size:0.65rem;">▾</span>
+                </button>
+                <div class="custom-dd-menu" id="dd1-menu">
+                    <div class="custom-dd-item selected" data-val="al" onclick="selectDD1('al')">al</div>
+                    <div class="custom-dd-item" data-val="in" onclick="selectDD1('in')">in</div>
+                </div>
+            </div>
+
+            <div class="custom-dd" id="dd2-wrap">
+                <button type="button" class="custom-dd-btn" id="dd2-btn" tabindex="3" onclick="toggleDD('dd2')" onkeydown="handleDDKey(event,'dd2','dd3-btn')">
+                    <span id="dd2-label">—</span><span style="font-size:0.65rem;">▾</span>
+                </button>
+                <div class="custom-dd-menu" id="dd2-menu"></div>
+            </div>
+
+            <div class="custom-dd" id="dd3-wrap">
+                <button type="button" class="custom-dd-btn" id="dd3-btn" tabindex="4" onclick="toggleDD('dd3')" onkeydown="handleDDKey(event,'badge-input')">
+                    <span id="dd3-label">—</span><span style="font-size:0.65rem;">▾</span>
+                </button>
+                <div class="custom-dd-menu" id="dd3-menu"></div>
+            </div>
+
+            <input type="text" id="badge-input" class="badge-input" tabindex="5" value="🔃 reorder" placeholder="Badge" oninput="syncBadge()">
+        </div>
+
+        <textarea id="sentences-input" tabindex="6" placeholder="Línea 1 del texto&#10;Línea 2 del texto&#10;Línea 3 del texto..."></textarea>
+        <input type="text" id="cover-url-input" class="cover-input" tabindex="7" placeholder="URL de la imagen de portada (opcional)...">
+        <input type="text" id="audio-file-input" class="cover-input" tabindex="7" placeholder="Archivo de audio en /me/audio (opcional, ej. clip01.mp3)...">
+
+        <div class="filename-preview" id="filename-preview">reorder-al-untitled.html</div>
+
+        <div class="builder-actions">
+            <button type="button" class="btn-icon-only" style="background: var(--btn-next);" tabindex="8" title="Preview" onclick="previewGame()">🔍</button>
+            <button type="button" class="btn-icon-only" style="background: var(--btn-go);" tabindex="9" title="Save to HTML" onclick="exportToHTML()">💾</button>
+        </div>
+    </div>
+
+    <!-- GAME SHELL -->
+    <div class="container" id="game-shell">
+        <div class="top-header">
+            <div class="top-left-hud" id="top-left-hud">
+                <span id="hud-counter">0 / 0</span>
+                <span style="color:#cbd5e1;">|</span>
+                <span id="hud-timer">00:00</span>
+            </div>
+
+            <div class="top-right-widgets">
+                <span id="game-type-badge" class="game-type-pill">🔃 reorder</span>
+                <button type="button" class="info-btn" title="Instrucciones" onclick="openModal('info-modal')">ℹ️</button>
+                <div id="qr-widget" class="qr-container" title="Ampliar QR" onclick="openModal('qr-lightbox-overlay')">
+                    <canvas id="qr-mini-canvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Persistent Audio Controller (visible across all game screens when found) -->
+        <div id="audio-controller" class="audio-controller hidden">
+            <button type="button" id="audio-play-btn" class="audio-btn" title="Play / Pause" onclick="toggleAudioPlay()">▶</button>
+            <input type="range" id="audio-seek" class="audio-seek" min="0" max="100" value="0" step="0.1" oninput="seekAudio(this.value)">
+            <span id="audio-time" class="audio-time">00:00 / 00:00</span>
+            <button type="button" id="audio-mute-btn" class="audio-btn secondary" title="Mute / Unmute" onclick="toggleAudioMute()">🔊</button>
+            <audio id="game-audio" preload="none"></audio>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="student-start-screen">
+            <h1 id="student-game-headline" class="game-main-title">Reorder</h1>
+            <div id="cover-image-slot"></div>
+            <div id="start-item-counter" class="start-item-counter">0 / 0</div>
+            <button type="button" class="btn btn-go" style="min-width: 180px; font-size: 1.25rem; padding: 14px 30px; border-radius: 30px;" onclick="startGame()">GO</button>
+        </div>
+
+        <!-- Active Game Screen -->
+        <div id="game-screen" class="hidden" style="flex:1; display:flex; flex-direction:column;">
+            <div id="view-workspace" class="view-section active">
+                <div id="canvas-container" class="canvas-area"></div>
+                <div class="btn-container">
+                    <button type="button" id="btn-start-transmit" class="btn btn-next" onclick="enableTransmitMode()">➡️ CHECK</button>
+                    <button type="button" class="btn btn-stop" onclick="stopAndScore(false)">STOP &amp; SCORE</button>
+                </div>
+            </div>
+
+            <div id="view-challenge" class="view-section">
+                <div id="challenge-slots" class="word-slots-container"></div>
+                <div class="btn-container">
+                    <button type="button" class="btn btn-go" onclick="checkCurrentAnswer()">CHECK</button>
+                    <button type="button" class="btn btn-stop" onclick="stopAndScore(false)">STOP &amp; SCORE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="hidden">
+            <div id="final-score-line" class="final-score-line">0 / 0 🏆(00:00)</div>
+            <div id="results-full-text-box" class="full-text-result-box"></div>
+            <div class="btn-container">
+                <button type="button" class="btn btn-next" onclick="restartSameGame()">RESTART</button>
+            </div>
+        </div>
+
+        <!-- Footer Secret Tools (Passcode 468) -->
+        <div class="bottom-right-tools">
+            <button type="button" class="secret-tool-btn" title="Visualizer" onclick="openVisualizer()">👁️</button>
+            <button type="button" class="secret-tool-btn" title="Edit & Save Copy" onclick="openEditModal()">✏️</button>
+            <button type="button" class="secret-tool-btn" title="Backup" onclick="downloadBackup()">📥</button>
+        </div>
+    </div>
+
+    <!-- QR Lightbox -->
+    <div id="qr-lightbox-overlay" class="modal-overlay" onclick="closeModal('qr-lightbox-overlay')">
+        <div class="modal-card qr-large-box" style="max-width:320px;" onclick="event.stopPropagation()">
+            <button type="button" class="modal-close" onclick="closeModal('qr-lightbox-overlay')">×</button>
+            <canvas id="qr-large-canvas"></canvas>
+            <button type="button" class="btn-qr-download" title="Descargar QR" onclick="downloadQR()">📥</button>
+        </div>
+    </div>
+
+    <!-- Info Modal (Step 1 + Step 2) -->
+    <div id="info-modal" class="modal-overlay" onclick="closeModal('info-modal')">
+        <div class="modal-card" style="text-align:left;" onclick="event.stopPropagation()">
+            <button type="button" class="modal-close" onclick="closeModal('info-modal')">×</button>
+            <h3 style="margin-bottom:10px;">ℹ️ Cómo jugar a Reorder</h3>
+            <p style="font-size:0.93rem; line-height:1.55; margin-bottom:10px;">
+                <strong>Paso 1 (Tablero amarillo):</strong> Arrastra las fichas para ordenarlas visualmente. Cuando estés listo, pulsa <b>➡️ CHECK</b> y toca las fichas en orden desde la 1.ª hasta la última para confirmar tu secuencia.
+            </p>
+            <p style="font-size:0.93rem; line-height:1.55;">
+                <strong>Paso 2 (Lista de comprobación):</strong> Los aciertos se marcan en <b>verde</b> y las parejas conectadas en <b>azul</b>. Toca cualquier fila que no esté en verde para abrir su desplegable e <b>intercambiarla</b> con otra posición hasta completar todo el texto.
+            </p>
+        </div>
+    </div>
+
+    <!-- Transmit Popup -->
+    <div id="instruction-popup" class="modal-overlay" onclick="closeModal('instruction-popup')">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <button type="button" class="modal-close" onclick="closeModal('instruction-popup')">×</button>
+            <p>🎯 Confirma el orden tocando los elementos del 1º al último (puedes desmarcar pulsando de nuevo).</p>
+        </div>
+    </div>
+
+    <!-- Visualizer Modal -->
+    <div id="visualizer-modal" class="modal-overlay" onclick="closeModal('visualizer-modal')">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <button type="button" class="modal-close" onclick="closeModal('visualizer-modal')">×</button>
+            <div id="visualizer-body" class="vis-list"></div>
+        </div>
+    </div>
+
+    <!-- Edit & Save Copy Modal -->
+    <div id="edit-modal" class="modal-overlay" onclick="closeModal('edit-modal')">
+        <div class="modal-card" style="text-align:left;" onclick="event.stopPropagation()">
+            <button type="button" class="modal-close" onclick="closeModal('edit-modal')">×</button>
+            <textarea id="edit-raw-textarea" style="height:200px; margin-top:8px;"></textarea>
+            <div class="btn-container">
+                <button type="button" class="btn btn-neutral" onclick="closeModal('edit-modal')">Cancel</button>
+                <button type="button" class="btn btn-go" onclick="saveEditedClone()">Save Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GAME_CONFIG = {
+            rawInput: "",
+            compositeName: "reorder-al-untitled",
+            coverUrl: "",
+            audioFile: "",
+            titleText: "Reorder",
+            badgeText: "🔃 reorder"
+        };
+
+        let selectedDD1 = 'al', selectedDD2 = '', selectedDD3 = '';
+        let typeBuf = '', typeTimer = null;
+
+        let originalCleanLines = [];
+        let tokensData = [];
+        let slotContents = [];
+        let checkedSlotsStatus = [];
+        let isTransmitMode = false;
+        let transmitSequence = [];
+        let elapsedSecs = 0, timerTicker = null;
+        let audioProbeToken = 0;
+
+        const dd2Items = Array.from({ length: 16 }, (_, i) => 't' + String(i).padStart(2, '0'));
+        const dd3Items = ['g1a', 'g1b', 'g1c', 'g1d'];
+
+        function renderSafeInlineHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/&lt;(\/?)(b|strong|i|em|mark)&gt;/gi, '<$1$2>');
+        }
+
+        function formatBoldDigits(s) { return s.replace(/(\d+)/g, '<b>$1</b>'); }
+        function formatTitleGrayParens(t) {
+            return String(t || 'Reorder')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\(([^)]+)\)/g, '<span class="title-paren-gray">($1)</span>');
+        }
+
+        function renderCoverImage(url) {
+            const slot = document.getElementById('cover-image-slot');
+            if (!slot) return;
+            const u = (url || '').trim();
+            slot.innerHTML = u
+                ? `<img src="${u.replace(/"/g, '&quot;')}" class="cover-image-start" alt="" onerror="this.style.display='none'">`
+                : '';
+        }
+
+        function buildAudioCandidates(rawName) {
+            const trimmed = (rawName || '').trim();
+            if (!trimmed) return [];
+            if (/^https?:\/\//i.test(trimmed)) return [trimmed];
+
+            const clean = trimmed
+                .replace(/^\/?me\/audio\//i, '')
+                .replace(/^\/+/, '');
+            if (!clean) return [];
+
+            const hasExt = /\.[a-z0-9]{2,5}$/i.test(clean);
+            const names = hasExt ? [clean] : [clean + '.mp3', clean + '.ogg', clean + '.m4a', clean + '.wav'];
+            const prefixes = ['me/audio/', '../me/audio/', '../../me/audio/', '/me/audio/'];
+            const out = [];
+            names.forEach(n => prefixes.forEach(p => out.push(p + n)));
+            return out;
+        }
+
+        function hideAudioController() {
+            const audio = document.getElementById('game-audio');
+            const ctrl = document.getElementById('audio-controller');
+            if (audio) {
+                audio.pause();
+                audio.removeAttribute('src');
+                audio.load();
+            }
+            if (ctrl) ctrl.classList.add('hidden');
+            updateAudioUI();
+        }
+
+        function initAudioForGame(fileName) {
+            audioProbeToken++;
+            const token = audioProbeToken;
+            const candidates = buildAudioCandidates(fileName);
+            const audio = document.getElementById('game-audio');
+            const ctrl = document.getElementById('audio-controller');
+            if (!audio || !ctrl || !candidates.length) {
+                hideAudioController();
+                return;
+            }
+
+            let idx = 0;
+            const tryNext = () => {
+                if (token !== audioProbeToken) return;
+                if (idx >= candidates.length) {
+                    hideAudioController();
+                    return;
+                }
+                const url = candidates[idx++];
+                const onCanPlay = () => {
+                    if (token !== audioProbeToken) return cleanup();
+                    cleanup();
+                    ctrl.classList.remove('hidden');
+                    updateAudioUI();
+                };
+                const onError = () => {
+                    if (token !== audioProbeToken) return cleanup();
+                    cleanup();
+                    tryNext();
+                };
+                const cleanup = () => {
+                    audio.removeEventListener('canplay', onCanPlay);
+                    audio.removeEventListener('loadedmetadata', onCanPlay);
+                    audio.removeEventListener('error', onError);
+                };
+
+                audio.addEventListener('canplay', onCanPlay, { once: true });
+                audio.addEventListener('loadedmetadata', onCanPlay, { once: true });
+                audio.addEventListener('error', onError, { once: true });
+                audio.src = url;
+                audio.load();
+            };
+
+            tryNext();
+        }
+
+        function toggleAudioPlay() {
+            const audio = document.getElementById('game-audio');
+            if (!audio || !audio.src) return;
+            if (audio.paused) audio.play().catch(() => {});
+            else audio.pause();
+        }
+
+        function toggleAudioMute() {
+            const audio = document.getElementById('game-audio');
+            if (!audio) return;
+            audio.muted = !audio.muted;
+            updateAudioUI();
+        }
+
+        function seekAudio(val) {
+            const audio = document.getElementById('game-audio');
+            if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+            audio.currentTime = (Number(val) / 100) * audio.duration;
+        }
+
+        function updateAudioUI() {
+            const audio = document.getElementById('game-audio');
+            const playBtn = document.getElementById('audio-play-btn');
+            const muteBtn = document.getElementById('audio-mute-btn');
+            const seek = document.getElementById('audio-seek');
+            const timeEl = document.getElementById('audio-time');
+            if (!audio || !playBtn || !muteBtn || !seek || !timeEl) return;
+
+            playBtn.textContent = audio.paused ? '▶' : '⏸';
+            muteBtn.textContent = audio.muted ? '🔇' : '🔊';
+
+            const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+            const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+            seek.value = dur > 0 ? String((cur / dur) * 100) : '0';
+            timeEl.textContent = `${formatTime(Math.floor(cur))} / ${formatTime(Math.floor(dur))}`;
+        }
+
+        function initDropdowns() {
+            const m2 = document.getElementById('dd2-menu'), m3 = document.getElementById('dd3-menu');
+            if (!m2 || !m3) return;
+            m2.innerHTML = `<div class="custom-dd-item selected" data-val="" onclick="selectDD2('')">—</div>` + dd2Items.map(x => `<div class="custom-dd-item" data-val="${x}" onclick="selectDD2('${x}')">${formatBoldDigits(x)}</div>`).join('');
+            m3.innerHTML = `<div class="custom-dd-item selected" data-val="" onclick="selectDD3('')">—</div>` + dd3Items.map(x => `<div class="custom-dd-item" data-val="${x}" onclick="selectDD3('${x}')">${formatBoldDigits(x)}</div>`).join('');
+        }
+
+        function toggleDD(id) {
+            const wrap = document.getElementById(id + '-wrap');
+            if (wrap.classList.contains('disabled')) return;
+            const menu = document.getElementById(id + '-menu'), open = menu.classList.contains('open');
+            document.querySelectorAll('.custom-dd-menu').forEach(m => m.classList.remove('open'));
+            if (!open) menu.classList.add('open');
+        }
+
+        function selectDD1(v) { selectedDD1 = v; document.getElementById('dd1-label').innerText = v; document.querySelectorAll('.custom-dd-menu').forEach(m => m.classList.remove('open')); updateFilenamePreview(); }
+        function selectDD2(v) {
+            selectedDD2 = v;
+            document.getElementById('dd2-label').innerHTML = v ? formatBoldDigits(v) : '—';
+            document.getElementById('dd3-wrap').classList.toggle('disabled', !!v);
+            if (v) { selectedDD3 = ''; document.getElementById('dd3-label').innerText = '—'; }
+            document.querySelectorAll('.custom-dd-menu').forEach(m => m.classList.remove('open'));
+            updateFilenamePreview();
+        }
+        function selectDD3(v) {
+            selectedDD3 = v;
+            document.getElementById('dd3-label').innerHTML = v ? formatBoldDigits(v) : '—';
+            document.getElementById('dd2-wrap').classList.toggle('disabled', !!v);
+            if (v) { selectedDD2 = ''; document.getElementById('dd2-label').innerText = '—'; }
+            document.querySelectorAll('.custom-dd-menu').forEach(m => m.classList.remove('open'));
+            updateFilenamePreview();
+        }
+
+        function handleDDKey(e, id, nextId) {
+            const menu = document.getElementById(id + '-menu');
+            if (e.key === 'Tab' || e.key === 'Escape') { menu.classList.remove('open'); return; }
+            const opts = Array.from(menu.querySelectorAll('.custom-dd-item'));
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                menu.classList.add('open');
+                let cur = opts.findIndex(o => o.classList.contains('highlighted'));
+                cur = e.key === 'ArrowDown' ? Math.min(opts.length - 1, cur + 1) : Math.max(0, cur - 1);
+                opts.forEach(o => o.classList.remove('highlighted'));
+                opts[cur].classList.add('highlighted');
+                opts[cur].scrollIntoView({ block: 'nearest' });
+                const val = opts[cur].getAttribute('data-val');
+                if (id === 'dd1') selectDD1(val); else if (id === 'dd2') selectDD2(val); else selectDD3(val);
+                return;
+            }
+            if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault();
+                clearTimeout(typeTimer);
+                typeBuf += e.key.toLowerCase();
+                typeTimer = setTimeout(() => { typeBuf = ''; }, 650);
+                let match = opts.find(o => (o.getAttribute('data-val') || '').startsWith(typeBuf));
+                if (!match && id === 'dd2' && /^\d+$/.test(typeBuf)) match = opts.find(o => o.getAttribute('data-val') === (typeBuf.length === 1 ? 't0' + typeBuf : 't' + typeBuf.slice(-2)));
+                if (match) {
+                    const val = match.getAttribute('data-val');
+                    if (id === 'dd1') selectDD1(val); else if (id === 'dd2') selectDD2(val); else selectDD3(val);
+                }
+            }
+        }
+        document.addEventListener('click', (e) => { if (!e.target.closest('.custom-dd')) document.querySelectorAll('.custom-dd-menu').forEach(m => m.classList.remove('open')); });
+
+        function syncBadge() {
+            const v = document.getElementById('badge-input').value.trim() || '🔃 reorder';
+            GAME_CONFIG.badgeText = v;
+            document.getElementById('game-type-badge').textContent = v;
+        }
+
+        function getTitleAfterUnderscore(t) {
+            const s = (t || '').trim();
+            const i = s.indexOf('_');
+            return (i >= 0 ? s.slice(i + 1) : s).toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '') || 'untitled';
+        }
+
+        function buildComposite() {
+            const safe = getTitleAfterUnderscore(document.getElementById('title-input') ? document.getElementById('title-input').value : GAME_CONFIG.titleText);
+            const mid = selectedDD2 || selectedDD3;
+            return ['reorder', selectedDD1, ...(mid ? [mid] : []), safe].join('-');
+        }
+
+        function updateFilenamePreview() {
+            const el = document.getElementById('filename-preview');
+            if (el) el.innerText = buildComposite() + '.html';
+        }
+
+        function parseLines(raw) {
+            return String(raw || '').split('\n').map(s => s.trim()).filter(Boolean);
+        }
+
+        function generateQR() {
+            const url = window.location.href;
+            QRCode.toCanvas(document.getElementById('qr-mini-canvas'), url, { width: 42, margin: 1 }, () => {});
+            QRCode.toCanvas(document.getElementById('qr-large-canvas'), url, { width: 230, margin: 2 }, () => {});
+        }
+
+        function downloadQR() {
+            const canvas = document.getElementById('qr-large-canvas');
+            const a = document.createElement('a');
+            a.href = canvas.toDataURL('image/png');
+            a.download = `qr-${GAME_CONFIG.compositeName}.png`;
+            a.click();
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function formatTime(s) {
+            return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+        }
+
+        function previewGame() {
+            const raw = document.getElementById('sentences-input').value;
+            const lines = parseLines(raw);
+            if (!lines.length) return alert('Introduce al menos una línea.');
+            const title = document.getElementById('title-input').value.trim() || 'Reorder';
+            const badge = document.getElementById('badge-input').value.trim() || '🔃 reorder';
+            const cover = document.getElementById('cover-url-input').value.trim();
+            const audioFile = document.getElementById('audio-file-input').value.trim();
+
+            Object.assign(GAME_CONFIG, { rawInput: raw, compositeName: buildComposite(), coverUrl: cover, audioFile, titleText: title, badgeText: badge });
+            originalCleanLines = lines;
+
+            document.getElementById('game-type-badge').textContent = badge;
+            document.getElementById('student-game-headline').innerHTML = formatTitleGrayParens(title);
+            renderCoverImage(cover);
+            initAudioForGame(audioFile);
+            document.getElementById('game-shell').style.display = 'flex';
+            generateQR();
+            resetToStartScreen();
+        }
+
+        function resetToStartScreen() {
+            clearInterval(timerTicker);
+            elapsedSecs = 0;
+            originalCleanLines = parseLines(GAME_CONFIG.rawInput);
+            document.getElementById('top-left-hud').style.display = 'none';
+            document.getElementById('qr-widget').style.display = 'flex';
+            document.getElementById('start-item-counter').innerText = `0 / ${originalCleanLines.length}`;
+            document.getElementById('student-start-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.add('hidden');
+        }
+
+        function startGame() {
+            originalCleanLines = parseLines(GAME_CONFIG.rawInput);
+            if (!originalCleanLines.length) return;
+            elapsedSecs = 0;
+            document.getElementById('student-start-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('qr-widget').style.display = 'none';
+            document.getElementById('top-left-hud').style.display = 'flex';
+            document.getElementById('hud-counter').innerText = `0 / ${originalCleanLines.length}`;
+            document.getElementById('hud-timer').innerText = '00:00';
+            clearInterval(timerTicker);
+            timerTicker = setInterval(() => {
+                elapsedSecs++;
+                document.getElementById('hud-timer').innerText = formatTime(elapsedSecs);
+            }, 1000);
+            setupGameSession();
+        }
+
+        function setupGameSession() {
+            const indicesOrder = originalCleanLines.map((_, i) => i).sort(() => Math.random() - 0.5);
+            const canvasContainer = document.getElementById('canvas-container');
+            canvasContainer.innerHTML = '';
+
+            let currentY = 14;
+            tokensData = [];
+            indicesOrder.forEach((origIdx) => {
+                const temp = document.createElement('div');
+                temp.className = 'canvas-token';
+                temp.style.visibility = 'hidden';
+                temp.innerHTML = `<span class="inline-html-inner">${renderSafeInlineHTML(originalCleanLines[origIdx])}</span>`;
+                canvasContainer.appendChild(temp);
+                const h = temp.offsetHeight || 38;
+                canvasContainer.removeChild(temp);
+                tokensData.push({ id: origIdx, text: originalCleanLines[origIdx], x: 12, y: currentY });
+                currentY += h + 10;
+            });
+            canvasContainer.style.minHeight = Math.max(360, currentY + 20) + 'px';
+
+            slotContents = Array(originalCleanLines.length).fill(null);
+            checkedSlotsStatus = Array(originalCleanLines.length).fill(null);
+            isTransmitMode = false;
+            transmitSequence = [];
+            document.getElementById('btn-start-transmit').style.display = 'inline-flex';
+            switchTab('workspace');
+        }
+
+        function switchTab(tabName) {
+            document.getElementById('view-workspace').classList.toggle('active', tabName === 'workspace');
+            document.getElementById('view-challenge').classList.toggle('active', tabName === 'challenge');
+            if (tabName === 'workspace') renderCanvas();
+            else renderChallengeList();
+        }
+
+        function enableTransmitMode() {
+            isTransmitMode = true;
+            transmitSequence = [];
+            document.getElementById('btn-start-transmit').style.display = 'none';
+            renderCanvas();
+            openModal('instruction-popup');
+        }
+
+        function handleTransmitClick(tokenInfo) {
+            const seqIdx = transmitSequence.indexOf(tokenInfo.id);
+            if (seqIdx !== -1) transmitSequence.splice(seqIdx, 1);
+            else transmitSequence.push(tokenInfo.id);
+            renderCanvas();
+
+            if (transmitSequence.length === originalCleanLines.length) {
+                slotContents = transmitSequence.map(id => tokensData.find(t => t.id === id).text);
+                checkedSlotsStatus = Array(originalCleanLines.length).fill(null);
+                setTimeout(() => {
+                    isTransmitMode = false;
+                    closeModal('instruction-popup');
+                    switchTab('challenge');
+                    checkCurrentAnswer();
+                }, 350);
+            }
+        }
+
+        function renderCanvas() {
+            const canvas = document.getElementById('canvas-container');
+            canvas.innerHTML = '';
+            tokensData.forEach((tokenInfo) => {
+                const token = document.createElement('div');
+                token.className = 'canvas-token';
+                token.style.left = tokenInfo.x + 'px';
+                token.style.top = tokenInfo.y + 'px';
+                const safeText = `<span class="inline-html-inner">${renderSafeInlineHTML(tokenInfo.text)}</span>`;
+
+                if (isTransmitMode) {
+                    const seqIndex = transmitSequence.indexOf(tokenInfo.id);
+                    if (seqIndex !== -1) {
+                        token.classList.add('transmitted-done');
+                        token.innerHTML = `<span>${safeText}</span><span class="transmit-badge">${seqIndex + 1}</span>`;
+                    } else {
+                        token.classList.add('transmitting');
+                        token.innerHTML = safeText;
+                    }
+                    token.onclick = () => handleTransmitClick(tokenInfo);
+                } else {
+                    token.innerHTML = safeText;
+                    let startX, startY, initialLeft, initialTop, isDragging = false;
+                    const dragStart = (cx, cy) => { isDragging = true; token.classList.add('dragging'); startX = cx; startY = cy; initialLeft = tokenInfo.x; initialTop = tokenInfo.y; };
+                    const dragMove = (cx, cy) => {
+                        if (!isDragging) return;
+                        tokenInfo.x = Math.max(5, Math.min(canvas.scrollWidth - token.clientWidth - 5, initialLeft + (cx - startX)));
+                        tokenInfo.y = Math.max(5, Math.min(canvas.scrollHeight - token.clientHeight - 5, initialTop + (cy - startY)));
+                        token.style.left = tokenInfo.x + 'px';
+                        token.style.top = tokenInfo.y + 'px';
+                    };
+                    const dragEnd = () => { if (!isDragging) return; isDragging = false; token.classList.remove('dragging'); };
+                    token.addEventListener('touchstart', e => { if (e.touches.length === 1) { e.stopPropagation(); dragStart(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+                    window.addEventListener('touchmove', e => { if (isDragging && e.touches.length === 1) { e.preventDefault(); dragMove(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+                    window.addEventListener('touchend', dragEnd);
+                    token.addEventListener('mousedown', e => { e.preventDefault(); dragStart(e.clientX, e.clientY); });
+                    window.addEventListener('mousemove', e => { if (isDragging) dragMove(e.clientX, e.clientY); });
+                    window.addEventListener('mouseup', dragEnd);
+                }
+                canvas.appendChild(token);
+            });
+        }
+
+        function renderChallengeList() {
+            const container = document.getElementById('challenge-slots');
+            container.innerHTML = '';
+            const mutableIndices = checkedSlotsStatus.map((s, i) => s !== 'correct' ? i : -1).filter(i => i !== -1);
+
+            slotContents.forEach((lineText, index) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'slot-wrapper';
+                const token = document.createElement('div');
+                token.className = 'list-token';
+                const st = checkedSlotsStatus[index];
+                if (st) token.classList.add(`word-${st}`);
+
+                const display = lineText ? `${index + 1}. <span class="inline-html-inner">${renderSafeInlineHTML(lineText)}</span>` : `${index + 1}. [Vacío]`;
+                token.innerHTML = `<span style="flex:1;padding-right:5px;">${display}</span>${(lineText && st !== 'correct') ? '<span class="dropdown-indicator">▼</span>' : ''}`;
+
+                if (lineText && st !== 'correct') {
+                    const select = document.createElement('select');
+                    select.className = 'token-dropdown';
+                    select.innerHTML = `<option disabled selected></option>` + mutableIndices.filter(m => m !== index).map(m => `<option value="${m}">${slotContents[m].replace(/<[^>]*>/g, '')}</option>`).join('');
+                    select.onchange = (e) => {
+                        const tIdx = parseInt(e.target.value, 10);
+                        for (let i = 0; i < checkedSlotsStatus.length; i++) if (checkedSlotsStatus[i] !== 'correct') checkedSlotsStatus[i] = null;
+                        [slotContents[index], slotContents[tIdx]] = [slotContents[tIdx], slotContents[index]];
+                        checkedSlotsStatus[index] = 'mutated';
+                        checkedSlotsStatus[tIdx] = 'mutated';
+                        renderChallengeList();
+                    };
+                    token.appendChild(select);
+                }
+                wrapper.appendChild(token);
+                container.appendChild(wrapper);
+            });
+        }
+
+        function checkCurrentAnswer() {
+            let absoluteMatches = 0;
+            for (let i = 0; i < originalCleanLines.length; i++) {
+                const cur = slotContents[i];
+                if (!cur) { checkedSlotsStatus[i] = 'incorrect'; continue; }
+                if (cur === originalCleanLines[i]) { checkedSlotsStatus[i] = 'correct'; absoluteMatches++; continue; }
+                const origIdx = originalCleanLines.indexOf(cur);
+                const connected = origIdx !== -1 && (
+                    (i > 0 && slotContents[i - 1] === originalCleanLines[origIdx - 1]) ||
+                    (i < originalCleanLines.length - 1 && slotContents[i + 1] === originalCleanLines[origIdx + 1])
+                );
+                checkedSlotsStatus[i] = connected ? 'connected' : 'incorrect';
+            }
+            document.getElementById('hud-counter').innerText = `${absoluteMatches} / ${originalCleanLines.length}`;
+            renderChallengeList();
+            if (absoluteMatches === originalCleanLines.length) setTimeout(() => stopAndScore(true), 700);
+        }
+
+        function stopAndScore(isVictory) {
+            clearInterval(timerTicker);
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+            const matches = slotContents.filter((l, i) => l === originalCleanLines[i]).length;
+            document.getElementById('final-score-line').innerText = `${matches} / ${originalCleanLines.length} 🏆(${formatTime(elapsedSecs)})`;
+            const box = document.getElementById('results-full-text-box');
+            box.className = 'full-text-result-box ' + (isVictory ? 'result-box-success' : 'result-box-fail');
+            box.innerHTML = originalCleanLines.map((line, i) => `<span class="inline-html-inner">${renderSafeInlineHTML(slotContents[i] || line)}</span>`).join('<br>');
+        }
+
+        function restartSameGame() { startGame(); }
+
+        function downloadBackup() {
+            if (window.prompt('') !== '468') return;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([GAME_CONFIG.rawInput], { type: 'text/plain;charset=utf-8' }));
+            a.download = `${GAME_CONFIG.compositeName}.txt`;
+            a.click();
+        }
+
+        function openVisualizer() {
+            if (window.prompt('') !== '468') return;
+            document.getElementById('visualizer-body').innerHTML = parseLines(GAME_CONFIG.rawInput).map(l => `<div class="vis-item"><span class="inline-html-inner">${renderSafeInlineHTML(l)}</span></div>`).join('');
+            openModal('visualizer-modal');
+        }
+
+        function openEditModal() {
+            if (window.prompt('') !== '468') return;
+            document.getElementById('edit-raw-textarea').value = GAME_CONFIG.rawInput;
+            openModal('edit-modal');
+        }
+
+        function saveEditedClone() {
+            const newRaw = document.getElementById('edit-raw-textarea').value;
+            const lines = parseLines(newRaw);
+            if (!lines.length) return alert('Introduce líneas válidas.');
+            exportFromDOM(Object.assign({}, GAME_CONFIG, { rawInput: newRaw }), lines.length);
+            closeModal('edit-modal');
+        }
+
+        function exportFromDOM(cfg, count) {
+            const doc = new DOMParser().parseFromString(document.documentElement.outerHTML, 'text/html');
+            const setup = doc.getElementById('setup-screen'); if (setup) setup.remove();
+            doc.getElementById('game-shell').style.display = 'flex';
+            doc.getElementById('student-start-screen').classList.remove('hidden');
+            doc.getElementById('game-screen').classList.add('hidden');
+            doc.getElementById('results-screen').classList.add('hidden');
+            doc.getElementById('audio-controller').classList.add('hidden');
+            doc.getElementById('top-left-hud').style.display = 'none';
+            doc.getElementById('qr-widget').style.display = 'flex';
+            doc.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+            doc.getElementById('start-item-counter').textContent = `0 / ${count}`;
+            doc.getElementById('game-type-badge').textContent = cfg.badgeText;
+            doc.querySelectorAll('script').forEach(s => {
+                if (s.textContent.includes('const GAME_CONFIG =')) s.textContent = s.textContent.replace(/const GAME_CONFIG = \{[\s\S]*?\};/, `const GAME_CONFIG = ${JSON.stringify(cfg)};`);
+            });
+            doc.title = cfg.titleText;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + doc.documentElement.outerHTML], { type: 'text/html;charset=utf-8' }));
+            a.download = `${cfg.compositeName}.html`;
+            a.click();
+        }
+
+        function exportToHTML() {
+            const raw = document.getElementById('sentences-input').value;
+            const lines = parseLines(raw);
+            if (!lines.length) return alert('Escribe texto primero.');
+            const cfg = {
+                rawInput: raw,
+                compositeName: buildComposite(),
+                coverUrl: document.getElementById('cover-url-input').value.trim(),
+                audioFile: document.getElementById('audio-file-input').value.trim(),
+                titleText: document.getElementById('title-input').value.trim() || 'Reorder',
+                badgeText: document.getElementById('badge-input').value.trim() || '🔃 reorder'
+            };
+            exportFromDOM(cfg, lines.length);
+        }
+
+        window.onload = () => {
+            const audio = document.getElementById('game-audio');
+            if (audio) {
+                ['play', 'pause', 'timeupdate', 'loadedmetadata', 'ended'].forEach(ev =>
+                    audio.addEventListener(ev, updateAudioUI)
+                );
+            }
+
+            if (!document.getElementById('setup-screen') && GAME_CONFIG.rawInput) {
+                document.getElementById('game-shell').style.display = 'flex';
+                document.getElementById('game-type-badge').textContent = GAME_CONFIG.badgeText;
+                document.getElementById('student-game-headline').innerHTML = formatTitleGrayParens(GAME_CONFIG.titleText);
+                renderCoverImage(GAME_CONFIG.coverUrl);
+                initAudioForGame(GAME_CONFIG.audioFile);
+                generateQR();
+                resetToStartScreen();
+            } else {
+                initDropdowns();
+                updateFilenamePreview();
+            }
+        };
+    </script>
+</body>
+</html>

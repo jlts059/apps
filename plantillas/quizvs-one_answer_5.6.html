@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz VS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #f39c12;
+            --btn-go: #16a34a;
+            --btn-shuffle: #7c3aed;
+            --btn-stop: #dc2626;
+            --btn-pass: #d97706;
+            --btn-next: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --color-ab-combo: #0284c7;
+            --color-morado: #6d28d9;
+            --color-oscuro: #2c3e50;
+            --color-ninguno: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text);
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            margin: 0;
+            min-height: 100vh;
+            padding: 20px 15px;
+            position: relative;
+        }
+
+        .container { 
+            background: var(--card-bg); 
+            padding: 24px; 
+            border-radius: 20px; 
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08); 
+            width: 100%; 
+            max-width: 860px; 
+            position: relative;
+            border: 1px solid #e2e8f0;
+        }
+
+        .setup-meta-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .filename-preview-pill {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            font-family: 'Courier New', monospace;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        .setup-two-col {
+            display: grid;
+            grid-template-columns: 1fr 200px;
+            gap: 12px;
+            align-items: start;
+        }
+
+        .title-row-grid {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+            width: 100%;
+        }
+
+        .title-row-grid input[type="text"] {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        /* Custom Narrow Dropdowns */
+        .custom-dd {
+            position: relative;
+            width: 68px;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .custom-dd.disabled {
+            opacity: 0.42;
+            pointer-events: none;
+        }
+
+        .custom-dd-btn {
+            width: 100%;
+            height: 100%;
+            min-height: 46px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 9px;
+            font-size: 0.9rem;
+            color: #1e293b;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .custom-dd-btn:hover,
+        .custom-dd-btn:focus-visible {
+            outline: none;
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .custom-dd-arrow { font-size: 0.65rem; color: #64748b; }
+
+        .custom-dd-menu {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            width: 100%;
+            max-height: 220px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            z-index: 300;
+            display: none;
+        }
+
+        .custom-dd-menu.open { display: block; }
+
+        .custom-dd-item {
+            padding: 8px 10px;
+            font-size: 0.88rem;
+            cursor: pointer;
+            text-align: center;
+            color: #1e293b;
+        }
+
+        .custom-dd-item:hover,
+        .custom-dd-item.highlighted { background: #eff6ff; }
+        .custom-dd-item.selected { background: #dbeafe; font-weight: 600; }
+
+        .input-group { text-align: left; margin-bottom: 14px; }
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        label { font-weight: 700; color: var(--primary); font-size: 0.85rem; margin: 0; }
+
+        .checkbox-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.84rem;
+            color: #475569;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .btn-swap-cols {
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-swap-cols.active { background: #2563eb; color: white; border-color: #2563eb; }
+
+        input[type="text"], textarea { 
+            width: 100%; 
+            padding: 11px 13px; 
+            border: 2px solid #e2e8f0; 
+            border-radius: 12px; 
+            font-size: 0.96rem; 
+            font-family: inherit;
+        }
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        textarea { height: 165px; font-family: 'Courier New', Courier, monospace; font-size: 0.88rem; resize: vertical; }
+        textarea::placeholder { color: rgba(148, 163, 184, 0.55); }
+        
+        .controls { 
+            margin-top: 16px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            gap: 12px; 
+            flex-wrap: wrap; 
+            width: 100%; 
+        }
+        
+        .btn { 
+            padding: 12px 24px; 
+            border: none; 
+            border-radius: 50px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            font-size: 0.92rem; 
+            color: white;
+            transition: transform 0.18s, box-shadow 0.18s; 
+            letter-spacing: 0.6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn:hover, .btn:focus-visible { transform: translateY(-2px); box-shadow: 0 8px 15px -3px rgba(0,0,0,0.12); }
+        .btn-icon-only { font-size: 1.4rem; padding: 11px 28px; border-radius: 14px; }
+
+        .btn-go { background-color: var(--btn-go); }
+        .btn-shuffle { background-color: var(--btn-shuffle); }
+        .btn-stop { background-color: var(--btn-stop); }
+        .btn-pass { background-color: var(--btn-pass); }
+        .btn-next { background-color: var(--btn-next); }
+        .btn-restart-muted { background-color: #64748b; }
+
+        /* Inline HTML Emphasis inside game elements */
+        .inline-html-inner { display: inline; white-space: normal; }
+        .inline-html-inner b, .inline-html-inner strong { font-weight: 800; color: #0f172a; }
+        .inline-html-inner i, .inline-html-inner em { font-style: italic; }
+        .inline-html-inner mark { background: #fef08a; padding: 0 3px; border-radius: 3px; color: inherit; }
+
+        /* Preview Wrapper */
+        #preview-section {
+            display: none;
+            width: 100%;
+            max-width: 860px;
+            margin-top: 22px;
+            border-top: 2px dashed #cbd5e1;
+            padding-top: 18px;
+        }
+
+        .game-shell {
+            background: var(--card-bg);
+            border-radius: 22px;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.12);
+            border: 1px solid #e2e8f0;
+            width: 100%;
+            max-width: 860px;
+            min-height: 430px;
+            padding: 24px 20px 38px 20px;
+            position: relative;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 10px auto 0 auto;
+        }
+
+        .top-left-hud {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            height: 34px;
+            padding: 0 11px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #334155;
+            font-variant-numeric: tabular-nums;
+            z-index: 40;
+        }
+
+        .top-right-widgets {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 34px;
+            z-index: 50;
+        }
+
+        .game-type-pill {
+            border-radius: 9999px;
+            background-color: #EEF1F5;
+            border: 1px solid #E2E6EC;
+            padding: 6px 14px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #5C6470;
+            letter-spacing: 0.05em;
+            line-height: 1;
+            user-select: text;
+            -webkit-user-select: text;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .info-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .qr-mini-box {
+            width: 34px;
+            height: 34px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 3px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .qr-mini-box img { width: 26px; height: 26px; display: block; border-radius: 2px; }
+
+        .has-qr { padding-top: 58px; }
+
+        .game-main-title {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: #1f2937;
+            margin: 0 auto 10px auto;
+            text-align: center;
+            padding: 0 16px;
+            word-wrap: break-word;
+            line-height: 1.25;
+        }
+        .title-paren-gray { color: rgba(31, 41, 55, 0.65); font-weight: 600; }
+
+        .cover-image-start {
+            display: block;
+            margin: 10px auto 18px auto;
+            max-width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 14px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .start-item-counter {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #475569;
+            font-variant-numeric: tabular-nums;
+            margin: 0 auto 20px auto;
+            text-align: center;
+        }
+
+        .start-buttons-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            max-width: 340px;
+            margin: 0 auto;
+        }
+        .start-buttons-stack .btn { width: 100%; font-size: 1.2rem; padding: 14px 30px; }
+
+        .welcome-options-row { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 6px; width: 100%; }
+        .welcome-checkbox-group, .duration-select-group {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            background: #f1f5f9; border: 1px solid #e2e8f0; padding: 8px 16px; border-radius: 30px;
+        }
+        .duration-select-group select { background: #fff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 4px 10px; font-weight: 700; }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px);
+            display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px;
+        }
+        .qr-lightbox-card {
+            background: white; padding: 24px; border-radius: 20px;
+            display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 360px; width: 100%;
+        }
+        .qr-lightbox-card img { width: 250px; height: 250px; display: block; border-radius: 8px; }
+        .btn-qr-download { background: transparent; border: none; font-size: 1.7rem; cursor: pointer; line-height: 1; }
+
+        .info-modal-card, .edit-modal-card {
+            background: white; padding: 24px; border-radius: 20px; max-width: 600px; width: 100%; text-align: left;
+        }
+        .edit-modal-card textarea { height: 210px; margin-bottom: 12px; }
+        .edit-modal-swap-row { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 0.9rem; font-weight: 600; }
+        .edit-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+        .visualizer-two-col {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; max-height: 60vh; overflow-y: auto; margin: 10px 0 16px;
+        }
+        .vis-row {
+            display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px;
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.9rem;
+        }
+
+        /* Gameplay */
+        #quiz-area { display: none; width: 100%; }
+        .question-card {
+            background: #f8fafc; padding: 24px 20px; border-radius: 18px; border: 1px solid #e2e8f0;
+            position: relative; min-height: 250px; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%;
+        }
+        .question-text { font-size: 1.65rem; font-weight: 700; margin-bottom: 16px; color: var(--primary); text-align: center; word-break: break-word; width: 100%; }
+        .options-preview-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 16px; width: 100%; }
+        .option-pill { background: #fff; border: 1px solid #cbd5e1; color: #334155; padding: 6px 14px; border-radius: 999px; font-size: 0.92rem; font-weight: 600; display: inline-flex; align-items: center; }
+
+        .answer-center-container { display: flex; justify-content: center; align-items: center; min-height: 76px; width: 100%; margin-bottom: 10px; }
+        .green-answer-button {
+            background-color: #f0fdf4; border: 2.5px solid #10b981; color: #10b981; font-weight: 700; font-size: 1.65rem;
+            padding: 14px 34px; border-radius: 18px; text-align: center; word-break: break-word; max-width: 92%;
+        }
+
+        #timer-bar-container { width: 100%; background: #e2e8f0; height: 9px; border-radius: 6px; margin-bottom: 18px; overflow: hidden; }
+        #timer-bar { height: 100%; background: #16a34a; width: 100%; transition: width 6s linear; }
+        #mystery-overlay {
+            position: absolute; top: 0; left: 0; font-size: 5.5rem; color: #0f172a;
+            background: rgba(255,255,255,0.78); backdrop-filter: blur(6px);
+            width: 100%; height: 100%; display: none; align-items: center; justify-content: center; border-radius: 18px; z-index: 10; font-weight: 800;
+        }
+
+        .live-score-panel { background: #fff; border: 2px solid #cbd5e1; border-radius: 14px; padding: 16px; margin-top: 14px; width: 100%; text-align: center; }
+        .live-ratio-banner { font-size: 1.45rem; font-weight: 800; color: #1e293b; font-variant-numeric: tabular-nums; margin-bottom: 10px; }
+        .live-score-flex { display: flex; justify-content: space-around; align-items: center; font-size: 1.25rem; font-weight: 700; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+
+        .score-box { display: grid; grid-template-columns: repeat(2, minmax(0, 155px)); justify-content: center; gap: 10px; margin-top: 16px; width: 100%; }
+        .score-box.three-players { grid-template-columns: repeat(4, minmax(0, 135px)); }
+        .btn-score { width: 100%; height: 46px; font-size: 0.95rem; border-radius: 12px; border: none; color: white; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-purple { background-color: var(--color-morado); }
+        .btn-dark { background-color: var(--color-oscuro); }
+        .btn-ab-combo { background-color: var(--color-ab-combo); }
+        .btn-gray-light { background-color: var(--color-ninguno); color: #1e293b; }
+
+        .bottom-right-tools { position: absolute; bottom: -4px; right: 8px; display: flex; align-items: center; gap: 2px; z-index: 60; }
+        .secret-tool-btn { background: transparent; border: none; color: #cbd5e1; font-size: 0.75rem; padding: 6px; cursor: pointer; transition: color 0.2s; line-height: 1; }
+        .secret-tool-btn:hover { color: #475569; }
+        .hidden { display: none !important; }
+
+        @media (max-width: 640px) {
+            .setup-two-col { grid-template-columns: 1fr; }
+            .visualizer-two-col { grid-template-columns: 1fr; }
+            .title-row-grid { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- GENERATOR SETUP VIEW -->
+    <div class="container" id="setup">
+        <div class="setup-meta-bar">
+            <div id="filename-preview" class="filename-preview-pill">quizvs-al-untitled.html</div>
+        </div>
+
+        <div class="setup-two-col">
+            <div class="input-group" style="margin-bottom: 0;">
+                <div class="title-row-grid">
+                    <input type="text" id="quiz-title-input" tabindex="1" placeholder="unit1_Verbos Irregulares (Nivel A1)" oninput="handleTitleChange()" onkeydown="handleSetupTabOrder(event, 'dd1-btn')">
+                    
+                    <div class="custom-dd" id="dd1-wrapper" data-dd="dd1">
+                        <button type="button" id="dd1-btn" class="custom-dd-btn" tabindex="2" onclick="toggleDropdown('dd1-menu')" onkeydown="handleDropdownKeyDown(event, 'dd1', 'dd2-btn')">
+                            <span id="dd1-label">al</span><span class="custom-dd-arrow">▼</span>
+                        </button>
+                        <div class="custom-dd-menu" id="dd1-menu">
+                            <div class="custom-dd-item selected" data-val="al" onclick="selectDD1('al')">al</div>
+                            <div class="custom-dd-item" data-val="in" onclick="selectDD1('in')">in</div>
+                        </div>
+                    </div>
+
+                    <div class="custom-dd" id="dd2-wrapper" data-dd="dd2">
+                        <button type="button" id="dd2-btn" class="custom-dd-btn" tabindex="3" onclick="toggleDropdown('dd2-menu')" onkeydown="handleDropdownKeyDown(event, 'dd2', 'dd3-btn')">
+                            <span id="dd2-label">—</span><span class="custom-dd-arrow">▼</span>
+                        </button>
+                        <div class="custom-dd-menu" id="dd2-menu">
+                            <div class="custom-dd-item selected" data-val="" onclick="selectDD2('')">—</div>
+                            <div class="custom-dd-item" data-val="t00" onclick="selectDD2('t00')">t<b>00</b></div>
+                            <div class="custom-dd-item" data-val="t01" onclick="selectDD2('t01')">t<b>01</b></div>
+                            <div class="custom-dd-item" data-val="t02" onclick="selectDD2('t02')">t<b>02</b></div>
+                            <div class="custom-dd-item" data-val="t03" onclick="selectDD2('t03')">t<b>03</b></div>
+                            <div class="custom-dd-item" data-val="t04" onclick="selectDD2('t04')">t<b>04</b></div>
+                            <div class="custom-dd-item" data-val="t05" onclick="selectDD2('t05')">t<b>05</b></div>
+                            <div class="custom-dd-item" data-val="t06" onclick="selectDD2('t06')">t<b>06</b></div>
+                            <div class="custom-dd-item" data-val="t07" onclick="selectDD2('t07')">t<b>07</b></div>
+                            <div class="custom-dd-item" data-val="t08" onclick="selectDD2('t08')">t<b>08</b></div>
+                            <div class="custom-dd-item" data-val="t09" onclick="selectDD2('t09')">t<b>09</b></div>
+                            <div class="custom-dd-item" data-val="t10" onclick="selectDD2('t10')">t<b>10</b></div>
+                            <div class="custom-dd-item" data-val="t11" onclick="selectDD2('t11')">t<b>11</b></div>
+                            <div class="custom-dd-item" data-val="t12" onclick="selectDD2('t12')">t<b>12</b></div>
+                            <div class="custom-dd-item" data-val="t13" onclick="selectDD2('t13')">t<b>13</b></div>
+                            <div class="custom-dd-item" data-val="t14" onclick="selectDD2('t14')">t<b>14</b></div>
+                            <div class="custom-dd-item" data-val="t15" onclick="selectDD2('t15')">t<b>15</b></div>
+                        </div>
+                    </div>
+
+                    <div class="custom-dd" id="dd3-wrapper" data-dd="dd3">
+                        <button type="button" id="dd3-btn" class="custom-dd-btn" tabindex="4" onclick="toggleDropdown('dd3-menu')" onkeydown="handleDropdownKeyDown(event, 'dd3', 'badge-input')">
+                            <span id="dd3-label">—</span><span class="custom-dd-arrow">▼</span>
+                        </button>
+                        <div class="custom-dd-menu" id="dd3-menu">
+                            <div class="custom-dd-item selected" data-val="" onclick="selectDD3('')">—</div>
+                            <div class="custom-dd-item" data-val="g1a" onclick="selectDD3('g1a')">g<b>1</b>a</div>
+                            <div class="custom-dd-item" data-val="g1b" onclick="selectDD3('g1b')">g<b>1</b>b</div>
+                            <div class="custom-dd-item" data-val="g1c" onclick="selectDD3('g1c')">g<b>1</b>c</div>
+                            <div class="custom-dd-item" data-val="g1d" onclick="selectDD3('g1d')">g<b>1</b>d</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 0;">
+                <input type="text" id="badge-input" tabindex="5" value="⚔️QuizVS" placeholder="Badge" oninput="handleBadgeChange()" onkeydown="handleSetupTabOrder(event, 'data-input')">
+            </div>
+        </div>
+
+        <div class="input-group" style="margin-top: 14px;">
+            <div class="label-row">
+                <label class="checkbox-inline">
+                    <input type="checkbox" id="ignore-commas-chk" checked>
+                    Ignore commas as separators
+                </label>
+                <button type="button" id="swap-cols-btn" class="btn-swap-cols" onclick="toggleSwapColumns()">⇄ Swap Columns</button>
+            </div>
+            <textarea id="data-input" tabindex="6" placeholder="Pregunta&#9;Respuesta&#10;o&#10;Pregunta&#9;Opción 1&#9;Opción 2&#9;Opción 3&#9;Opción 4&#9;Respuesta Correcta" oninput="handleDataInput()" onkeydown="handleSetupTabOrder(event, 'cover-url-input')"></textarea>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="cover-url-input" tabindex="7" placeholder="URL de la imagen de portada (opcional)..." onkeydown="handleSetupTabOrder(event, 'preview-btn')">
+        </div>
+
+        <div class="controls">
+            <button type="button" id="preview-btn" tabindex="8" class="btn btn-next btn-icon-only" title="Preview" onclick="previewGame()" onkeydown="handleSetupTabOrder(event, 'save-btn')">🔍</button>
+            <button type="button" id="save-btn" tabindex="9" class="btn btn-go btn-icon-only" title="Save to HTML" onclick="downloadHTML()">💾</button>
+        </div>
+    </div>
+
+    <div id="preview-section"></div>
+
+    <!-- MAIN GAME SHELL -->
+    <div id="game-shell" class="game-shell has-qr">
+        <div id="top-left-hud" class="top-left-hud">
+            <span id="hud-counter">1 / 10</span>
+            <span style="color:#cbd5e1;font-weight:400;">|</span>
+            <span id="hud-timer">00:00</span>
+        </div>
+
+        <div class="top-right-widgets" id="top-right-widgets">
+            <span id="game-type-badge" class="game-type-pill">⚔️QuizVS</span>
+            <button type="button" class="info-btn" title="Instrucciones" onclick="openInfoModal()">ℹ️</button>
+            <div id="qr-mini-box" class="qr-mini-box" title="Ampliar código QR" onclick="openZoomQR()">
+                <img id="quizQrImg" src="" alt="QR Code">
+            </div>
+        </div>
+
+        <div id="start-container" style="text-align: center; width: 100%; max-width: 600px; margin: 0 auto;">
+            <h1 id="final-title-display" class="game-main-title">QUIZ</h1>
+            <div id="cover-image-slot"></div>
+            <div id="start-item-counter" class="start-item-counter">0 / 0</div>
+            
+            <div class="start-buttons-stack">
+                <button type="button" class="btn btn-go" onclick="realStart(false)">GO</button>
+                <button type="button" class="btn btn-shuffle" onclick="realStart(true)">SHUFFLE</button>
+                
+                <div class="welcome-options-row">
+                    <div class="welcome-checkbox-group">
+                        <input type="checkbox" id="has-player-c-input">
+                        <label for="has-player-c-input">Añadir Jugador C</label>
+                    </div>
+                    <div class="duration-select-group">
+                        <label for="bar-duration-select">Segundos</label>
+                        <select id="bar-duration-select">
+                            <option value="6" selected>6</option>
+                            <option value="5">5</option>
+                            <option value="4">4</option>
+                            <option value="3">3</option>
+                            <option value="2">2</option>
+                            <option value="1">1</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="quiz-area">
+            <div id="timer-bar-container"><div id="timer-bar"></div></div>
+            <div id="card-target"></div>
+            <div class="controls">
+                <button type="button" id="pass-btn" class="btn btn-pass" onclick="passCurrentQuestion()">PASS</button>
+                <button type="button" id="main-action-btn" class="btn btn-stop" onclick="togglePause()">STOP & SCORE</button>
+                <button type="button" id="restart-btn" class="btn btn-restart-muted" onclick="resetToStartScreen()">RESTART</button>
+            </div>
+        </div>
+
+        <div class="bottom-right-tools">
+            <button type="button" class="secret-tool-btn" title="Visualizar contenido" onclick="triggerContentVisualizer()">👁️</button>
+            <button type="button" class="secret-tool-btn" title="Editar y guardar copia" onclick="triggerEditModal()">✏️</button>
+            <button type="button" class="secret-tool-btn" title="Backup" onclick="triggerSecretBackup()">📥</button>
+        </div>
+    </div>
+
+    <!-- QR Lightbox Modal -->
+    <div id="qr-lightbox-overlay" class="modal-overlay" onclick="closeZoomQR()">
+        <div class="qr-lightbox-card" onclick="event.stopPropagation()">
+            <img id="quizQrImgZoom" src="" alt="QR Code Ampliado" crossorigin="anonymous">
+            <button type="button" class="btn-qr-download" title="Descargar QR" onclick="downloadQRImage()">📥</button>
+        </div>
+    </div>
+
+    <!-- Info Modal -->
+    <div id="info-modal-overlay" class="modal-overlay" onclick="closeInfoModal()">
+        <div class="info-modal-card" onclick="event.stopPropagation()">
+            <h3 style="margin:0 0 12px 0;">ℹ️ Cómo jugar a Quiz VS</h3>
+            <ul style="margin:0 0 18px 0;padding-left:20px;color:#475569;line-height:1.55;">
+                <li>Pulsa <strong>GO</strong> para iniciar en orden o <strong>SHUFFLE</strong> para mezclar.</li>
+                <li>Usa <strong>PASS</strong> para enviar una pregunta al final y volver a ella más tarde.</li>
+                <li>Asigna puntos a <strong>A</strong>, <strong>B</strong>, <strong>C</strong> o combinaciones, o pulsa <strong>STOP & SCORE</strong> para pausar.</li>
+            </ul>
+            <div style="text-align: center;">
+                <button type="button" class="btn btn-next" onclick="closeInfoModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="edit-modal-overlay" class="modal-overlay" onclick="closeEditModal()">
+        <div class="edit-modal-card" onclick="event.stopPropagation()">
+            <h3 style="margin:0 0 12px 0;">✏️ Editar y guardar copia</h3>
+            <textarea id="edit-raw-textarea"></textarea>
+            <div class="edit-modal-swap-row">
+                <input type="checkbox" id="edit-swap-checkbox">
+                <label for="edit-swap-checkbox" style="cursor:pointer;">Intercambiar columnas (Swap Columns)</label>
+            </div>
+            <div class="edit-modal-actions">
+                <button type="button" class="btn btn-restart-muted" onclick="closeEditModal()">Cancel</button>
+                <button type="button" class="btn btn-go" onclick="saveEditedClone()">Save Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visualizer Modal -->
+    <div id="visualizer-modal-overlay" class="modal-overlay" onclick="closeVisualizerModal()">
+        <div class="edit-modal-card" onclick="event.stopPropagation()">
+            <div id="visualizer-body" class="visualizer-two-col"></div>
+            <div style="text-align: center;">
+                <button type="button" class="btn btn-next" onclick="closeVisualizerModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GAME_CONFIG = {
+            rawInput: "",
+            compositeName: "quizvs-al-untitled",
+            swapColumns: false,
+            ignoreCommas: true,
+            coverUrl: "",
+            titleText: "QUIZ",
+            badgeText: "⚔️QuizVS"
+        };
+
+        let dd1Value = "al", dd2Value = "", dd3Value = "", swapColumns = false;
+        let typeBuffer = "", typeBufferTimer = null;
+        let questions = [], currentIdx = 0, isPaused = false, t1 = null, countdownTimers = [];
+        let barDurationSeconds = 6, scoreA = 0, scoreB = 0, scoreC = 0, hasPlayerC = false;
+        let elapsedSeconds = 0, elapsedInterval = null;
+
+        const SETUP_TAB_ORDER = ['quiz-title-input', 'dd1-btn', 'dd2-btn', 'dd3-btn', 'badge-input', 'data-input', 'cover-url-input', 'preview-btn', 'save-btn'];
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.custom-dd')) document.querySelectorAll('.custom-dd-menu').forEach(m => m.classList.remove('open'));
+        });
+
+        function renderSafeInlineHTML(str) {
+            const safe = String(str || "").replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            return safe.replace(/&lt;(\/?)(b|strong|i|em|mark)&gt;/gi, '<$1$2>');
+        }
+
+        function stripTags(str) {
+            return String(str || "").replace(/<[^>]*>/g, '');
+        }
+
+        function renderCoverImage(url) {
+            const slot = document.getElementById('cover-image-slot');
+            if (!slot) return;
+            const trimmed = (url || "").trim();
+            if (!trimmed) {
+                slot.innerHTML = "";
+                return;
+            }
+            const safeUrl = trimmed.replace(/"/g, '&quot;');
+            slot.innerHTML = `<img src="${safeUrl}" class="cover-image-start" alt="" onerror="this.style.display='none'">`;
+        }
+
+        function handleBadgeChange() {
+            const val = (document.getElementById('badge-input').value.trim()) || "⚔️QuizVS";
+            GAME_CONFIG.badgeText = val;
+            const pill = document.getElementById('game-type-badge');
+            if (pill) pill.textContent = val;
+        }
+
+        function handleSetupTabOrder(e, nextId) {
+            if (e.key === 'Tab' && !e.shiftKey) {
+                document.querySelectorAll('.custom-dd-menu').forEach(m => m.classList.remove('open'));
+                const idx = SETUP_TAB_ORDER.indexOf(e.currentTarget.id);
+                let targetEl = null;
+                for (let i = idx + 1; i < SETUP_TAB_ORDER.length; i++) {
+                    const candidate = document.getElementById(SETUP_TAB_ORDER[i]);
+                    if (candidate && !candidate.closest('.disabled')) { targetEl = candidate; break; }
+                }
+                if (!targetEl && nextId) targetEl = document.getElementById(nextId);
+                if (targetEl) { e.preventDefault(); targetEl.focus(); }
+            }
+        }
+
+        function applyDDSelection(ddKey, val) {
+            if (ddKey === 'dd1') selectDD1(val);
+            else if (ddKey === 'dd2') selectDD2(val);
+            else if (ddKey === 'dd3') selectDD3(val);
+        }
+
+        function highlightItem(menuEl, itemEl) {
+            menuEl.querySelectorAll('.custom-dd-item').forEach(el => el.classList.remove('highlighted'));
+            if (itemEl) { itemEl.classList.add('highlighted'); itemEl.scrollIntoView({ block: 'nearest' }); }
+        }
+
+        function handleDropdownKeyDown(e, ddKey, nextTabId) {
+            const wrapper = document.getElementById(`${ddKey}-wrapper`);
+            if (!wrapper || wrapper.classList.contains('disabled')) return;
+            const menuEl = document.getElementById(`${ddKey}-menu`);
+            const itemsList = Array.from(menuEl.querySelectorAll('.custom-dd-item'));
+            if (e.key === 'Tab' && !e.shiftKey) { handleSetupTabOrder(e, nextTabId); return; }
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (!menuEl.classList.contains('open')) {
+                    menuEl.classList.add('open');
+                    const selIdx = Math.max(0, itemsList.findIndex(el => el.classList.contains('selected')));
+                    highlightItem(menuEl, itemsList[selIdx]); applyDDSelection(ddKey, itemsList[selIdx].getAttribute('data-val') || '');
+                    return;
+                }
+                let curIdx = itemsList.findIndex(el => el.classList.contains('highlighted'));
+                if (curIdx === -1) curIdx = itemsList.findIndex(el => el.classList.contains('selected'));
+                const nextIdx = Math.min(itemsList.length - 1, curIdx + 1);
+                highlightItem(menuEl, itemsList[nextIdx]); applyDDSelection(ddKey, itemsList[nextIdx].getAttribute('data-val') || '');
+                return;
+            }
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (!menuEl.classList.contains('open')) menuEl.classList.add('open');
+                let curIdx = itemsList.findIndex(el => el.classList.contains('highlighted'));
+                if (curIdx === -1) curIdx = itemsList.findIndex(el => el.classList.contains('selected'));
+                const prevIdx = Math.max(0, curIdx - 1);
+                highlightItem(menuEl, itemsList[prevIdx]); applyDDSelection(ddKey, itemsList[prevIdx].getAttribute('data-val') || '');
+                return;
+            }
+            if (e.key === 'Enter' || e.key === ' ') {
+                if (menuEl.classList.contains('open')) {
+                    e.preventDefault();
+                    const active = menuEl.querySelector('.custom-dd-item.highlighted') || menuEl.querySelector('.custom-dd-item.selected');
+                    if (active) applyDDSelection(ddKey, active.getAttribute('data-val') || '');
+                    menuEl.classList.remove('open');
+                }
+                return;
+            }
+            if (e.key === 'Escape') { menuEl.classList.remove('open'); return; }
+            if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                e.preventDefault();
+                clearTimeout(typeBufferTimer);
+                typeBuffer += e.key.toLowerCase();
+                typeBufferTimer = setTimeout(() => { typeBuffer = ""; }, 650);
+                if (!menuEl.classList.contains('open')) menuEl.classList.add('open');
+                let match = itemsList.find(el => (el.getAttribute('data-val') || '').toLowerCase().startsWith(typeBuffer));
+                if (!match && ddKey === 'dd2' && /^[0-9]+$/.test(typeBuffer)) {
+                    const code = typeBuffer.length === 1 ? 't0' + typeBuffer : 't' + typeBuffer.slice(-2);
+                    match = itemsList.find(el => el.getAttribute('data-val') === code);
+                }
+                if (match) { highlightItem(menuEl, match); applyDDSelection(ddKey, match.getAttribute('data-val') || ''); }
+            }
+        }
+
+        function toggleDropdown(menuId) {
+            const target = document.getElementById(menuId);
+            const isOpen = target.classList.contains('open');
+            document.querySelectorAll('.custom-dd-menu').forEach(m => m.classList.remove('open'));
+            if (!isOpen) target.classList.add('open');
+        }
+
+        function selectDD1(val) {
+            dd1Value = val;
+            document.getElementById('dd1-label').innerText = val;
+            document.querySelectorAll('#dd1-menu .custom-dd-item').forEach(el => el.classList.toggle('selected', el.getAttribute('data-val') === val));
+            updateFilenamePreview();
+        }
+        function selectDD2(val) {
+            dd2Value = val;
+            document.getElementById('dd2-label').innerHTML = val ? `t<b>${val.slice(1)}</b>` : '—';
+            document.getElementById('dd3-wrapper').classList.toggle('disabled', !!val);
+            document.querySelectorAll('#dd2-menu .custom-dd-item').forEach(el => el.classList.toggle('selected', (el.getAttribute('data-val') || '') === val));
+            updateFilenamePreview();
+        }
+        function selectDD3(val) {
+            dd3Value = val;
+            document.getElementById('dd3-label').innerHTML = val ? `g<b>1</b>${val.slice(2)}` : '—';
+            document.getElementById('dd2-wrapper').classList.toggle('disabled', !!val);
+            document.querySelectorAll('#dd3-menu .custom-dd-item').forEach(el => el.classList.toggle('selected', (el.getAttribute('data-val') || '') === val));
+            updateFilenamePreview();
+        }
+
+        function getTitleAfterUnderscore(rawTitle) {
+            if (!rawTitle) return "untitled";
+            let str = rawTitle.includes('_') ? rawTitle.slice(rawTitle.indexOf('_') + 1) : rawTitle;
+            str = str.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+            return str || "untitled";
+        }
+
+        function buildCompositeName() {
+            const rawTitle = document.getElementById('quiz-title-input') ? document.getElementById('quiz-title-input').value : GAME_CONFIG.titleText;
+            const parts = ['quizvs', dd1Value];
+            const mid = dd2Value || dd3Value;
+            if (mid) parts.push(mid);
+            parts.push(getTitleAfterUnderscore(rawTitle));
+            return parts.join('-');
+        }
+
+        function updateFilenamePreview() {
+            const previewPill = document.getElementById('filename-preview');
+            if (previewPill) previewPill.innerText = `${buildCompositeName()}.html`;
+        }
+
+        function formatTitleWithGrayParens(rawTitle) {
+            const safe = String(rawTitle || "QUIZ").replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return safe.replace(/\(([^)]+)\)/g, '<span class="title-paren-gray">($1)</span>');
+        }
+
+        function handleTitleChange() { updateFilenamePreview(); }
+
+        function detectColumnCount(text) {
+            const lines = text.trim().split('\n').map(l => l.trim()).filter(Boolean);
+            if (!lines.length) return 0;
+            const ignoreCommas = document.getElementById('ignore-commas-chk') ? document.getElementById('ignore-commas-chk').checked : true;
+            if (lines[0].includes('\t')) return lines[0].split('\t').length;
+            if (!ignoreCommas && lines[0].includes(',')) return lines[0].split(',').length;
+            return 1;
+        }
+
+        function handleDataInput() {
+            const swapBtn = document.getElementById('swap-cols-btn');
+            if (detectColumnCount(document.getElementById('data-input').value) === 2) {
+                swapBtn.style.display = 'inline-flex';
+            } else {
+                swapBtn.style.display = 'none';
+                swapColumns = false;
+                swapBtn.classList.remove('active');
+            }
+        }
+
+        function toggleSwapColumns() {
+            swapColumns = !swapColumns;
+            const btn = document.getElementById('swap-cols-btn');
+            btn.classList.toggle('active', swapColumns);
+            btn.innerText = swapColumns ? '⇄ Columns Swapped' : '⇄ Swap Columns';
+            if (document.getElementById('preview-section').style.display === 'block') previewGame();
+        }
+
+        function parseData(text, shouldSwap = false, ignoreCommas = true) {
+            const lines = String(text || "").trim().split('\n').map(l => l.trim()).filter(Boolean);
+            const result = [];
+            for (const line of lines) {
+                let cols = [];
+                if (line.includes('\t')) cols = line.split('\t').map(c => c.trim());
+                else if (!ignoreCommas && line.includes(',')) cols = line.split(',').map(c => c.trim());
+                else continue;
+
+                if (cols.length === 2) {
+                    const qText = shouldSwap ? cols[1] : cols[0];
+                    const aText = shouldSwap ? cols[0] : cols[1];
+                    if (qText && aText) result.push({ q: qText, correctText: aText, options: [] });
+                } else if (cols.length >= 3) {
+                    const trimmed = cols.slice(0, 6);
+                    result.push({ q: trimmed[0], correctText: trimmed[trimmed.length - 1], options: trimmed.slice(1, trimmed.length - 1).filter(Boolean) });
+                }
+            }
+            return result;
+        }
+
+        window.onload = () => {
+            const setupView = document.getElementById('setup');
+            if (!setupView && GAME_CONFIG.rawInput) {
+                swapColumns = !!GAME_CONFIG.swapColumns;
+                questions = parseData(GAME_CONFIG.rawInput, swapColumns, GAME_CONFIG.ignoreCommas);
+                document.getElementById('game-shell').style.display = 'flex';
+                document.getElementById('start-container').style.display = 'block';
+                document.getElementById('quiz-area').style.display = 'none';
+                document.getElementById('top-left-hud').style.display = 'none';
+                document.getElementById('qr-mini-box').style.display = 'flex';
+                document.getElementById('game-type-badge').textContent = GAME_CONFIG.badgeText || "⚔️QuizVS";
+                document.getElementById('final-title-display').innerHTML = formatTitleWithGrayParens(GAME_CONFIG.titleText || "QUIZ");
+                renderCoverImage(GAME_CONFIG.coverUrl);
+                document.getElementById('start-item-counter').innerText = `0 / ${questions.length}`;
+                generateQuizQR();
+            } else if (setupView) {
+                handleBadgeChange();
+                updateFilenamePreview();
+            }
+        };
+
+        function previewGame() {
+            const raw = document.getElementById('data-input').value;
+            const ignoreCommas = document.getElementById('ignore-commas-chk').checked;
+            const coverUrl = document.getElementById('cover-url-input').value.trim();
+            const parsed = parseData(raw, swapColumns, ignoreCommas);
+            if (!parsed.length) return alert("Introduce datos válidos.");
+
+            clearAllTimers(); stopElapsedTimer(); isPaused = false; currentIdx = 0; questions = parsed;
+            const rawTitle = document.getElementById('quiz-title-input').value.trim() || "QUIZ";
+            const badgeVal = document.getElementById('badge-input').value.trim() || "⚔️QuizVS";
+
+            Object.assign(GAME_CONFIG, { rawInput: raw, compositeName: buildCompositeName(), swapColumns, ignoreCommas, coverUrl, titleText: rawTitle, badgeText: badgeVal });
+            document.getElementById('game-type-badge').textContent = badgeVal;
+
+            const previewSec = document.getElementById('preview-section');
+            const gameShell = document.getElementById('game-shell');
+            previewSec.style.display = 'block';
+            previewSec.appendChild(gameShell);
+            gameShell.style.display = 'flex';
+            document.getElementById('start-container').style.display = 'block';
+            document.getElementById('quiz-area').style.display = 'none';
+            document.getElementById('top-left-hud').style.display = 'none';
+            document.getElementById('qr-mini-box').style.display = 'flex';
+            document.getElementById('final-title-display').innerHTML = formatTitleWithGrayParens(rawTitle);
+            renderCoverImage(coverUrl);
+            document.getElementById('start-item-counter').innerText = `0 / ${questions.length}`;
+            generateQuizQR();
+            previewSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function generateQuizQR() {
+            let currentUrl = window.location.href;
+            if (currentUrl.startsWith("file://") || currentUrl.startsWith("about:")) currentUrl = `https://quizvs.app/${GAME_CONFIG.compositeName}.html`;
+            const apiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(currentUrl)}`;
+            document.getElementById('quizQrImg').src = apiUrl;
+            document.getElementById('quizQrImgZoom').src = apiUrl;
+        }
+        function openZoomQR() { document.getElementById('qr-lightbox-overlay').style.display = 'flex'; }
+        function closeZoomQR() { document.getElementById('qr-lightbox-overlay').style.display = 'none'; }
+        function openInfoModal() { document.getElementById('info-modal-overlay').style.display = 'flex'; }
+        function closeInfoModal() { document.getElementById('info-modal-overlay').style.display = 'none'; }
+
+        async function downloadQRImage() {
+            const imgEl = document.getElementById('quizQrImgZoom');
+            const filename = `qr-${GAME_CONFIG.compositeName || 'untitled'}.png`;
+            try {
+                const blob = await (await fetch(imgEl.src)).blob();
+                const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+            } catch (err) { window.open(imgEl.src, '_blank'); }
+        }
+
+        function triggerSecretBackup() {
+            if (window.prompt("") !== "468") return;
+            const blob = new Blob([GAME_CONFIG.rawInput || ""], { type: "text/plain;charset=utf-8" });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${GAME_CONFIG.compositeName}.txt`; a.click();
+        }
+
+        function triggerContentVisualizer() {
+            if (window.prompt("") !== "468") return;
+            const items = parseData(GAME_CONFIG.rawInput, GAME_CONFIG.swapColumns, GAME_CONFIG.ignoreCommas);
+            document.getElementById('visualizer-body').innerHTML = items.map(it =>
+                `<div class="vis-row"><span><span class="inline-html-inner">${renderSafeInlineHTML(it.q)}</span></span><span style="color:#2563eb;font-weight:600;"><span class="inline-html-inner">${renderSafeInlineHTML(it.correctText)}</span></span></div>`
+            ).join('');
+            document.getElementById('visualizer-modal-overlay').style.display = 'flex';
+        }
+        function closeVisualizerModal() { document.getElementById('visualizer-modal-overlay').style.display = 'none'; }
+
+        function triggerEditModal() {
+            if (window.prompt("") !== "468") return;
+            document.getElementById('edit-raw-textarea').value = GAME_CONFIG.rawInput || "";
+            document.getElementById('edit-swap-checkbox').checked = !!GAME_CONFIG.swapColumns;
+            document.getElementById('edit-modal-overlay').style.display = 'flex';
+        }
+        function closeEditModal() { document.getElementById('edit-modal-overlay').style.display = 'none'; }
+
+        function saveEditedClone() {
+            const newRaw = document.getElementById('edit-raw-textarea').value;
+            const newSwap = document.getElementById('edit-swap-checkbox').checked;
+            const validated = parseData(newRaw, newSwap, GAME_CONFIG.ignoreCommas);
+            if (!validated.length) return alert("Introduce filas válidas.");
+            exportFromDOM(Object.assign({}, GAME_CONFIG, { rawInput: newRaw, swapColumns: newSwap }), validated.length);
+            closeEditModal();
+        }
+
+        function formatTime(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+        function startElapsedTimer() {
+            stopElapsedTimer();
+            elapsedInterval = setInterval(() => { if (!isPaused) { elapsedSeconds++; document.getElementById('hud-timer').innerText = formatTime(elapsedSeconds); } }, 1000);
+        }
+        function stopElapsedTimer() { if (elapsedInterval) { clearInterval(elapsedInterval); elapsedInterval = null; } }
+        function updateHUD() {
+            document.getElementById('top-left-hud').style.display = 'flex';
+            document.getElementById('hud-counter').innerText = `${Math.min(currentIdx + 1, questions.length)} / ${questions.length}`;
+            document.getElementById('hud-timer').innerText = formatTime(elapsedSeconds);
+        }
+
+        function realStart(shouldShuffle) {
+            questions = parseData(GAME_CONFIG.rawInput, GAME_CONFIG.swapColumns, GAME_CONFIG.ignoreCommas);
+            if (shouldShuffle) questions.sort(() => Math.random() - 0.5);
+            hasPlayerC = document.getElementById('has-player-c-input').checked;
+            barDurationSeconds = parseInt(document.getElementById('bar-duration-select').value, 10) || 6;
+
+            document.getElementById('start-container').style.display = 'none';
+            document.getElementById('qr-mini-box').style.display = 'none';
+            document.getElementById('quiz-area').style.display = 'block';
+            scoreA = 0; scoreB = 0; scoreC = 0; currentIdx = 0; elapsedSeconds = 0; isPaused = false;
+            updateHUD(); startElapsedTimer(); render();
+        }
+
+        function passCurrentQuestion() {
+            if (isPaused || questions.length <= 1) return;
+            clearAllTimers();
+            const skipped = questions.splice(currentIdx, 1)[0];
+            questions.push(skipped);
+            render();
+        }
+
+        function render() {
+            if (currentIdx >= questions.length) {
+                stopElapsedTimer();
+                document.getElementById('top-left-hud').style.display = 'none';
+                let maxScore = Math.max(scoreA, scoreB, hasPlayerC ? scoreC : 0);
+                let scoresHtml = `<div>A: ${scoreA} ${scoreA === maxScore ? '🏆' : ''}</div><div>B: ${scoreB} ${scoreB === maxScore ? '🏆' : ''}</div>`;
+                if (hasPlayerC) scoresHtml += `<div>C: ${scoreC} ${scoreC === maxScore ? '🏆' : ''}</div>`;
+                document.getElementById('quiz-area').innerHTML = `
+                    <div class='question-card' style='text-align:center;'>
+                        <div style='font-size:1.6rem;font-weight:800;margin-bottom:14px;font-variant-numeric:tabular-nums;'>${questions.length} / ${questions.length} 🏆(${formatTime(elapsedSeconds)})</div>
+                        <div style='display:flex;justify-content:space-around;width:100%;margin-bottom:24px;font-size:1.5rem;font-weight:700;'>${scoresHtml}</div>
+                        <button type='button' class='btn btn-go' onclick='resetToStartScreen()'>RESTART</button>
+                    </div>`;
+                return;
+            }
+            updateHUD();
+            const item = questions[currentIdx];
+            const optionsHtml = item.options.length ? `<div class="options-preview-grid">${item.options.map(opt => `<span class="option-pill"><span class="inline-html-inner">${renderSafeInlineHTML(opt)}</span></span>`).join('')}</div>` : '';
+            document.getElementById('card-target').innerHTML = `<div class="question-card"><div id="mystery-overlay">?</div><div class="question-text"><span class="inline-html-inner">${renderSafeInlineHTML(item.q)}</span></div>${optionsHtml}<div class="answer-center-container" id="answer-wrapper"></div><div id="score-buttons-area"></div></div>`;
+            if (!isPaused) startFlow();
+        }
+
+        function resetToStartScreen() {
+            clearAllTimers(); stopElapsedTimer(); isPaused = false; currentIdx = 0; elapsedSeconds = 0;
+            document.getElementById('top-left-hud').style.display = 'none';
+            document.getElementById('qr-mini-box').style.display = 'flex';
+            document.getElementById('quiz-area').style.display = 'none';
+            document.getElementById('quiz-area').innerHTML = `<div id="timer-bar-container"><div id="timer-bar"></div></div><div id="card-target"></div><div class="controls"><button type="button" id="pass-btn" class="btn btn-pass" onclick="passCurrentQuestion()">PASS</button><button type="button" id="main-action-btn" class="btn btn-stop" onclick="togglePause()">STOP & SCORE</button><button type="button" id="restart-btn" class="btn btn-restart-muted" onclick="resetToStartScreen()">RESTART</button></div>`;
+            document.getElementById('start-container').style.display = 'block';
+            document.getElementById('start-item-counter').innerText = `0 / ${questions.length}`;
+        }
+
+        function startFlow() {
+            const mainBtn = document.getElementById('main-action-btn');
+            mainBtn.style.display = 'inline-flex'; mainBtn.innerText = "STOP & SCORE"; mainBtn.className = "btn btn-stop";
+            document.getElementById('pass-btn').style.display = 'inline-flex';
+            const bar = document.getElementById('timer-bar');
+            bar.style.transition = 'none'; bar.style.width = '100%';
+            setTimeout(() => { bar.style.transition = `width ${barDurationSeconds}s linear`; bar.style.width = '0%'; }, 50);
+            t1 = setTimeout(() => {
+                const ov = document.getElementById('mystery-overlay'); if (ov) ov.style.display = 'flex';
+                countdownTimers.push(setTimeout(revealAnswer, 1000));
+            }, barDurationSeconds * 1000);
+        }
+
+        function revealAnswer() {
+            const ov = document.getElementById('mystery-overlay'); if (ov) ov.style.display = 'none';
+            const wrapper = document.getElementById('answer-wrapper');
+            if (wrapper) wrapper.innerHTML = `<button type="button" class="green-answer-button"><span class="inline-html-inner">${renderSafeInlineHTML(questions[currentIdx].correctText)}</span></button>`;
+            if (isPaused) return;
+            document.getElementById('main-action-btn').style.display = 'none';
+            document.getElementById('pass-btn').style.display = 'none';
+            const html = hasPlayerC
+                ? `<div class="score-box three-players"><button class="btn-score btn-purple" onclick="addScore('A')">⭐A</button><button class="btn-score btn-purple" onclick="addScore('B')">⭐B</button><button class="btn-score btn-purple" onclick="addScore('C')">⭐C</button><button class="btn-score btn-dark" onclick="addScore('AB')">AB</button><button class="btn-score btn-dark" onclick="addScore('AC')">AC</button><button class="btn-score btn-dark" onclick="addScore('BC')">BC</button><button class="btn-score btn-ab-combo" onclick="addScore('ABC')">ABC</button><button class="btn-score btn-gray-light" onclick="addScore('NONE')">❌</button></div>`
+                : `<div class="score-box"><button class="btn-score btn-purple" onclick="addScore('A')">⭐A</button><button class="btn-score btn-dark" onclick="addScore('B')">⭐B</button><button class="btn-score btn-ab-combo" onclick="addScore('AB')">AB</button><button class="btn-score btn-gray-light" onclick="addScore('NONE')">❌</button></div>`;
+            document.getElementById('score-buttons-area').innerHTML = html;
+        }
+
+        function addScore(team) {
+            if (team.includes('A')) scoreA++; if (team.includes('B')) scoreB++; if (team.includes('C')) scoreC++;
+            currentIdx++; render();
+        }
+        function clearAllTimers() { clearTimeout(t1); countdownTimers.forEach(t => clearTimeout(t)); countdownTimers = []; }
+
+        function togglePause() {
+            const btn = document.getElementById('main-action-btn');
+            if (!isPaused) {
+                isPaused = true; btn.innerText = "NEXT"; btn.className = "btn btn-next"; clearAllTimers();
+                document.getElementById('pass-btn').style.display = 'none';
+                document.getElementById('timer-bar').style.transition = 'none'; document.getElementById('timer-bar').style.width = '0%';
+                const flex = `<div>A: ${scoreA}</div><div>B: ${scoreB}</div>${hasPlayerC ? `<div>C: ${scoreC}</div>` : ''}`;
+                document.getElementById('score-buttons-area').innerHTML = `<div class="live-score-panel"><div class="live-ratio-banner">${currentIdx + 1} / ${questions.length} 🏆(${formatTime(elapsedSeconds)})</div><div class="live-score-flex">${flex}</div></div>`;
+            } else { isPaused = false; currentIdx++; render(); }
+        }
+
+        function exportFromDOM(cfgObj, itemCount) {
+            const doc = new DOMParser().parseFromString(document.documentElement.outerHTML, 'text/html');
+            const exportedShell = doc.querySelector('#game-shell');
+            const qrOverlay = doc.querySelector('#qr-lightbox-overlay');
+            if (exportedShell && qrOverlay && qrOverlay.parentNode) { qrOverlay.parentNode.insertBefore(exportedShell, qrOverlay); exportedShell.style.display = 'flex'; }
+            ['#setup', '#preview-section'].forEach(sel => { const n = doc.querySelector(sel); if (n) n.remove(); });
+            doc.querySelector('#start-container').style.display = 'block';
+            doc.querySelector('#quiz-area').style.display = 'none';
+            doc.querySelector('#top-left-hud').style.display = 'none';
+            doc.querySelector('#qr-mini-box').style.display = 'flex';
+            doc.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+            doc.querySelector('#edit-raw-textarea').value = '';
+            doc.querySelector('#start-item-counter').textContent = `0 / ${itemCount}`;
+            doc.querySelector('#game-type-badge').textContent = cfgObj.badgeText;
+            doc.querySelectorAll('script').forEach(s => {
+                if (s.textContent.includes('const GAME_CONFIG =')) s.textContent = s.textContent.replace(/const GAME_CONFIG = \{[\s\S]*?\};/, `const GAME_CONFIG = ${JSON.stringify(cfgObj)};`);
+            });
+            doc.title = cfgObj.titleText;
+            const blob = new Blob(['<!DOCTYPE html>\n' + doc.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${cfgObj.compositeName}.html`; a.click();
+        }
+
+        function downloadHTML() {
+            const rawTitle = document.getElementById('quiz-title-input').value.trim() || "QUIZ";
+            const badgeVal = document.getElementById('badge-input').value.trim() || "⚔️QuizVS";
+            const rawData = document.getElementById('data-input').value;
+            const ignoreCommas = document.getElementById('ignore-commas-chk').checked;
+            const coverUrl = document.getElementById('cover-url-input').value.trim();
+            const parsed = parseData(rawData, swapColumns, ignoreCommas);
+            if (!parsed.length) return alert("¡Añade preguntas válidas antes de guardar!");
+            const cfg = { rawInput: rawData, compositeName: buildCompositeName(), swapColumns, ignoreCommas, coverUrl, titleText: rawTitle, badgeText: badgeVal };
+            exportFromDOM(cfg, parsed.length);
+        }
+    </script>
+</body>
+</html>
